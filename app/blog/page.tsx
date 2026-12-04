@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Calendar, Clock, Search } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { INITIAL_BLOG_POSTS, blogService, type BlogPost } from "@/lib/blog-service";
 import { cn } from "@/lib/utils";
@@ -171,8 +171,16 @@ export default function BlogPage() {
                         <span className="border border-black bg-black px-2 py-0.5 text-white">
                           {post.category}
                         </span>
-                        <span className="text-neutral-500">
-                          0{idx + 1} &middot; {post.date} &middot; {post.readTime}
+                        <span className="inline-flex items-center gap-2 text-neutral-500">
+                          <span>0{idx + 1}</span>
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar className="h-3 w-3" aria-hidden="true" />
+                            <span>{post.date}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3" aria-hidden="true" />
+                            <span>{post.readTime}</span>
+                          </span>
                         </span>
                       </div>
 

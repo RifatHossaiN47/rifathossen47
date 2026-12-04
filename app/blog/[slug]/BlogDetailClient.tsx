@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Check, Send } from "lucide-react";
+import { ArrowLeft, Calendar, Check, Clock, MessageSquare, Send, Tag } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { blogService, type BlogComment, type BlogPost } from "@/lib/blog-service";
 
@@ -133,13 +133,18 @@ export default function BlogDetailClient() {
             <span>Back to Journal</span>
           </Link>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2.5 font-mono text-xs tracking-wider uppercase">
+          <div className="mt-6 flex flex-wrap items-center gap-3 font-mono text-xs tracking-wider uppercase">
             <span className="border border-white bg-white px-2.5 py-0.5 font-semibold text-black">
               {post.category}
             </span>
-            <span className="text-neutral-400">{post.date}</span>
-            <span className="text-neutral-600">&middot;</span>
-            <span className="text-neutral-400">{post.readTime}</span>
+            <span className="inline-flex items-center gap-1.5 text-neutral-400">
+              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{post.date}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-neutral-400">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{post.readTime}</span>
+            </span>
           </div>
 
           <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
@@ -190,8 +195,9 @@ export default function BlogDetailClient() {
 
         {post.tags.length > 0 ? (
           <div className="mt-10 border-t border-neutral-200 pt-6">
-            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-              TOPICS
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+              <Tag className="h-3 w-3" aria-hidden="true" />
+              <span>TOPICS</span>
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {post.tags.map((tag) => (
@@ -214,9 +220,10 @@ export default function BlogDetailClient() {
           <div className="mb-6 flex items-center justify-between">
             <h2
               id="discussion-heading"
-              className="text-xl font-semibold tracking-tight text-black"
+              className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight text-black"
             >
-              Reader Discussion ({comments.length})
+              <MessageSquare className="h-5 w-5" aria-hidden="true" />
+              <span>Reader Discussion ({comments.length})</span>
             </h2>
             <span className="font-mono text-xs text-neutral-500 uppercase">
               Firestore Synced

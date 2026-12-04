@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Calendar, Clock } from "lucide-react";
 import { INITIAL_BLOG_POSTS, blogService, type BlogPost } from "@/lib/blog-service";
 
 const PREBUILT_SLUGS = new Set(INITIAL_BLOG_POSTS.map((p) => p.slug));
@@ -50,13 +50,18 @@ export function LatestPostsStrip() {
             ) : null}
 
             <div className="p-6 sm:p-8">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+              <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
                 <span className="border border-neutral-300 px-2 py-0.5 text-black">
                   {post.category}
                 </span>
-                <span>{post.date}</span>
-                <span>&middot;</span>
-                <span>{post.readTime}</span>
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="h-3 w-3" aria-hidden="true" />
+                  <span>{post.date}</span>
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3 w-3" aria-hidden="true" />
+                  <span>{post.readTime}</span>
+                </span>
               </div>
               <h3 className="mt-4 text-lg font-semibold tracking-tight text-black sm:text-xl">
                 {PREBUILT_SLUGS.has(post.slug) ? (

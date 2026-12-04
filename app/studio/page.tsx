@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight, Film, FolderOpen, Github, Palette, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { HobbyIconTile } from "@/components/PortfolioIcons";
 import { VideoShowcaseGrid } from "@/components/VideoShowcaseGrid";
 import { creativeData } from "@/lib/portfolio-data";
 
@@ -29,8 +30,8 @@ export default function StudioPage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-[40px] items-center gap-1.5 border border-white bg-white px-4 py-2 font-mono text-xs font-semibold tracking-wider text-black uppercase transition-colors hover:bg-neutral-200"
             >
+              <Film className="h-3.5 w-3.5" aria-hidden="true" />
               <span>YouTube Channel</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
             <a
               href={design.githubUrl}
@@ -50,8 +51,9 @@ export default function StudioPage() {
         <section aria-labelledby="films-heading">
           <div className="mb-6 flex flex-col justify-between gap-2 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-                01 // CINEMATOGRAPHY &amp; FIELD EXPEDITIONS
+              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+                <Film className="h-3.5 w-3.5 text-black" aria-hidden="true" />
+                <span>01 // CINEMATOGRAPHY &amp; FIELD EXPEDITIONS</span>
               </p>
               <h2 id="films-heading" className="mt-1 text-2xl font-semibold tracking-tight">
                 {youtube.channelName} ({youtube.channelHandle})
@@ -80,8 +82,9 @@ export default function StudioPage() {
         <section aria-labelledby="design-heading" className="space-y-10">
           <div className="flex flex-col justify-between gap-4 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-                02 // VECTOR ARTWORKS &amp; SOURCE ARCHIVE
+              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+                <Palette className="h-3.5 w-3.5 text-black" aria-hidden="true" />
+                <span>02 // VECTOR ARTWORKS &amp; SOURCE ARCHIVE</span>
               </p>
               <h2 id="design-heading" className="mt-1 text-2xl font-semibold tracking-tight">
                 Visual &amp; Graphic Design
@@ -128,8 +131,9 @@ export default function StudioPage() {
 
           {/* 6 Real Design Artwork Previews */}
           <div>
-            <p className="mb-4 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-              SELECTED VISUAL WORKS (6)
+            <p className="mb-4 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+              <Sparkles className="h-3.5 w-3.5 text-black" aria-hidden="true" />
+              <span>SELECTED VISUAL WORKS (6)</span>
             </p>
             <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2 lg:grid-cols-3">
               {design.featuredWorks.map((work) => (
@@ -147,7 +151,7 @@ export default function StudioPage() {
                         alt={work.title}
                         width={800}
                         height={520}
-                        className="h-full w-full object-cover transition-opacity group-hover:opacity-90"
+                        className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
                       />
                     </div>
                     <div className="p-5">
@@ -175,8 +179,9 @@ export default function StudioPage() {
 
           {/* All 6 Organized GitHub Folders */}
           <div>
-            <p className="mb-4 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-              ORGANIZED GITHUB REPOSITORY FOLDERS (6)
+            <p className="mb-4 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+              <FolderOpen className="h-3.5 w-3.5 text-black" aria-hidden="true" />
+              <span>ORGANIZED GITHUB REPOSITORY FOLDERS (6)</span>
             </p>
             <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2 lg:grid-cols-3">
               {design.categories.map((cat) => (
@@ -189,8 +194,9 @@ export default function StudioPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs text-neutral-500 uppercase">
-                        /{cat.folder}
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-neutral-500 uppercase">
+                        <FolderOpen className="h-3.5 w-3.5 text-neutral-500" aria-hidden="true" />
+                        <span>/{cat.folder}</span>
                       </span>
                       <ArrowUpRight className="arrow-nudge h-4 w-4 text-neutral-500" aria-hidden="true" />
                     </div>
@@ -206,7 +212,7 @@ export default function StudioPage() {
           </div>
         </section>
 
-        {/* 3. Disciplines Outside Software */}
+        {/* 3. Disciplines Outside Software (Bespoke Chess Knight & Compass Icons) */}
         <section aria-labelledby="pursuits-heading">
           <div className="mb-6 border-b border-neutral-200 pb-4">
             <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
@@ -221,11 +227,16 @@ export default function StudioPage() {
             {hobbies.map((hobby) => (
               <article key={hobby.title} className="flex flex-col justify-between bg-white p-6 sm:p-8">
                 <div>
-                  <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
-                    {hobby.subtitle}
-                  </p>
-                  <h3 className="mt-2 text-xl font-semibold text-black">{hobby.title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-neutral-700">
+                  <div className="flex items-center gap-4">
+                    <HobbyIconTile iconKey={hobby.iconKey} />
+                    <div>
+                      <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+                        {hobby.subtitle}
+                      </p>
+                      <h3 className="mt-0.5 text-xl font-semibold text-black">{hobby.title}</h3>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed text-neutral-700">
                     {hobby.description}
                   </p>
                   <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-neutral-200 pt-4">

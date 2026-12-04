@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Lock } from "lucide-react";
 import { PersonalMonogram } from "@/components/BrandMarkPersonal";
 import { CopyButton } from "@/components/CopyButton";
 import { siteConfig } from "@/lib/portfolio-data";
@@ -64,9 +64,10 @@ export function Footer() {
               <li>
                 <Link
                   href="/lab/login"
-                  className="font-mono text-xs tracking-wider text-neutral-500 uppercase transition-colors hover:text-white"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-neutral-500 uppercase transition-colors hover:text-white"
                 >
-                  Rifat&apos;s Lab CMS
+                  <Lock className="h-3 w-3" aria-hidden="true" />
+                  <span>Rifat&apos;s Lab CMS</span>
                 </Link>
               </li>
             </ul>

@@ -108,6 +108,7 @@ export interface ProjectItem {
   category: ProjectCategory;
   image: string;
   logo?: string;
+  iconKey?: "bus" | "food" | "fruit" | "monitor" | "mail" | "film";
   description: string;
   highlights: string[];
   metrics: { label: string; value: string }[];
@@ -222,6 +223,7 @@ export interface CreativeData {
   hobbies: {
     title: string;
     subtitle: string;
+    iconKey: "chess" | "compass";
     description: string;
     highlights: { label: string; value: string }[];
     link: string;
@@ -596,7 +598,7 @@ export const projects: ProjectItem[] = [
     tier: "flagship",
     status: "LIVE · REVEKEN SYSTEMS",
     category: "Full-Stack",
-    image: "/projects/shonkolpo.webp",
+    image: "/projects/shonkolpo.webp?v=2.2",
     logo: "/logos/shonkolpo-icon.svg",
     description:
       "Local-first examination preparation operating system engineered for Bangladesh's competitive technical and public-sector assessments—uniting native Bijoy 52 Bangla typing, Obsidian vault spaced repetition, and timed negative-marking simulations.",
@@ -624,8 +626,8 @@ export const projects: ProjectItem[] = [
     tier: "flagship",
     status: "LIVE · REVEKEN SYSTEMS",
     category: "Full-Stack",
-    image: "/projects/biddankur.webp",
-    logo: "/logos/reveken-crest-black.svg",
+    image: "/projects/biddankur.webp?v=2.2",
+    logo: "/logos/biddankur-icon.svg",
     description:
       "Bilingual academic learning and protected note-publishing platform for Class 8, SSC, and HSC Science & ICT students—combining chapter libraries, edge-proxied canvas PDF delivery, per-student watermarking, and Admin CMS.",
     highlights: [
@@ -653,6 +655,7 @@ export const projects: ProjectItem[] = [
     status: "LIVE · 834+ USERS",
     category: "Mobile & IoT",
     image: "/projects/mycuetbus.webp",
+    iconKey: "bus",
     description:
       "End-to-end campus transit tracking system uniting ESP32/NEO-6M GPS hardware telemetry, a Node.js MQTT ingestion pipeline, and a native Android client with persistent foreground location streaming.",
     highlights: [
@@ -682,7 +685,7 @@ export const projects: ProjectItem[] = [
     tier: "flagship",
     status: "LIVE · APPLIED AI",
     category: "AI & ML",
-    image: "/projects/cxr-sentinel.webp",
+    image: "/projects/cxr-sentinel.webp?v=2.2",
     logo: "/logos/cxr-logo.webp",
     description:
       "Multimodal chest X-ray screening platform simulating a 5-stage radiological workflow—analyzing 14 thoracic findings with RAD-DINO ViT-B/14, Gemini synthesis, and composite uncertainty gating.",
@@ -712,6 +715,7 @@ export const projects: ProjectItem[] = [
     status: "PRODUCTION ARCHIVE",
     category: "Full-Stack",
     image: "/projects/cuet-foodexpress.webp",
+    iconKey: "food",
     description:
       "End-to-end food ordering system built during industrial attachment at W3 Eden featuring Firebase auth, JWT-protected Express APIs, MongoDB revenue pipelines, and Stripe Checkout.",
     highlights: [
@@ -740,7 +744,8 @@ export const projects: ProjectItem[] = [
     tier: "archive",
     status: "PUBLISHED · IEEE",
     category: "AI & ML",
-    image: "/projects/fruit-xai.webp",
+    image: "/projects/fruit-xai.webp?v=2.2",
+    iconKey: "fruit",
     description:
       "Unified ResNet152V2 multi-task network performing simultaneous 9-class fruit recognition and freshness grading with dual-head Grad-CAM explainability on 30,357 images.",
     highlights: [
@@ -793,7 +798,8 @@ export const projects: ProjectItem[] = [
     tier: "archive",
     status: "CLIENT DELIVERY",
     category: "Full-Stack",
-    image: "/projects/siyam-it.webp",
+    image: "/projects/siyam-it.webp?v=2.2",
+    iconKey: "monitor",
     description:
       "Production multilingual IT services site engineered with Next.js App Router, clean component abstractions, and edge CI/CD deployment.",
     highlights: [
@@ -806,6 +812,7 @@ export const projects: ProjectItem[] = [
     tech: ["Next.js", "React 19", "TypeScript", "Tailwind CSS"],
     featured: false,
     links: {
+      live: "https://siyamitcenter.vercel.app",
       github: "https://github.com/RifatHossaiN47/siyam-it-center",
     },
   },
@@ -818,6 +825,7 @@ export const projects: ProjectItem[] = [
     status: "LIVE DEMO",
     category: "AI & ML",
     image: "/projects/email-spam.webp",
+    iconKey: "mail",
     description:
       "Multinomial Naive Bayes and TF-IDF classification pipeline engineered for zero false-positive spam detection across SMS and email inputs.",
     highlights: [
@@ -843,6 +851,7 @@ export const projects: ProjectItem[] = [
     status: "LIVE DEMO",
     category: "AI & ML",
     image: "/projects/movie-recommender.webp",
+    iconKey: "film",
     description:
       "Content-based retrieval engine indexing TMDB 5,000 film metadata into a 5,000-dimensional stem-normalized feature matrix for instant nearest-neighbor lookup.",
     highlights: [
@@ -1311,6 +1320,7 @@ export const creativeData: CreativeData = {
     {
       title: "Chess & Tactical Strategy",
       subtitle: "Pattern Recognition",
+      iconKey: "chess",
       description:
         "Sustaining analytical calculation and structured decision-making under time pressure through rapid and blitz play.",
       highlights: [
@@ -1324,6 +1334,7 @@ export const creativeData: CreativeData = {
     {
       title: "Wilderness Travel & Fieldwork",
       subtitle: "Expeditions",
+      iconKey: "compass",
       description:
         "Exploring remote mountain ridges, river valleys, and regional heritage routes across Bangladesh.",
       highlights: [

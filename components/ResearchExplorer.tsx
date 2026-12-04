@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Code2, ExternalLink } from "lucide-react";
+import { ArrowUpRight, Award, Code2, Database, ExternalLink } from "lucide-react";
 import { publications, type PublicationDomain } from "@/lib/portfolio-data";
 import { CopyButton } from "@/components/CopyButton";
 import { cn } from "@/lib/utils";
@@ -66,9 +66,13 @@ export function ResearchExplorer() {
                 <p className="mt-3 font-mono text-xs tracking-wider text-neutral-600 uppercase">
                   {paper.year} &middot; {paper.venueType}
                 </p>
-                <p className="mt-1 font-mono text-xs text-neutral-600">{paper.roleBadge}</p>
-                <p className="mt-2 font-mono text-[11px] text-neutral-500">
-                  Dataset: {paper.dataset}
+                <p className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-xs text-black">
+                  <Award className="h-3.5 w-3.5 shrink-0 text-neutral-600" aria-hidden="true" />
+                  <span>{paper.roleBadge}</span>
+                </p>
+                <p className="mt-2 flex items-start gap-1.5 font-mono text-[11px] text-neutral-500">
+                  <Database className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>{paper.dataset}</span>
                 </p>
               </div>
 

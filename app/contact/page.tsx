@@ -1,5 +1,16 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
+import {
+  ArrowUpRight,
+  BookOpen,
+  FileText,
+  Github,
+  Globe,
+  GraduationCap,
+  Linkedin,
+  Mail,
+  MapPin,
+  Youtube,
+} from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { CopyButton } from "@/components/CopyButton";
 import { PageHeader } from "@/components/PageHeader";
@@ -14,6 +25,17 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   const { personal } = siteConfig;
+
+  const directories = [
+    { label: "REVEKEN", href: personal.social.reveken, Icon: Globe },
+    { label: "GitHub", href: personal.social.github, Icon: Github },
+    { label: "LinkedIn", href: personal.social.linkedin, Icon: Linkedin },
+    { label: "Google Scholar", href: personal.social.scholar, Icon: GraduationCap },
+    { label: "ORCID", href: personal.social.orcid, Icon: BookOpen },
+    { label: "ResearchGate", href: personal.social.researchgate, Icon: BookOpen },
+    { label: "YouTube Channel", href: personal.social.youtube, Icon: Youtube },
+    { label: "Resume (PDF)", href: personal.cvUrl, Icon: FileText },
+  ] as const;
 
   return (
     <>
@@ -34,8 +56,9 @@ export default function ContactPage() {
 
               <div className="mt-5 space-y-5 divide-y divide-neutral-200">
                 <div>
-                  <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
-                    Direct Email
+                  <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Direct Email</span>
                   </p>
                   <p className="mt-1 font-mono text-sm font-semibold text-black">
                     {personal.email}
@@ -51,8 +74,9 @@ export default function ContactPage() {
                 </div>
 
                 <div className="pt-4">
-                  <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
-                    Academic Email
+                  <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+                    <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Academic Email</span>
                   </p>
                   <p className="mt-1 font-mono text-xs text-neutral-800">
                     {personal.academicEmail}
@@ -60,8 +84,9 @@ export default function ContactPage() {
                 </div>
 
                 <div className="pt-4">
-                  <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
-                    Base Location
+                  <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Base Location</span>
                   </p>
                   <p className="mt-1 text-sm text-black">{personal.location}</p>
                 </div>
@@ -73,26 +98,25 @@ export default function ContactPage() {
                 VERIFIED DIRECTORIES
               </p>
               <ul className="mt-4 divide-y divide-neutral-200">
-                {[
-                  { label: "REVEKEN", href: personal.social.reveken },
-                  { label: "GitHub", href: personal.social.github },
-                  { label: "LinkedIn", href: personal.social.linkedin },
-                  { label: "Google Scholar", href: personal.social.scholar },
-                  { label: "ORCID", href: personal.social.orcid },
-                  { label: "ResearchGate", href: personal.social.researchgate },
-                ].map((item) => (
-                  <li key={item.label}>
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex min-h-[42px] items-center justify-between py-2 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
-                    >
-                      <span>{item.label}</span>
-                      <ArrowUpRight className="arrow-nudge h-3.5 w-3.5 text-neutral-500" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
+                {directories.map((item) => {
+                  const Icon = item.Icon;
+                  return (
+                    <li key={item.label}>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex min-h-[42px] items-center justify-between py-2 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <Icon className="h-3.5 w-3.5 text-neutral-600" aria-hidden="true" />
+                          <span>{item.label}</span>
+                        </span>
+                        <ArrowUpRight className="arrow-nudge h-3.5 w-3.5 text-neutral-500" aria-hidden="true" />
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </aside>

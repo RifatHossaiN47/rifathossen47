@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight, FileCheck2, Github, ShieldCheck } from "lucide-react";
 import {
   CERTIFICATIONS_REPO_URL,
   certificationsList,
@@ -30,8 +30,9 @@ export function CertificationsPanel() {
       {/* Top Verification Repository Banner */}
       <div className="flex flex-col items-start justify-between gap-4 border border-black bg-[#FAFAFA] p-5 sm:flex-row sm:items-center">
         <div>
-          <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-            VERIFIABLE CREDENTIAL REPOSITORY
+          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-600 uppercase">
+            <ShieldCheck className="h-3.5 w-3.5 text-black" aria-hidden="true" />
+            <span>VERIFIABLE CREDENTIAL REPOSITORY</span>
           </p>
           <p className="mt-1 text-sm text-neutral-800">
             Every certificate PDF, IEEE/Springer presentation proof, and leadership appointment
@@ -111,8 +112,9 @@ export function CertificationsPanel() {
                 href={cert.verifyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex min-h-[30px] items-center gap-1 border border-black bg-white px-2.5 py-0.5 text-[11px] font-medium text-black transition-colors hover:bg-black hover:text-white"
+                className="group inline-flex min-h-[30px] items-center gap-1.5 border border-black bg-white px-2.5 py-0.5 text-[11px] font-medium text-black transition-colors hover:bg-black hover:text-white"
               >
+                <FileCheck2 className="h-3 w-3" aria-hidden="true" />
                 <span>Verify PDF</span>
                 <span className="sr-only"> for {cert.name}</span>
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

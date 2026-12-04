@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Award, BookOpen, FileCheck2, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { ResearchExplorer } from "@/components/ResearchExplorer";
 import { siteConfig } from "@/lib/portfolio-data";
@@ -10,6 +10,13 @@ export const metadata: Metadata = {
     "Peer-reviewed publications by Md. Rifat Hossen across Springer Nature (SN Computer Science Q2), IEEE ECCE, IEEE ICCIT, and IEEE SPICSCON.",
   alternates: { canonical: "/research" },
 };
+
+const RESEARCH_HIGHLIGHTS = [
+  { value: "06", label: "Peer-Reviewed Papers", detail: "Springer Nature & IEEE", Icon: BookOpen },
+  { value: "01", label: "Scopus Q2 Journal", detail: "SN Computer Science (2026)", Icon: Sparkles },
+  { value: "02", label: "First-Author IEEE", detail: "ECCE 2025 & ICCIT 2025", Icon: Award },
+  { value: "01", label: "Corresponding Author", detail: "IEEE SPICSCON 2025", Icon: FileCheck2 },
+] as const;
 
 export default function ResearchPage() {
   const { social } = siteConfig.personal;
@@ -52,6 +59,27 @@ export default function ResearchPage() {
           </div>
         }
       />
+
+      {/* 4-Column Research Impact Telemetry Strip */}
+      <section aria-label="Research output summary" className="border-b border-neutral-200 bg-[#FAFAFA]">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-y divide-neutral-200 border-x border-neutral-200 lg:grid-cols-4 lg:divide-y-0">
+          {RESEARCH_HIGHLIGHTS.map((item) => {
+            const Icon = item.Icon;
+            return (
+              <div key={item.label} className="p-5 sm:p-6">
+                <div className="flex items-center justify-between">
+                  <p className="font-mono text-2xl font-semibold text-black">{item.value}</p>
+                  <Icon className="h-4 w-4 text-neutral-500" strokeWidth={1.6} aria-hidden="true" />
+                </div>
+                <p className="mt-1 font-mono text-[11px] tracking-wider text-black uppercase">
+                  {item.label}
+                </p>
+                <p className="mt-0.5 text-xs text-neutral-600">{item.detail}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
         <ResearchExplorer />

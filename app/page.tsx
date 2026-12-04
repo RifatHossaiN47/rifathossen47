@@ -1,9 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, FileText } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Code2,
+  FileCheck2,
+  FileText,
+  Github,
+  Globe,
+  GraduationCap,
+  Layers,
+  Linkedin,
+  MapPin,
+} from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { LatestPostsStrip } from "@/components/LatestPostsStrip";
+import { ProjectIconTile } from "@/components/PortfolioIcons";
 import { experiences, projects, publications, siteConfig } from "@/lib/portfolio-data";
+
+const TELEMETRY_ICONS = [BookOpen, GraduationCap, Layers, Code2] as const;
 
 export default function HomePage() {
   const { personal } = siteConfig;
@@ -18,8 +35,9 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-400 uppercase">
-                B.SC. IN CSE &middot; CUET &middot; DHAKA, BANGLADESH
+              <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-neutral-400 uppercase">
+                <MapPin className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
+                <span>B.SC. IN CSE &middot; CUET &middot; DHAKA, BANGLADESH</span>
               </p>
 
               <h1 className="hero-display mt-3 font-semibold text-white">
@@ -48,6 +66,7 @@ export default function HomePage() {
                   href="/research"
                   className="inline-flex min-h-[44px] items-center gap-2 border border-white/25 bg-black px-5 py-2.5 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white"
                 >
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Publications</span>
                 </Link>
 
@@ -62,14 +81,15 @@ export default function HomePage() {
                 </a>
               </div>
 
-              {/* Clean Text Directory Links */}
+              {/* Verified Profile Directory Links */}
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-neutral-400">
                 <a
                   href={personal.social.reveken}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-white"
+                  className="inline-flex items-center gap-1.5 hover:text-white"
                 >
+                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>REVEKEN</span>
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </a>
@@ -77,8 +97,9 @@ export default function HomePage() {
                   href={personal.social.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-white"
+                  className="inline-flex items-center gap-1.5 hover:text-white"
                 >
+                  <Github className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>GitHub</span>
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </a>
@@ -86,8 +107,9 @@ export default function HomePage() {
                   href={personal.social.scholar}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-white"
+                  className="inline-flex items-center gap-1.5 hover:text-white"
                 >
+                  <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Google Scholar</span>
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </a>
@@ -95,8 +117,9 @@ export default function HomePage() {
                   href={personal.social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-white"
+                  className="inline-flex items-center gap-1.5 hover:text-white"
                 >
+                  <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>LinkedIn</span>
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </a>
@@ -124,19 +147,25 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 4-Column Telemetry Strip */}
+          {/* 4-Column Telemetry Strip with Subtle Monochrome Icons */}
           <div className="mt-12 grid grid-cols-2 divide-x divide-y divide-white/15 border border-white/15 bg-black lg:grid-cols-4 lg:divide-y-0">
-            {personal.telemetry.map((item) => (
-              <div key={item.label} className="p-4 sm:p-5">
-                <p className="font-mono text-xl font-semibold tracking-tight text-white sm:text-2xl">
-                  {item.value}
-                </p>
-                <p className="mt-1 font-mono text-[11px] tracking-wider text-neutral-300 uppercase">
-                  {item.label}
-                </p>
-                <p className="mt-0.5 text-xs text-neutral-500">{item.detail}</p>
-              </div>
-            ))}
+            {personal.telemetry.map((item, idx) => {
+              const Icon = TELEMETRY_ICONS[idx] ?? Code2;
+              return (
+                <div key={item.label} className="p-4 sm:p-5">
+                  <div className="flex items-center justify-between">
+                    <p className="font-mono text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                      {item.value}
+                    </p>
+                    <Icon className="h-4 w-4 text-neutral-500" strokeWidth={1.6} aria-hidden="true" />
+                  </div>
+                  <p className="mt-1 font-mono text-[11px] tracking-wider text-neutral-300 uppercase">
+                    {item.label}
+                  </p>
+                  <p className="mt-0.5 text-xs text-neutral-500">{item.detail}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -219,8 +248,8 @@ export default function HomePage() {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-mono text-[11px] tracking-wider text-neutral-600 uppercase hover:text-black hover:underline underline-offset-4"
                       >
+                        <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Offer PDF</span>
-                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                       </a>
                     ) : null}
                     {exp.website ? (
@@ -267,16 +296,16 @@ export default function HomePage() {
             {flagshipProjects.map((proj) => (
               <article
                 key={proj.id}
-                className="flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
+                className="group flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
               >
                 <div>
-                  <div className="aspect-[16/10] w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
+                  <div className="aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
                     <Image
                       src={proj.image}
                       alt={`${proj.title} preview`}
                       width={960}
-                      height={600}
-                      className="h-full w-full object-cover object-top"
+                      height={540}
+                      className="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
                     />
                   </div>
 
@@ -301,6 +330,8 @@ export default function HomePage() {
                             className="h-full w-full object-contain"
                           />
                         </div>
+                      ) : proj.iconKey ? (
+                        <ProjectIconTile iconKey={proj.iconKey} size="sm" />
                       ) : null}
                       <div>
                         <h3 className="text-xl font-semibold tracking-tight text-black">
@@ -332,7 +363,7 @@ export default function HomePage() {
                       href={proj.links.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+                      className="inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
                     >
                       <span>Live</span>
                       <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
@@ -380,7 +411,10 @@ export default function HomePage() {
                     <span className="border border-white/25 px-2 py-0.5 text-neutral-200">
                       {paper.publisher}
                     </span>
-                    <span className="text-neutral-400">{paper.roleBadge}</span>
+                    <span className="inline-flex items-center gap-1 text-neutral-400">
+                      <Award className="h-3 w-3" aria-hidden="true" />
+                      <span>{paper.roleBadge}</span>
+                    </span>
                   </div>
                   <h3 className="mt-2.5 text-base font-medium leading-snug text-white sm:text-lg">
                     {paper.title}

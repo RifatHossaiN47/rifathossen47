@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ArrowUpRight, Download, Figma, Github, Server } from "lucide-react";
+import { ProjectIconTile } from "@/components/PortfolioIcons";
 import { projects, type ProjectCategory, type ProjectItem } from "@/lib/portfolio-data";
 import { cn } from "@/lib/utils";
 
@@ -133,16 +134,16 @@ export function ProjectsExplorer() {
 
         <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 lg:grid-cols-2">
           {flagship.map((project) => (
-            <article key={project.id} className="flex flex-col justify-between bg-white">
+            <article key={project.id} className="group flex flex-col justify-between bg-white">
               <div>
-                {/* Crisp Visual UI Frame */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
+                {/* Crisp 16:9 Live UI Preview */}
+                <div className="relative aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
                   <Image
                     src={project.image}
                     alt={`${project.title} interface preview`}
                     width={960}
-                    height={600}
-                    className="h-full w-full object-cover object-top"
+                    height={540}
+                    className="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
                   />
                 </div>
 
@@ -167,6 +168,8 @@ export function ProjectsExplorer() {
                           className="h-full w-full object-contain"
                         />
                       </div>
+                    ) : project.iconKey ? (
+                      <ProjectIconTile iconKey={project.iconKey} size="md" />
                     ) : null}
                     <div>
                       <h3 className="text-2xl font-semibold tracking-tight text-black">
@@ -270,16 +273,16 @@ export function ProjectsExplorer() {
           {archive.map((project) => (
             <article
               key={project.id}
-              className="flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
+              className="group flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
             >
               <div>
-                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
+                <div className="relative aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
                   <Image
                     src={project.image}
                     alt={`${project.title} preview`}
                     width={960}
-                    height={600}
-                    className="h-full w-full object-cover object-top"
+                    height={540}
+                    className="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
                   />
                 </div>
 
@@ -304,6 +307,8 @@ export function ProjectsExplorer() {
                           className="h-full w-full object-contain"
                         />
                       </div>
+                    ) : project.iconKey ? (
+                      <ProjectIconTile iconKey={project.iconKey} size="sm" />
                     ) : null}
                     <div>
                       <h3 className="text-xl font-semibold tracking-tight text-black">
