@@ -1,5 +1,6 @@
 // Centralized Blog & Technical Writing Service
-// Supports persistent storage via localStorage with rich initial articles
+// Public reads filter published == true to comply with firestore.rules;
+// Admin reads (Rifat's Lab) query all documents + moderate reader comments.
 
 export interface BlogPost {
   id: string;
@@ -35,28 +36,28 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     category: "Mobile Engineering",
     date: "Dec 10, 2025",
     readTime: "8 min read",
-    author: "Md Rifat Hossen",
-    image: "https://images.unsplash.com/photo-1661246627162-feb0269e0c07?auto=format&fit=crop&w=1080&q=80",
+    author: "Md. Rifat Hossen",
+    image: "",
     published: true,
     tags: ["React Native", "Expo Router", "Mapbox", "Firebase", "MQTT", "IoT"],
     content: `
       <h2>The Problem: Campus Commute Uncertainty</h2>
-      <p>Chittagong University of Engineering and Technology (CUET) is located approximately 25 kilometers away from Chittagong city. Every day, thousands of students, faculty members, and campus staff rely on a fleet of university buses to commute back and forth along the busy highway.</p>
-      <p>Without automated GPS monitoring, students routinely encountered missed buses, irregular traffic schedules, and extended waiting times at isolated highway stops under extreme weather conditions. We needed a reliable, battery-efficient, and low-latency tracking system tailored to our campus ecosystem.</p>
+      <p>Chittagong University of Engineering and Technology (CUET) is located approximately 25 kilometers away from Chattogram city. Every day, thousands of students, faculty members, and campus staff rely on a fleet of university buses to commute back and forth along the busy highway.</p>
+      <p>Without automated GPS monitoring, students routinely encountered missed buses, irregular traffic schedules, and extended waiting times at isolated stops. We needed a reliable, battery-efficient, and low-latency tracking system tailored to our campus ecosystem.</p>
 
-      <h2>System Architecture & IoT Bridge</h2>
+      <h2>System Architecture &amp; IoT Bridge</h2>
       <p>The solution comprises two coordinated layers:</p>
       <ul>
         <li><strong>Hardware Telemetry Pipeline:</strong> Bus-mounted ESP32 microcontrollers with NEO-6M GPS modules stream geographic coordinates via MQTT protocol to a cloud-based ingestion service.</li>
-        <li><strong>Node.js Telemetry Bridge:</strong> A lightweight cloud microservice validates coordinates, sanitizes speed and heading data, and updates Firebase Realtime Database at 5-second polling intervals.</li>
-        <li><strong>Cross-Platform Mobile App:</strong> Built on React Native 0.76 with Expo Router v4 and Mapbox Maps (<code>@rnmapbox/maps</code>), rendering live vector markers with heading orientation.</li>
+        <li><strong>Node.js Telemetry Bridge:</strong> A lightweight microservice validates coordinates, sanitizes speed and heading data, and updates cloud state in real time.</li>
+        <li><strong>Cross-Platform Mobile App:</strong> Built on React Native with Expo Router and Mapbox Maps (<code>@rnmapbox/maps</code>), rendering live vector markers with heading orientation.</li>
       </ul>
 
-      <h2>Background Location & Battery Optimization</h2>
-      <p>One of the primary engineering challenges was maintaining consistent GPS broadcasting from drivers' Android devices without battery drain or OS task termination. We utilized <code>expo-task-manager</code> coupled with foreground services to establish a persistent location loop that continues streaming even when the device is locked.</p>
+      <h2>Background Location &amp; Battery Optimization</h2>
+      <p>A core engineering challenge was maintaining consistent GPS broadcasting from drivers' Android devices without OS task termination. Using foreground services via <code>expo-task-manager</code> established a persistent telemetry loop that streams reliably even when locked.</p>
 
-      <h2>Campus Adoption & Impact</h2>
-      <p>Following its launch, MyCUETBus was adopted by over <strong>834 verified CUET students</strong> via institutional email verification (<code>@student.cuet.ac.bd</code>). Today, it serves as the official digital transit companion for students commuting across Chittagong.</p>
+      <h2>Campus Adoption &amp; Impact</h2>
+      <p>Following release and custom ABI binary shrinking (reducing APK size by 60%), MyCUETBus grew to over <strong>834 verified CUET students</strong> via institutional email onboarding.</p>
     `,
   },
   {
@@ -68,26 +69,26 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     category: "Academic Research",
     date: "Dec 8, 2025",
     readTime: "10 min read",
-    author: "Md Rifat Hossen",
-    image: "https://images.unsplash.com/photo-1717501218456-c4789b65fc21?auto=format&fit=crop&w=1080&q=80",
+    author: "Md. Rifat Hossen",
+    image: "",
     published: true,
     tags: ["Academic Research", "Deep Learning", "Bengali NLP", "Springer Nature", "IEEE"],
     content: `
       <h2>The Undergraduate Research Mindset</h2>
-      <p>Many undergraduate engineering students assume that publishing in top-tier venues like Springer Nature or IEEE requires years of post-graduate study or large laboratory budgets. However, with disciplined problem formulation, thorough literature review, and reproducible experimental design, undergraduates can deliver impactful contributions to the scientific community.</p>
+      <p>Many engineering undergraduates assume that publishing in Springer Nature or IEEE requires years of post-graduate study. With disciplined problem formulation, thorough literature review, and reproducible experimental design, undergraduates can deliver meaningful scientific contributions.</p>
 
-      <h2>Key Tenet 1: Ground Your Problem in High-Impact Domains</h2>
-      <p>Our research trajectory focused on two areas where real gaps existed in the literature:</p>
+      <h2>Key Tenet 1: Ground Your Problem in Real Literature Gaps</h2>
+      <p>Our research trajectory focused on two underserved domains:</p>
       <ol>
-        <li><strong>Low-Resource Bengali NLP:</strong> Bengali is spoken by over 300 million people, yet benchmarks for fine-grained multi-aspect sentiment analysis (BanglaSentNet) and multimodal disaster classification (BanglaMM-Disaster) were virtually non-existent.</li>
-        <li><strong>Explainable AI in Industry:</strong> Applying Grad-CAM to semiconductor wafer defect classification (IEEE ECCE 2025) and multi-task fruit freshness inspection (IEEE ICCIT 2025) to convert black-box deep CNNs into interpretable diagnostic tools.</li>
+        <li><strong>Low-Resource Bengali NLP:</strong> Bengali is spoken by over 300 million people, yet structured benchmarks for fine-grained multi-aspect sentiment analysis (BanglaSentNet) and multimodal crisis classification (BanglaMM-Disaster) were scarce.</li>
+        <li><strong>Explainable AI in Industry:</strong> Applying Grad-CAM to semiconductor wafer defect classification (IEEE ECCE 2025) and multi-task fruit freshness inspection (IEEE ICCIT 2025) turned black-box CNNs into auditable diagnostic tools.</li>
       </ol>
 
-      <h2>Key Tenet 2: Rigorous Ablation Studies & Baselines</h2>
-      <p>Reviewers from Q2 journals like <em>SN Computer Science</em> demand more than just a high accuracy metric. You must prove <em>why</em> your architectural design outperforms existing techniques. For BanglaSentNet, we benchmarked classical ML (SVM, Random Forest), deep recurrent models (BiLSTM, GRU), standalone transformers (BanglaBERT), and our proposed length-adaptive dynamic ensemble over 5 random seeds with paired t-tests ($p < 0.01$).</p>
+      <h2>Key Tenet 2: Rigorous Ablation Studies &amp; Baselines</h2>
+      <p>Reviewers from Q2 journals like <em>SN Computer Science</em> expect proof of <em>why</em> an architecture outperforms baselines. For BanglaSentNet, we benchmarked classical ML, deep recurrent architectures, standalone BanglaBERT transformers, and our length-adaptive ensemble over 5 random seeds with paired significance testing (<em>p</em> &lt; 0.01).</p>
 
-      <h2>Key Tenet 3: Transparency & Open Science</h2>
-      <p>Always release reproducible codebases, pre-trained weights, and evaluation artifacts on GitHub. This builds credibility and enables researchers worldwide to benchmark against your work.</p>
+      <h2>Key Tenet 3: Reproducibility &amp; Open Code</h2>
+      <p>Releasing clean repositories, trained evaluation pipelines, and exact splits on GitHub lets fellow researchers benchmark reliably and strengthens review confidence.</p>
     `,
   },
   {
@@ -95,29 +96,29 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     slug: "full-stack-cuet-foodexpress-case-study",
     title: "Full-Stack Development: CUET FoodExpress Case Study",
     excerpt:
-      "Architecting a multi-role food ordering platform with React, Node.js, MongoDB, Stripe webhooks, and Mailgun notification queues during industrial attachment at W3 Eden.",
+      "Architecting a multi-role food ordering platform with React, Node.js, MongoDB, Stripe webhooks, and role-based API middleware during industrial attachment at W3 Eden.",
     category: "Web Engineering",
     date: "Dec 5, 2025",
     readTime: "12 min read",
-    author: "Md Rifat Hossen",
-    image: "https://images.unsplash.com/photo-1729860649884-40ec104f9dfd?auto=format&fit=crop&w=1080&q=80",
+    author: "Md. Rifat Hossen",
+    image: "",
     published: true,
     tags: ["Full-Stack", "React 18", "Express.js", "MongoDB", "Stripe", "JWT Auth"],
     content: `
-      <h2>The Challenge: Friction in Campus Cafeterias</h2>
-      <p>During peak lunch hours, university cafeterias experience massive queues, order mix-ups, and cash handling friction. CUET FoodExpress was built to provide a clean digital interface where students can browse real-time menus, place orders, and pay securely online, while kitchen administrators track orders and live revenue.</p>
+      <h2>The Challenge: Peak-Hour Cafeteria Friction</h2>
+      <p>During peak university lunch hours, campus cafeterias face long queues, manual order mix-ups, and cash bottlenecks. CUET FoodExpress digitized menu discovery, online payment, and live kitchen dispatch.</p>
 
       <h2>The Engineering Stack</h2>
-      <p>The system was engineered during an intensive industrial attachment at W3 Eden, utilizing a modern JavaScript architecture:</p>
+      <p>Built during an intensive industrial attachment at W3 Eden using a modular JavaScript stack:</p>
       <ul>
-        <li><strong>Client:</strong> React 18, Vite 5, Tailwind CSS, TanStack Query v5 for optimistic cart state management.</li>
-        <li><strong>Server:</strong> Express.js REST API with JWT-protected administrative middleware.</li>
-        <li><strong>Database:</strong> MongoDB Atlas with complex aggregation pipelines (<code>$lookup</code>, <code>$unwind</code>, <code>$group</code>) for sales analytics.</li>
-        <li><strong>Payments:</strong> Stripe Elements card processing with backend PaymentIntent verification.</li>
+        <li><strong>Client:</strong> React 18, Vite, Tailwind CSS, and TanStack Query for optimistic cart updates.</li>
+        <li><strong>Server:</strong> Express.js REST API with JWT-protected administrative endpoints.</li>
+        <li><strong>Database:</strong> MongoDB Atlas with aggregation pipelines (<code>$lookup</code>, <code>$unwind</code>, <code>$group</code>) for kitchen revenue analytics.</li>
+        <li><strong>Payments:</strong> Stripe Checkout card settlement verified server-side.</li>
       </ul>
 
-      <h2>Security & Role-Based Routing</h2>
-      <p>We implemented strict role separation using dual middleware guards: <code>verifyToken</code> checks the JSON Web Token signature attached to Axios requests, while <code>verifyAdmin</code> queries the database to confirm administrative privileges before granting access to revenue analytics and menu management tools.</p>
+      <h2>Security &amp; Role-Based Middleware</h2>
+      <p>Strict role separation uses dual Express guards: <code>verifyToken</code> validates incoming JSON Web Tokens while <code>verifyAdmin</code> asserts administrative database claims prior to exposing dispatch or settlement data.</p>
     `,
   },
   {
@@ -129,32 +130,54 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     category: "Machine Learning",
     date: "Dec 1, 2025",
     readTime: "15 min read",
-    author: "Md Rifat Hossen",
-    image: "https://images.unsplash.com/photo-1717501218456-c4789b65fc21?auto=format&fit=crop&w=1080&q=80",
+    author: "Md. Rifat Hossen",
+    image: "",
     published: true,
     tags: ["BanglaBERT", "NLP", "ASTE", "Machine Learning", "Transformers"],
     content: `
-      <h2>Beyond Simple Sentiment Analysis</h2>
-      <p>Traditional sentiment analysis classifies an entire review as simply positive or negative. However, real-world customer feedback frequently contains contrasting sentiments for different aspects of a product in the very same sentence:</p>
+      <h2>Beyond Document-Level Sentiment</h2>
+      <p>Coarse sentiment classification labels an entire review positive or negative, missing conflicting feedback inside a single sentence:</p>
       <blockquote><em>"ফোনের ব্যাটারি ব্যাকআপ অসাধারণ কিন্তু ক্যামেরা কোয়ালিটি মোটামুটি"</em><br/>(Translation: The battery backup is awesome, but the camera quality is mediocre)</blockquote>
 
       <h2>The BanglaASTE Pipeline</h2>
-      <p>Published in IEEE SPICSCON 2025, our BanglaASTE framework extracts complete <code>(Aspect, Opinion, Sentiment)</code> triplets through a 4-stage pipeline:</p>
+      <p>Published in IEEE SPICSCON 2025, our BanglaASTE pipeline extracts structured <code>(Aspect, Opinion, Sentiment)</code> triplets across four stages:</p>
       <ol>
-        <li><strong>Unicode Normalization & Cleaning:</strong> Strips platform noise and standardizes informal internet spellings.</li>
-        <li><strong>Span Extraction:</strong> Pretrained BanglaBERT transformer representations coupled with Conditional Random Fields (CRF) to identify aspect and opinion word spans.</li>
-        <li><strong>Syntactic Graph Pairing:</strong> Maps grammatical dependencies between aspect terms and opinion expressions.</li>
-        <li><strong>Ensemble Classification:</strong> XGBoost classifier determining polarity into Positive, Negative, or Neutral.</li>
+        <li><strong>Unicode Normalization:</strong> Standardizes colloquial noise and mixed script punctuation.</li>
+        <li><strong>Span Extraction:</strong> Pretrained BanglaBERT embeddings paired with Conditional Random Fields (CRF) identify aspect and opinion spans.</li>
+        <li><strong>Syntactic Graph Pairing:</strong> Maps grammatical dependencies linking aspects to opinion phrases.</li>
+        <li><strong>Ensemble Classification:</strong> XGBoost determines final triplet polarity across Positive, Negative, and Neutral classes.</li>
       </ol>
 
-      <h2>Results & Benchmark</h2>
-      <p>On our benchmark dataset of 3,345 manually annotated reviews (7,694 triplets from Daraz and Rokomari), BanglaASTE attained <strong>89.9% classification accuracy</strong> and <strong>89.1% F1-score</strong>, outperforming standalone transformer baselines by +20.4%.</p>
+      <h2>Benchmark Results</h2>
+      <p>Across 3,345 manually annotated Bengali e-commerce reviews (7,694 triplets from Daraz and Rokomari), BanglaASTE achieved <strong>89.9% sentiment accuracy</strong> and <strong>85.3% triplet F1</strong>.</p>
     `,
   },
 ];
 
 const STORAGE_KEY = "rifat_portfolio_blogs";
 const COMMENTS_PREFIX = "rifat_blog_comments_";
+export const SLUG_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+function sortPostsByDateDesc(posts: BlogPost[]): BlogPost[] {
+  return [...posts].sort((a, b) => {
+    const tA = Date.parse(a.date);
+    const tB = Date.parse(b.date);
+    if (!Number.isNaN(tA) && !Number.isNaN(tB) && tA !== tB) {
+      return tB - tA;
+    }
+    return b.id.localeCompare(a.id);
+  });
+}
+
+export function slugifyTitle(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 export const blogService = {
   getAllPosts: (): BlogPost[] => {
@@ -167,7 +190,7 @@ export const blogService = {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_BLOG_POSTS));
         return INITIAL_BLOG_POSTS;
       }
-      return JSON.parse(stored);
+      return sortPostsByDateDesc(JSON.parse(stored) as BlogPost[]);
     } catch {
       return INITIAL_BLOG_POSTS;
     }
@@ -178,47 +201,11 @@ export const blogService = {
     return posts.find((p) => p.slug === slug);
   },
 
-  createPost: (post: Omit<BlogPost, "id">): BlogPost => {
-    const posts = blogService.getAllPosts();
-    const newPost: BlogPost = {
-      ...post,
-      id: `post-${Date.now()}`,
-    };
-    const updated = [newPost, ...posts];
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    }
-    return newPost;
-  },
-
-  updatePost: (id: string, updatedData: Partial<BlogPost>): BlogPost | null => {
-    const posts = blogService.getAllPosts();
-    const index = posts.findIndex((p) => p.id === id);
-    if (index === -1) return null;
-    posts[index] = { ...posts[index], ...updatedData };
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
-    }
-    return posts[index];
-  },
-
-  deletePost: (id: string): boolean => {
-    const posts = blogService.getAllPosts();
-    const filtered = posts.filter((p) => p.id !== id);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
-    }
-    return true;
-  },
-
-  // Comments Management
   getComments: (slug: string): BlogComment[] => {
     if (typeof window === "undefined") return [];
     try {
-      const key = `${COMMENTS_PREFIX}${slug}`;
-      const stored = localStorage.getItem(key);
-      if (!stored) return [];
-      return JSON.parse(stored);
+      const stored = localStorage.getItem(`${COMMENTS_PREFIX}${slug}`);
+      return stored ? (JSON.parse(stored) as BlogComment[]) : [];
     } catch {
       return [];
     }
@@ -243,119 +230,204 @@ export const blogService = {
     return newComment;
   },
 
-  // Firestore Async Integrations (with local cache mirroring)
-  fetchPostsFromFirestore: async (): Promise<BlogPost[]> => {
-    if (typeof window === "undefined") return INITIAL_BLOG_POSTS;
+  fetchPostsFromFirestore: async (options?: { includeDrafts?: boolean }): Promise<BlogPost[]> => {
+    const includeDrafts = options?.includeDrafts ?? false;
+    if (typeof window === "undefined") {
+      return includeDrafts
+        ? INITIAL_BLOG_POSTS
+        : INITIAL_BLOG_POSTS.filter((p) => p.published);
+    }
     try {
-      const { getDb } = await import("./firebase");
-      const { collection, getDocs } = await import("firebase/firestore/lite");
-      const { BLOG_POSTS_COLLECTION } = await import("./content-source");
-      const snap = await getDocs(collection(getDb(), BLOG_POSTS_COLLECTION));
+      const [{ getDb }, { collection, getDocs, query, where }, { BLOG_POSTS_COLLECTION }] =
+        await Promise.all([
+          import("./firebase"),
+          import("firebase/firestore/lite"),
+          import("./content-source"),
+        ]);
+
+      const postsRef = collection(getDb(), BLOG_POSTS_COLLECTION);
+      // firestore.rules allows unauthenticated reads ONLY when published == true
+      const q = includeDrafts ? postsRef : query(postsRef, where("published", "==", true));
+      const snap = await getDocs(q);
       if (!snap.empty) {
-        const posts: BlogPost[] = snap.docs.map((d) => d.data() as BlogPost);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        const posts = sortPostsByDateDesc(snap.docs.map((d) => d.data() as BlogPost));
+        if (!includeDrafts) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        }
         return posts;
       }
+      if (includeDrafts) return [];
     } catch (err) {
       console.warn("[blogService] Error fetching posts from Firestore:", err);
+      if (includeDrafts) throw err;
     }
-    return blogService.getAllPosts();
+    const localPosts = blogService.getAllPosts();
+    return includeDrafts ? localPosts : localPosts.filter((p) => p.published);
   },
 
   fetchPostBySlugFromFirestore: async (slug: string): Promise<BlogPost | undefined> => {
-    const posts = await blogService.fetchPostsFromFirestore();
-    return posts.find((p) => p.slug === slug);
+    try {
+      const posts = await blogService.fetchPostsFromFirestore({ includeDrafts: false });
+      const found = posts.find((p) => p.slug === slug);
+      if (found) return found;
+    } catch {
+      // fall back to local cache
+    }
+    return blogService.getPostBySlug(slug);
   },
 
   savePostToFirestore: async (post: BlogPost): Promise<void> => {
-    // Save to local cache first
-    const posts = blogService.getAllPosts();
-    const idx = posts.findIndex((p) => p.id === post.id);
-    let updated: BlogPost[];
-    if (idx >= 0) {
-      posts[idx] = post;
-      updated = posts;
-    } else {
-      updated = [post, ...posts];
+    const cleanSlug = post.slug.trim().toLowerCase();
+    if (!SLUG_REGEX.test(cleanSlug)) {
+      throw new Error("Slug must use only lowercase letters, numbers, and hyphens.");
     }
+
+    // Build exact 12-field schema enforced by firestore.rules isValidBlogPost()
+    const payload: BlogPost = {
+      id: post.id.trim(),
+      slug: cleanSlug,
+      title: post.title.trim(),
+      excerpt: post.excerpt.trim(),
+      category: post.category.trim(),
+      date: post.date.trim(),
+      readTime: post.readTime.trim(),
+      author: post.author.trim() || "Md. Rifat Hossen",
+      image: post.image.trim(),
+      published: Boolean(post.published),
+      content: post.content,
+      tags: post.tags.map((t) => t.trim()).filter(Boolean).slice(0, 30),
+    };
+
+    const [{ getDb }, { doc, setDoc }, { BLOG_POSTS_COLLECTION }] = await Promise.all([
+      import("./firebase"),
+      import("firebase/firestore/lite"),
+      import("./content-source"),
+    ]);
+
+    await setDoc(doc(getDb(), BLOG_POSTS_COLLECTION, payload.id), payload);
+
     if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    }
-    // Then persist to Firestore
-    try {
-      const { getDb } = await import("./firebase");
-      const { doc, setDoc } = await import("firebase/firestore/lite");
-      const { BLOG_POSTS_COLLECTION } = await import("./content-source");
-      await setDoc(doc(getDb(), BLOG_POSTS_COLLECTION, post.id), post);
-    } catch (err) {
-      console.error("[blogService] Failed to save post to Firestore:", err);
-      throw err;
+      const posts = blogService.getAllPosts();
+      const idx = posts.findIndex((p) => p.id === payload.id);
+      const updated = idx >= 0 ? posts.map((p) => (p.id === payload.id ? payload : p)) : [payload, ...posts];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sortPostsByDateDesc(updated)));
     }
   },
 
   deletePostFromFirestore: async (id: string): Promise<void> => {
-    blogService.deletePost(id);
-    try {
-      const { getDb } = await import("./firebase");
-      const { doc, deleteDoc } = await import("firebase/firestore/lite");
-      const { BLOG_POSTS_COLLECTION } = await import("./content-source");
-      await deleteDoc(doc(getDb(), BLOG_POSTS_COLLECTION, id));
-    } catch (err) {
-      console.error("[blogService] Failed to delete post from Firestore:", err);
-      throw err;
+    const [{ getDb }, { doc, deleteDoc }, { BLOG_POSTS_COLLECTION }] = await Promise.all([
+      import("./firebase"),
+      import("firebase/firestore/lite"),
+      import("./content-source"),
+    ]);
+
+    await deleteDoc(doc(getDb(), BLOG_POSTS_COLLECTION, id));
+
+    if (typeof window !== "undefined") {
+      const filtered = blogService.getAllPosts().filter((p) => p.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
     }
   },
 
   fetchCommentsFromFirestore: async (slug: string): Promise<BlogComment[]> => {
     if (typeof window === "undefined") return [];
     try {
-      const { getDb } = await import("./firebase");
-      const { collection, getDocs } = await import("firebase/firestore/lite");
-      const { BLOG_COMMENTS_COLLECTION } = await import("./content-source");
-      const snap = await getDocs(collection(getDb(), BLOG_COMMENTS_COLLECTION));
-      if (!snap.empty) {
-        const comments = snap.docs
-          .map((d) => d.data() as BlogComment)
-          .filter((c) => c.slug === slug);
-        if (comments.length > 0) {
-          localStorage.setItem(`${COMMENTS_PREFIX}${slug}`, JSON.stringify(comments));
-          return comments;
-        }
-      }
+      const [{ getDb }, { collection, getDocs, query, where }, { BLOG_COMMENTS_COLLECTION }] =
+        await Promise.all([
+          import("./firebase"),
+          import("firebase/firestore/lite"),
+          import("./content-source"),
+        ]);
+      const q = query(collection(getDb(), BLOG_COMMENTS_COLLECTION), where("slug", "==", slug));
+      const snap = await getDocs(q);
+      const comments: BlogComment[] = snap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<BlogComment, "id">),
+      }));
+      localStorage.setItem(`${COMMENTS_PREFIX}${slug}`, JSON.stringify(comments));
+      return comments;
     } catch (err) {
       console.warn("[blogService] Error fetching comments from Firestore:", err);
+      return blogService.getComments(slug);
     }
-    return blogService.getComments(slug);
   },
 
   addCommentToFirestore: async (
     slug: string,
     comment: Omit<BlogComment, "id" | "slug" | "date"> & { email?: string }
   ): Promise<BlogComment> => {
-    const localNew = blogService.addComment(slug, comment);
-    try {
-      const { getDb } = await import("./firebase");
-      const { doc, setDoc, serverTimestamp } = await import("firebase/firestore/lite");
-      const { BLOG_COMMENTS_COLLECTION, BLOG_COMMENT_CONTACTS_COLLECTION } = await import("./content-source");
-      const commentId = localNew.id;
-      await setDoc(doc(getDb(), BLOG_COMMENTS_COLLECTION, commentId), {
+    const date = new Date().toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    const commentId = `comment-${Date.now()}`;
+    const [{ getDb }, { doc, setDoc, serverTimestamp }, { BLOG_COMMENTS_COLLECTION, BLOG_COMMENT_CONTACTS_COLLECTION }] =
+      await Promise.all([
+        import("./firebase"),
+        import("firebase/firestore/lite"),
+        import("./content-source"),
+      ]);
+
+    await setDoc(doc(getDb(), BLOG_COMMENTS_COLLECTION, commentId), {
+      slug,
+      name: comment.name.trim(),
+      text: comment.text.trim(),
+      date,
+      createdAt: serverTimestamp(),
+    });
+
+    if (comment.email && comment.email.trim()) {
+      await setDoc(doc(getDb(), BLOG_COMMENT_CONTACTS_COLLECTION, commentId), {
         slug,
-        name: comment.name,
-        text: comment.text,
-        date: localNew.date,
+        email: comment.email.trim(),
         createdAt: serverTimestamp(),
       });
-      if (comment.email && comment.email.trim()) {
-        await setDoc(doc(getDb(), BLOG_COMMENT_CONTACTS_COLLECTION, commentId), {
-          slug,
-          email: comment.email.trim(),
-          createdAt: serverTimestamp(),
-        });
-      }
-    } catch (err) {
-      console.warn("[blogService] Could not persist comment to Firestore:", err);
     }
-    return localNew;
+
+    const saved: BlogComment = {
+      id: commentId,
+      slug,
+      name: comment.name.trim(),
+      text: comment.text.trim(),
+      date,
+    };
+
+    if (typeof window !== "undefined") {
+      const existing = blogService.getComments(slug);
+      localStorage.setItem(`${COMMENTS_PREFIX}${slug}`, JSON.stringify([saved, ...existing]));
+    }
+    return saved;
+  },
+
+  fetchAllCommentsFromFirestore: async (): Promise<BlogComment[]> => {
+    const [{ getDb }, { collection, getDocs }, { BLOG_COMMENTS_COLLECTION }] = await Promise.all([
+      import("./firebase"),
+      import("firebase/firestore/lite"),
+      import("./content-source"),
+    ]);
+    const snap = await getDocs(collection(getDb(), BLOG_COMMENTS_COLLECTION));
+    return snap.docs
+      .map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<BlogComment, "id">),
+      }))
+      .sort((a, b) => b.id.localeCompare(a.id));
+  },
+
+  deleteCommentFromFirestore: async (commentId: string): Promise<void> => {
+    const [{ getDb }, { doc, deleteDoc }, { BLOG_COMMENTS_COLLECTION, BLOG_COMMENT_CONTACTS_COLLECTION }] =
+      await Promise.all([
+        import("./firebase"),
+        import("firebase/firestore/lite"),
+        import("./content-source"),
+      ]);
+
+    await deleteDoc(doc(getDb(), BLOG_COMMENTS_COLLECTION, commentId));
+    try {
+      await deleteDoc(doc(getDb(), BLOG_COMMENT_CONTACTS_COLLECTION, commentId));
+    } catch {
+      // Optional private contact doc may not exist if commenter omitted email
+    }
   },
 };
-

@@ -10,7 +10,7 @@
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       {
-        "source": "/blog/**",
+        "regex": "^/blog/[a-z0-9]+(-[a-z0-9]+)*/?$",
         "destination": "/blog/_.html"
       }
     ],
@@ -20,7 +20,11 @@
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
       },
       {
-        "source": "**/*.@(jpg|jpeg|png|gif|webp|avif|svg|ico|pdf|woff|woff2)",
+        "source": "**/*.@(svg|ico|pdf)",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+      },
+      {
+        "source": "**/*.@(jpg|jpeg|png|gif|webp|avif|woff|woff2)",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
       },
       {

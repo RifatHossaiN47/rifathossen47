@@ -1,0 +1,85 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { INITIAL_BLOG_POSTS, blogService, type BlogPost } from "@/lib/blog-service";
+
+const PREBUILT_SLUGS = new Set(INITIAL_BLOG_POSTS.map((p) => p.slug));
+
+export function LatestPostsStrip() {
+  const [posts, setPosts] = useState<BlogPost[]>(
+    INITIAL_BLOG_POSTS.filter((p) => p.published).slice(0, 2)
+  );
+
+  useEffect(() => {
+    let active = true;
+    blogService
+      .fetchPostsFromFirestore({ includeDrafts: false })
+      .then((all) => {
+        if (!active || all.length === 0) return;
+        setPosts(all.filter((p) => p.published).slice(0, 2));
+      })
+      .catch(() => {
+        // Initial local posts remain visible
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
+      {posts.map((post) => (
+        <article
+          key={post.id}
+          className="flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA] sm:p-8"
+        >
+          <div>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+              <span className="border border-neutral-300 px-2 py-0.5 text-black">
+                {post.category}
+              </span>
+              <span>{post.date}</span>
+              <span>&middot;</span>
+              <span>{post.readTime}</span>
+            </div>
+            <h3 className="mt-4 text-lg font-semibold tracking-tight text-black sm:text-xl">
+              {PREBUILT_SLUGS.has(post.slug) ? (
+                <Link href={`/blog/${post.slug}`} className="hover:underline underline-offset-4">
+                  {post.title}
+                </Link>
+              ) : (
+                <a href={`/blog/${post.slug}`} className="hover:underline underline-offset-4">
+                  {post.title}
+                </a>
+              )}
+            </h3>
+            <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 line-clamp-3">
+              {post.excerpt}
+            </p>
+          </div>
+          <div className="mt-6">
+            {PREBUILT_SLUGS.has(post.slug) ? (
+              <Link
+                href={`/blog/${post.slug}`}
+                className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+              >
+                <span>Read Article</span>
+                <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            ) : (
+              <a
+                href={`/blog/${post.slug}`}
+                className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+              >
+                <span>Read Article</span>
+                <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}

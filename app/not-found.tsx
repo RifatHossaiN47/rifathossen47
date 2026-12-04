@@ -1,25 +1,35 @@
-// Next.js App Router version - 404 Not Found page
 import Link from "next/link";
-import { Button } from "../components/ui/button";
+import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#0a0a0a]">
-      <div className="text-center px-4">
-        <h1 className="text-6xl font-bold text-gray-900 dark:text-white mb-4">
-          404
-        </h1>
-        <h2 className="text-2xl font-semibold text-gray-700 dark:text-gray-300 mb-4">
-          Page Not Found
-        </h2>
-        <p className="text-gray-600 dark:text-gray-400 mb-8 max-w-md">
-          The page you&apos;re looking for doesn&apos;t exist or has been moved.
+    <div className="flex min-h-[70vh] items-center justify-center bg-white px-6 py-20 text-black sm:px-8">
+      <div className="w-full max-w-lg border border-black p-8 sm:p-10">
+        <p className="font-mono text-xs tracking-[0.2em] text-neutral-500 uppercase">
+          HTTP 404 // ROUTE NOT FOUND
         </p>
-        <Link href="/">
-          <Button className="bg-gradient-to-r from-blue-600 to-teal-500 dark:from-emerald-500 dark:to-cyan-500 text-white">
-            Go Back Home
-          </Button>
-        </Link>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Page Unavailable
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+          The requested path does not exist or has been relocated within the v2.0 multi-page
+          portfolio structure.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Link
+            href="/"
+            className="inline-flex min-h-[42px] items-center gap-2 border border-black bg-black px-5 py-2.5 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:bg-neutral-800"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Return Home</span>
+          </Link>
+          <Link
+            href="/projects"
+            className="inline-flex min-h-[42px] items-center border border-neutral-300 px-5 py-2.5 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+          >
+            <span>View Projects</span>
+          </Link>
+        </div>
       </div>
     </div>
   );

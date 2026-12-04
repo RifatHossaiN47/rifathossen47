@@ -1,182 +1,221 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Navigation } from "../../components/Navigation";
-import { Footer } from "../../components/sections/Footer";
-import { Calendar, Clock, BookOpen, ArrowRight, Tag, ArrowLeft, Lock } from "lucide-react";
-import { blogService, BlogPost } from "../../lib/blog-service";
+import { ArrowRight, Search } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { INITIAL_BLOG_POSTS, blogService, type BlogPost } from "@/lib/blog-service";
+import { cn } from "@/lib/utils";
+
+const PREBUILT_SLUGS = new Set(INITIAL_BLOG_POSTS.map((p) => p.slug));
 
 export default function BlogPage() {
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
+  const [posts, setPosts] = useState<BlogPost[]>(
+    INITIAL_BLOG_POSTS.filter((p) => p.published)
+  );
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    setBlogs(blogService.getAllPosts());
-    blogService.fetchPostsFromFirestore().then((posts) => {
-      if (posts && posts.length > 0) {
-        setBlogs(posts);
-      }
-    });
+    let active = true;
+    blogService
+      .fetchPostsFromFirestore({ includeDrafts: false })
+      .then((all) => {
+        if (!active) return;
+        setPosts(all.filter((p) => p.published));
+        setIsLoading(false);
+      })
+      .catch(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const categories = [
-    "All",
-    "Mobile Engineering",
-    "Academic Research",
-    "Web Engineering",
-    "Machine Learning",
-  ];
+  // Derive categories dynamically so custom Lab categories ("Systems & IoT", etc.) always show up
+  const categories = useMemo(() => {
+    const unique = Array.from(
+      new Set(posts.map((p) => p.category.trim()).filter(Boolean))
+    );
+    return ["All", ...unique];
+  }, [posts]);
 
-  const filteredBlogs = blogs.filter((b) => {
-    if (selectedCategory === "All") return true;
-    return b.category === selectedCategory;
-  });
+  const filteredPosts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return posts.filter((post) => {
+      const matchCategory =
+        selectedCategory === "All" || post.category === selectedCategory;
+      if (!matchCategory) return false;
+      if (!q) return true;
+      return (
+        post.title.toLowerCase().includes(q) ||
+        post.excerpt.toLowerCase().includes(q) ||
+        post.category.toLowerCase().includes(q) ||
+        post.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [posts, selectedCategory, searchQuery]);
 
   return (
     <>
-      <Navigation />
-      <main className="min-h-screen pt-28 pb-20 px-5 sm:px-8 bg-[#FBF9F5] dark:bg-[#121110] text-neutral-900 dark:text-[#F5EFE6]">
-        <div className="max-w-7xl mx-auto space-y-12">
-          {/* Top Breadcrumb & Return Navigation */}
-          <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs pb-4 border-b border-[#E6E0D6] dark:border-[#2B2824]">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-800 dark:text-[#F5EFE6] hover:text-[#D96B27] hover:border-[#D96B27]/50 transition-all shadow-xs group cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4 text-[#D96B27] group-hover:-translate-x-1 transition-transform" />
-              <span className="font-semibold uppercase tracking-wider">← Back to Portfolio</span>
-            </Link>
+      <PageHeader
+        eyebrow="04 // TECHNICAL WRITING"
+        title="Journal & Field Notes"
+        subtitle="Architectural write-ups on distributed IoT telemetry, low-resource Bengali NLP, full-stack systems engineering, and academic publishing."
+      />
 
-            <div className="flex items-center gap-3">
-              <span className="text-neutral-400 dark:text-[#8C877D] hidden sm:inline">
-                {filteredBlogs.length} {filteredBlogs.length === 1 ? "Article" : "Articles"} Published
-              </span>
-              <Link
-                href="/lab/login"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E6E0D6] dark:border-[#2B2824] hover:border-[#D96B27] text-neutral-600 dark:text-[#A39E95] hover:text-[#D96B27] transition-colors uppercase tracking-wider text-[11px]"
-                title="Author Portal Access"
-              >
-                <Lock className="w-3.5 h-3.5 text-[#D96B27]" />
-                <span>Author Portal</span>
-              </Link>
-            </div>
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        {/* Filter & Search Bar */}
+        <div className="mb-10 flex flex-col justify-between gap-4 border-b border-neutral-200 pb-6 lg:flex-row lg:items-center">
+          <div
+            role="group"
+            aria-label="Filter articles by category"
+            className="flex flex-wrap gap-2"
+          >
+            {categories.map((cat) => {
+              const count =
+                cat === "All"
+                  ? posts.length
+                  : posts.filter((p) => p.category === cat).length;
+              const selected = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  aria-pressed={selected}
+                  className={cn(
+                    "min-h-[38px] cursor-pointer border px-3.5 py-1.5 font-mono text-xs tracking-wider uppercase transition-colors",
+                    selected
+                      ? "border-black bg-black text-white"
+                      : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
+                  )}
+                >
+                  {cat} ({count})
+                </button>
+              );
+            })}
           </div>
 
-          {/* Header Section */}
-          <div className="text-center max-w-3xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wider text-[#D96B27] bg-[#D96B27]/10 border border-[#D96B27]/30 uppercase">
-              <BookOpen className="w-3.5 h-3.5 text-[#D96B27]" />
-              <span>TECHNICAL WRITING & RESEARCH NOTES</span>
-            </div>
+          <div className="relative w-full lg:w-80">
+            <label htmlFor="blog-search" className="visually-hidden">
+              Search technical articles
+            </label>
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-400"
+              aria-hidden="true"
+            />
+            <input
+              id="blog-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search articles..."
+              className="min-h-[42px] w-full border border-neutral-300 bg-white pr-3.5 pl-10 font-mono text-xs text-black placeholder:text-neutral-400 focus:border-black focus:outline-none"
+            />
+          </div>
+        </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl tracking-tight uppercase leading-none">
-              ENGINEERING INSIGHTS & <span className="text-[#D96B27]">RESEARCH NOTES</span>
-            </h1>
-
-            <p className="text-sm sm:text-base text-neutral-600 dark:text-[#A39E95] font-normal leading-relaxed">
-              In-depth articles covering real-time mobile architectures, deep learning model deployments, Bengali natural language processing, and undergraduate research methodologies.
+        {/* Articles Grid */}
+        {isLoading && filteredPosts.length === 0 ? (
+          <p className="py-12 font-mono text-xs text-neutral-500 uppercase">
+            Synchronizing articles...
+          </p>
+        ) : filteredPosts.length === 0 ? (
+          <div className="border border-neutral-200 bg-[#FAFAFA] p-10 text-center">
+            <p className="font-mono text-xs tracking-wider text-neutral-600 uppercase">
+              No matching articles found.
             </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("All");
+                setSearchQuery("");
+              }}
+              className="mt-4 inline-flex min-h-[38px] cursor-pointer items-center border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase hover:bg-neutral-800"
+            >
+              Reset Filters
+            </button>
           </div>
-
-          {/* Filter Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-xl uppercase tracking-wider transition-all cursor-pointer ${
-                  selectedCategory === cat
-                    ? "bg-[#D96B27] text-white font-bold shadow-xs"
-                    : "bg-white dark:bg-[#181716] text-neutral-600 dark:text-[#A39E95] border border-[#E6E0D6] dark:border-[#2B2824] hover:text-neutral-900 dark:hover:text-[#F5EFE6]"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          {/* Articles Grid */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-            {filteredBlogs.map((blog) => (
+        ) : (
+          <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
+            {filteredPosts.map((post, idx) => (
               <article
-                key={blog.id}
-                className="group wireframe-bracket bg-white dark:bg-[#181716] rounded-2xl overflow-hidden border border-[#E6E0D6] dark:border-[#2B2824] hover:border-[#D96B27]/50 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
+                key={post.id}
+                className="flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA] sm:p-8"
               >
                 <div>
-                  {/* Article Thumbnail */}
-                  <div className="relative aspect-video w-full overflow-hidden bg-neutral-900">
-                    <Image
-                      src={blog.image}
-                      alt={blog.title}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
-                      unoptimized
-                    />
-                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/60 backdrop-blur-md text-[#D96B27] text-[11px] font-mono font-semibold uppercase border border-white/10">
-                      {blog.category}
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-wider uppercase">
+                    <span className="border border-black bg-black px-2 py-0.5 text-white">
+                      {post.category}
+                    </span>
+                    <span className="text-neutral-500">
+                      0{idx + 1} &middot; {post.date} &middot; {post.readTime}
+                    </span>
                   </div>
 
-                  {/* Body Content */}
-                  <div className="p-6 space-y-3">
-                    <div className="flex items-center gap-3 text-xs font-mono text-neutral-500 dark:text-[#8C877D]">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-[#D96B27]" />
-                        {blog.date}
-                      </span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        {blog.readTime}
-                      </span>
-                    </div>
-
-                    <h2 className="font-bold text-lg text-neutral-900 dark:text-[#F5EFE6] group-hover:text-[#D96B27] transition-colors leading-snug">
-                      <Link href={`/blog/${blog.slug}`}>{blog.title}</Link>
-                    </h2>
-
-                    <p className="text-xs sm:text-sm text-neutral-600 dark:text-[#A39E95] line-clamp-3 leading-relaxed font-normal">
-                      {blog.excerpt}
-                    </p>
-
-                    {/* Tags */}
-                    {blog.tags && blog.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-2">
-                        {blog.tags.slice(0, 3).map((tag, i) => (
-                          <span
-                            key={i}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-[#201E1C] text-[10px] font-mono text-neutral-600 dark:text-[#A39E95] border border-[#E6E0D6] dark:border-[#2B2824]"
-                          >
-                            <Tag className="w-2.5 h-2.5 text-[#D96B27]" />
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
+                  <h2 className="mt-4 text-xl font-semibold tracking-tight text-black sm:text-2xl">
+                    {PREBUILT_SLUGS.has(post.slug) ? (
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className="hover:underline underline-offset-4"
+                      >
+                        {post.title}
+                      </Link>
+                    ) : (
+                      <a
+                        href={`/blog/${post.slug}`}
+                        className="hover:underline underline-offset-4"
+                      >
+                        {post.title}
+                      </a>
                     )}
-                  </div>
+                  </h2>
+
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                    {post.excerpt}
+                  </p>
+
+                  {post.tags.length > 0 ? (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {post.tags.slice(0, 4).map((tag) => (
+                        <span
+                          key={tag}
+                          className="border border-neutral-200 bg-[#FAFAFA] px-2 py-0.5 font-mono text-[11px] text-neutral-700"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
 
-                {/* Card Action Footer */}
-                <div className="p-6 pt-0">
-                  <div className="pt-4 border-t border-[#E6E0D6] dark:border-[#2B2824] flex items-center justify-between font-mono text-xs">
-                    <span className="text-neutral-400">By {blog.author}</span>
+                <div className="mt-6 border-t border-neutral-200 pt-4">
+                  {PREBUILT_SLUGS.has(post.slug) ? (
                     <Link
-                      href={`/blog/${blog.slug}`}
-                      className="inline-flex items-center gap-1 text-[#D96B27] font-semibold uppercase tracking-wider group-hover:translate-x-1 transition-transform"
+                      href={`/blog/${post.slug}`}
+                      className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
                     >
-                      <span>Read Article</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <span>Read Full Article</span>
+                      <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
-                  </div>
+                  ) : (
+                    <a
+                      href={`/blog/${post.slug}`}
+                      className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+                    >
+                      <span>Read Full Article</span>
+                      <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </article>
             ))}
           </div>
-        </div>
-      </main>
-      <Footer />
+        )}
+      </div>
     </>
   );
 }

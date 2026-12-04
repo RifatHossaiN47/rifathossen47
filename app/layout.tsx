@@ -1,39 +1,145 @@
-// Next.js App Router version - Root layout
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
+import { Toaster } from "sonner";
+import { SiteShell } from "@/components/SiteShell";
+import { siteConfig } from "@/lib/portfolio-data";
 import "./globals.css";
-import { ThemeProvider } from "../components/ThemeProvider";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+const BASE_URL = "https://rifathossen47.web.app";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#000000",
+};
 
 export const metadata: Metadata = {
-  title: "Rifat Hossain - Full-Stack Developer & IEEE Published Researcher",
+  metadataBase: new URL(BASE_URL),
+  title: {
+    default: "Md. Rifat Hossen — Systems Engineer, AI Researcher & Founding Architect",
+    template: "%s · Md. Rifat Hossen",
+  },
   description:
-    "Portfolio of Rifat Hossain, showcasing projects, research publications, and expertise in modern web technologies.",
+    "Portfolio of Md. Rifat Hossen — B.Sc. in CSE (CUET, CGPA 3.60/4.00), Founding Architect at REVEKEN, and co-author of 6 peer-reviewed Springer Nature Q2 & IEEE publications in Bengali NLP, Vision & XAI.",
   keywords: [
-    "developer",
-    "full-stack",
-    "IEEE",
-    "researcher",
-    "Next.js",
-    "React",
-    "TypeScript",
+    "Md. Rifat Hossen",
+    "Rifat Hossen CUET",
+    "REVEKEN",
+    "Systems Engineer Bangladesh",
+    "AI Researcher CUET",
+    "Springer Nature SN Computer Science",
+    "IEEE ICCIT",
+    "IEEE ECCE",
+    "Shonkolpo",
+    "Biddankur",
+    "MyCUETBus",
+    "CXR-Sentinel",
   ],
-  authors: [{ name: "Rifat Hossain" }],
+  authors: [{ name: siteConfig.personal.name, url: BASE_URL }],
+  creator: siteConfig.personal.name,
+  alternates: {
+    canonical: "/",
+  },
+  icons: {
+    icon: [{ url: "/favicon.svg?v=2", type: "image/svg+xml" }],
+    shortcut: [{ url: "/favicon.svg?v=2", type: "image/svg+xml" }],
+  },
   openGraph: {
-    title: "Rifat Hossain - Full-Stack Developer",
-    description:
-      "Portfolio showcasing projects, research publications, and expertise.",
     type: "website",
+    locale: "en_US",
+    url: BASE_URL,
+    siteName: "Md. Rifat Hossen",
+    title: "Md. Rifat Hossen — Systems Engineer, AI Researcher & Founding Architect",
+    description:
+      "Production web & IoT systems, peer-reviewed Springer Nature & IEEE research, and REVEKEN engineering architecture.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Md. Rifat Hossen — Systems Engineer & AI Researcher",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Md. Rifat Hossen — Systems Engineer, AI Researcher & Founding Architect",
+    description:
+      "B.Sc. in CSE (CUET), Founding Architect at REVEKEN, and Springer Nature / IEEE AI Researcher.",
+    images: ["/og-image.png"],
   },
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: siteConfig.personal.name,
+    url: BASE_URL,
+    image: `${BASE_URL}/rifat.jpg`,
+    jobTitle: "Systems Engineer, AI Researcher & Founding Architect",
+    worksFor: {
+      "@type": "Organization",
+      name: "REVEKEN",
+      url: "https://reveken.web.app",
+    },
+    alumniOf: {
+      "@type": "CollegeOrUniversity",
+      name: "Chittagong University of Engineering & Technology (CUET)",
+    },
+    sameAs: [
+      siteConfig.personal.social.github,
+      siteConfig.personal.social.linkedin,
+      siteConfig.personal.social.scholar,
+      siteConfig.personal.social.researchgate,
+      siteConfig.personal.social.orcid,
+      siteConfig.personal.social.reveken,
+    ],
+  };
+
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen bg-white dark:bg-[#0a0a0a] text-[#1a1a1a] dark:text-white transition-colors duration-300 ease-in-out">
-        <ThemeProvider>{children}</ThemeProvider>
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen bg-white text-black antialiased selection:bg-black selection:text-white">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
+
+        <SiteShell>{children}</SiteShell>
+
+        <Toaster
+          position="bottom-right"
+          toastOptions={{
+            style: {
+              background: "#000000",
+              color: "#ffffff",
+              border: "1px solid rgba(255,255,255,0.2)",
+              borderRadius: "0px",
+              fontFamily: "var(--font-jetbrains-mono), monospace",
+              fontSize: "12px",
+            },
+          }}
+        />
       </body>
     </html>
   );

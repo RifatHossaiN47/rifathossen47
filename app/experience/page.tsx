@@ -1,0 +1,285 @@
+import type { Metadata } from "next";
+import { ArrowUpRight, FileText } from "lucide-react";
+import { CertificationsPanel } from "@/components/CertificationsPanel";
+import { PageHeader } from "@/components/PageHeader";
+import {
+  competitiveProgrammingPlatforms,
+  educationList,
+  experiences,
+  leadershipList,
+  problemSolvingTopics,
+  siteConfig,
+  skillCategories,
+} from "@/lib/portfolio-data";
+
+export const metadata: Metadata = {
+  title: "Experience & Credentials",
+  description:
+    "Engineering ventures, academic credentials (CUET B.Sc. CSE 3.60/4.00), technical stack, 500+ competitive programming profile, and certifications of Md. Rifat Hossen.",
+  alternates: { canonical: "/experience" },
+};
+
+export default function ExperiencePage() {
+  const { personal } = siteConfig;
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="03 // BACKGROUND & CREDENTIALS"
+        title="Experience & Dossier"
+        subtitle="Founding engineering ventures, university education, algorithmic problem-solving metrics, and verified conference credentials."
+        actions={
+          <a
+            href={personal.cvUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[40px] items-center gap-2 border border-white bg-white px-4 py-2 font-mono text-xs font-semibold tracking-wider text-black uppercase transition-colors hover:bg-neutral-200"
+          >
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Download Resume</span>
+          </a>
+        }
+      />
+
+      {/* Quick Anchor Bar */}
+      <nav
+        aria-label="Dossier sections"
+        className="border-b border-neutral-200 bg-[#FAFAFA]"
+      >
+        <div className="mx-auto flex max-w-6xl flex-wrap gap-6 px-5 py-3 font-mono text-xs tracking-wider uppercase sm:px-8">
+          <a href="#experience" className="text-neutral-600 hover:text-black">
+            01. Experience
+          </a>
+          <a href="#education" className="text-neutral-600 hover:text-black">
+            02. Education
+          </a>
+          <a href="#skills" className="text-neutral-600 hover:text-black">
+            03. Skills &amp; Algorithms
+          </a>
+          <a href="#credentials" className="text-neutral-600 hover:text-black">
+            04. Leadership &amp; Certificates
+          </a>
+        </div>
+      </nav>
+
+      <div className="mx-auto max-w-6xl space-y-16 px-5 py-14 sm:px-8 sm:py-16">
+        {/* 1. Ventures & Engineering Experience */}
+        <section id="experience" aria-labelledby="exp-heading">
+          <div className="mb-6 border-b border-neutral-200 pb-4">
+            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+              01 // VENTURES &amp; ENGINEERING ROLES
+            </p>
+            <h2 id="exp-heading" className="mt-1 text-2xl font-semibold tracking-tight">
+              Work &amp; Founding History
+            </h2>
+          </div>
+
+          <div className="divide-y divide-neutral-200 border-t border-b border-neutral-200">
+            {experiences.map((exp) => (
+              <article key={exp.id} className="py-8">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  <div className="lg:col-span-4">
+                    <span className="border border-black bg-black px-2 py-0.5 font-mono text-[11px] tracking-wider text-white uppercase">
+                      {exp.index} &middot; {exp.badge}
+                    </span>
+                    <h3 className="mt-3 text-xl font-semibold tracking-tight text-black">
+                      {exp.company}
+                    </h3>
+                    <p className="mt-0.5 font-mono text-xs text-neutral-700">{exp.role}</p>
+                    <p className="mt-2 font-mono text-xs text-neutral-500">
+                      {exp.period} &middot; {exp.location}
+                    </p>
+                    {exp.website ? (
+                      <a
+                        href={exp.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase underline underline-offset-4 hover:text-neutral-600"
+                      >
+                        <span>Official Link</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ) : null}
+                  </div>
+
+                  <div className="lg:col-span-8">
+                    <p className="text-sm leading-relaxed text-neutral-700">{exp.description}</p>
+                    <ul className="mt-4 space-y-2 border-l border-neutral-300 pl-4 text-sm text-neutral-800">
+                      {exp.highlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                    <div className="mt-5 flex flex-wrap gap-1.5">
+                      {exp.techStack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="border border-neutral-200 bg-[#FAFAFA] px-2.5 py-1 font-mono text-[11px] text-neutral-800"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* 2. Education */}
+        <section id="education" aria-labelledby="edu-heading">
+          <div className="mb-6 border-b border-neutral-200 pb-4">
+            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+              02 // ACADEMIC RECORD
+            </p>
+            <h2 id="edu-heading" className="mt-1 text-2xl font-semibold tracking-tight">
+              Education
+            </h2>
+          </div>
+
+          <div className="divide-y divide-neutral-200 border border-neutral-200 bg-white">
+            {educationList.map((edu) => (
+              <div
+                key={edu.index}
+                className="grid grid-cols-1 gap-4 p-6 lg:grid-cols-12"
+              >
+                <div className="lg:col-span-4">
+                  <span className="font-mono text-xs text-neutral-500">{edu.index} {"//"}</span>
+                  <p className="mt-1 font-mono text-xs text-neutral-600">{edu.duration}</p>
+                  <p className="mt-1 font-mono text-xs text-neutral-500">{edu.location}</p>
+                </div>
+                <div className="lg:col-span-8">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-lg font-semibold tracking-tight text-black">
+                      {edu.degree}
+                    </h3>
+                    <span className="border border-black bg-black px-2.5 py-0.5 font-mono text-[11px] text-white uppercase">
+                      {edu.gradeBadge}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm font-medium text-neutral-800">{edu.institution}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-600">{edu.details}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Technical Stack & Competitive Programming */}
+        <section id="skills" aria-labelledby="skills-heading" className="space-y-10">
+          <div className="border-b border-neutral-200 pb-4">
+            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+              03 // ENGINEERING STACK &amp; ALGORITHMS
+            </p>
+            <h2 id="skills-heading" className="mt-1 text-2xl font-semibold tracking-tight">
+              Technical Capabilities &amp; 500+ Problems Solved
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 sm:grid-cols-2 lg:grid-cols-4">
+            {skillCategories.map((cat) => (
+              <div key={cat.title} className="bg-white p-6">
+                <h3 className="font-mono text-xs font-semibold tracking-wider text-black uppercase">
+                  {cat.title}
+                </h3>
+                <ul className="mt-4 space-y-2 text-sm text-neutral-700">
+                  {cat.skills.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-3">
+            {competitiveProgrammingPlatforms.map((plat) => (
+              <a
+                key={plat.name}
+                href={plat.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA]"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold text-black">{plat.name}</h3>
+                    <ArrowUpRight className="arrow-nudge h-4 w-4 text-neutral-500" aria-hidden="true" />
+                  </div>
+                  <p className="mt-0.5 font-mono text-xs text-neutral-600">{plat.username}</p>
+                  <p className="mt-2 inline-block border border-neutral-300 px-2 py-0.5 font-mono text-[11px] uppercase text-black">
+                    {plat.badge}
+                  </p>
+                </div>
+                <div className="mt-5 grid grid-cols-2 gap-3 border-t border-neutral-200 pt-4 font-mono">
+                  {plat.stats.map((st) => (
+                    <div key={st.label}>
+                      <p className="text-[10px] tracking-wider text-neutral-500 uppercase">
+                        {st.label}
+                      </p>
+                      <p className="mt-0.5 text-sm font-semibold text-black">{st.value}</p>
+                    </div>
+                  ))}
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <div className="border border-neutral-200 bg-[#FAFAFA] p-5">
+            <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+              Core Algorithmic Domains
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {problemSolvingTopics.map((topic) => (
+                <span
+                  key={topic}
+                  className="border border-neutral-300 bg-white px-3 py-1 font-mono text-xs text-black"
+                >
+                  {topic}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Leadership & Certifications */}
+        <section id="credentials" aria-labelledby="cred-heading" className="space-y-10">
+          <div className="border-b border-neutral-200 pb-4">
+            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+              04 // LEADERSHIP &amp; VERIFIED CREDENTIALS
+            </p>
+            <h2 id="cred-heading" className="mt-1 text-2xl font-semibold tracking-tight">
+              Leadership &amp; Certifications
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-3">
+            {leadershipList.map((item) => (
+              <article key={item.organization} className="bg-white p-6">
+                <span className="border border-neutral-300 px-2 py-0.5 font-mono text-[10px] tracking-wider text-neutral-700 uppercase">
+                  {item.period}
+                </span>
+                <h3 className="mt-3 text-lg font-semibold text-black">{item.role}</h3>
+                <p className="mt-0.5 font-mono text-xs text-neutral-600">{item.organization}</p>
+                <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                  {item.description}
+                </p>
+                <ul className="mt-3 space-y-1.5 border-l border-neutral-300 pl-3 text-xs text-neutral-600">
+                  {item.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+
+          <div>
+            <h3 className="mb-4 text-lg font-semibold tracking-tight text-black">
+              Verified Certifications &amp; Conference Presentations (14)
+            </h3>
+            <CertificationsPanel />
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}

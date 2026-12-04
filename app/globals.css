@@ -1,112 +1,234 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400;1,600&display=swap');
 @import "tailwindcss";
 
-/* The 47 Code & OS Design System (Warm Espresso, Cream & Burnt Amber) */
-
-@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
 
 :root {
-  --font-size: 16px;
-  --background: #FBF9F5;
-  --foreground: #1A1816;
-  --card: #FFFFFF;
-  --card-foreground: #1A1816;
-  --primary: #C85A17;
-  --primary-foreground: #FFFFFF;
-  --border: #E6E0D6;
-  --muted: #EFECE6;
-  --muted-foreground: #78716C;
-  --accent-amber: #D96B27;
-  --accent-cream: #F5EFE6;
-  --radius: 0.75rem;
+  --bg-light: #ffffff;
+  --bg-subtle: #fafafa;
+  --bg-dark: #000000;
+  --bg-dark-elevated: #0a0a0a;
+  --border-light: #e5e5e5;
+  --border-dark: rgba(255, 255, 255, 0.14);
+  --ink-primary: #000000;
+  --ink-secondary: #525252;
+  --ink-inverse: #ffffff;
+  --ink-inverse-muted: #a3a3a3;
 }
 
-.dark {
-  --background: #121110;
-  --foreground: #F5EFE6;
-  --card: #181716;
-  --card-foreground: #F5EFE6;
-  --primary: #D96B27;
-  --primary-foreground: #FFFFFF;
-  --border: #2B2824;
-  --muted: #201E1C;
-  --muted-foreground: #A39E95;
-  --accent-amber: #D96B27;
-  --accent-cream: #F5EFE6;
+html {
+  background-color: #000000;
+  color: #000000;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-border: var(--border);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-amber-47: #D96B27;
-  --color-cream-47: #F5EFE6;
-  --color-dark-47: #121110;
-  --color-surface-47: #181716;
-  --color-border-47: #2B2824;
-}
-
-@layer base {
-  body {
-    background-color: var(--background);
-    color: var(--foreground);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
-/* Custom 47 Design System Typography */
-.font-display {
-  font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
-  letter-spacing: 0.04em;
+body {
+  background-color: #ffffff;
+  color: #000000;
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+  overflow-x: clip;
 }
 
-.font-serif-quote {
-  font-family: 'Playfair Display', Georgia, serif;
+/* Disciplined fluid hero heading — crisp on laptop and mobile without excessive zoom */
+.hero-display {
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
 }
 
-.font-mono-code {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+/* Modern typographic balance and widow reduction */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
-/* Background Subtle Amber Radial Glow (as seen on the wallpaper top rim) */
-.bg-ambient-glow {
-  background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(217, 107, 39, 0.12), transparent 70%);
+p,
+li {
+  text-wrap: pretty;
 }
 
-/* Technical Wireframe Bracket & Border Accent */
-.wireframe-bracket {
-  position: relative;
-}
-.wireframe-bracket::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 12px;
-  height: 100%;
-  border-right: 1px solid rgba(217, 107, 39, 0.35);
-  border-top: 1px solid rgba(217, 107, 39, 0.35);
-  border-bottom: 1px solid rgba(217, 107, 39, 0.35);
-  pointer-events: none;
+/* Form font size >= 1rem prevents automatic iOS zoom on focus */
+input,
+textarea,
+select {
+  font-size: max(1rem, 1em);
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
-.no-scrollbar::-webkit-scrollbar,
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
+/* Precision monochrome focus indicators */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
-/* Hide scrollbar for IE, Edge and Firefox */
-.no-scrollbar,
-.scrollbar-none {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+/* Restrained architectural hover cue */
+.arrow-nudge {
+  transition: color 180ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrow-nudge {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease;
+  }
+  .group:hover .arrow-nudge {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Subtle Swiss architectural grid pattern for Jet-Black headers */
+.hero-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+  [aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+}
+
+/* Skip to main content link */
+.skip-link {
+  position: fixed;
+  inset-block-start: -100%;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  padding: 0.625rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+/* Visually hidden helper keeping focusable/readable text in accessibility tree */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Editorial Prose Styling for Blog Articles */
+.editorial-prose {
+  color: #262626;
+  font-size: 1.03125rem;
+  line-height: 1.8;
+}
+
+.editorial-prose h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 0.875rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #000000;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 0.5rem;
+}
+
+.editorial-prose h3 {
+  margin-top: 1.875rem;
+  margin-bottom: 0.625rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #000000;
+}
+
+.editorial-prose p {
+  margin-bottom: 1.25rem;
+}
+
+.editorial-prose ul,
+.editorial-prose ol {
+  margin-bottom: 1.35rem;
+  padding-left: 1.375rem;
+}
+
+.editorial-prose ul {
+  list-style-type: square;
+}
+
+.editorial-prose ol {
+  list-style-type: decimal;
+}
+
+.editorial-prose li {
+  margin-bottom: 0.5rem;
+}
+
+.editorial-prose strong {
+  color: #000000;
+  font-weight: 600;
+}
+
+.editorial-prose a {
+  color: #000000;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.editorial-prose blockquote {
+  margin: 1.75rem 0;
+  border-left: 2px solid #000000;
+  background-color: #fafafa;
+  padding: 1rem 1.25rem;
+  color: #171717;
+}
+
+.editorial-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: #f5f5f5;
+  border: 1px solid #e5e5e5;
+  padding: 0.125rem 0.375rem;
+  color: #000000;
+}
+
+.editorial-prose pre {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  background-color: #0a0a0a;
+  color: #f5f5f5;
+  padding: 1rem 1.25rem;
+  border: 1px solid #262626;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.editorial-prose pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
 }

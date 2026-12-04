@@ -1,381 +1,325 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useParams } from "next/navigation";
-import { Navigation } from "../../../components/Navigation";
-import { Footer } from "../../../components/sections/Footer";
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  User,
-  Copy,
-  Check,
-  Send,
-  MessageSquare,
-  Tag,
-  BookOpen,
-} from "lucide-react";
-import { blogService, BlogPost, BlogComment } from "../../../lib/blog-service";
+import { ArrowLeft, Check, Send } from "lucide-react";
+import { CopyButton } from "@/components/CopyButton";
+import { blogService, type BlogComment, type BlogPost } from "@/lib/blog-service";
 
 export default function BlogDetailClient() {
   const params = useParams();
   const rawParamSlug = typeof params?.slug === "string" ? params.slug : "";
 
-  // Support direct route or the fallback "_" rewrite on static CDN hosting
   const [slug, setSlug] = useState<string>(rawParamSlug !== "_" ? rawParamSlug : "");
   const [post, setPost] = useState<BlogPost | null>(null);
   const [comments, setComments] = useState<BlogComment[]>([]);
   const [commentForm, setCommentForm] = useState({ name: "", email: "", text: "" });
-  const [copied, setCopied] = useState(false);
+  const [shareUrl, setShareUrl] = useState("");
   const [commentSubmitted, setCommentSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let resolvedSlug = rawParamSlug;
-    if ((!resolvedSlug || resolvedSlug === "_") && typeof window !== "undefined") {
-      const parts = window.location.pathname.split("/").filter(Boolean);
-      resolvedSlug = parts[parts.length - 1] || "";
+    if (typeof window !== "undefined") {
+      setShareUrl(window.location.href);
+      if (!resolvedSlug || resolvedSlug === "_") {
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        resolvedSlug = parts[parts.length - 1] || "";
+      }
     }
     setSlug(resolvedSlug);
 
-    if (resolvedSlug) {
-      // 1. Instant local/cache lookup
-      const foundPost = blogService.getPostBySlug(resolvedSlug);
-      if (foundPost) {
-        setPost(foundPost);
-        setIsLoading(false);
-      }
-      setComments(blogService.getComments(resolvedSlug));
+    if (!resolvedSlug) {
+      setIsLoading(false);
+      return;
+    }
 
-      // 2. Asynchronous Firestore refresh
-      blogService.fetchPostBySlugFromFirestore(resolvedSlug).then((remote) => {
-        if (remote) {
-          setPost(remote);
-        }
-        setIsLoading(false);
-      }).catch(() => {
-        setIsLoading(false);
-      });
-
-      blogService.fetchCommentsFromFirestore(resolvedSlug).then((remoteComments) => {
-        if (remoteComments && remoteComments.length > 0) {
-          setComments(remoteComments);
-        }
-      });
-    } else {
+    const localMatch = blogService.getPostBySlug(resolvedSlug);
+    if (localMatch) {
+      setPost(localMatch);
       setIsLoading(false);
     }
+    setComments(blogService.getComments(resolvedSlug));
+
+    blogService
+      .fetchPostBySlugFromFirestore(resolvedSlug)
+      .then((remote) => {
+        if (remote) setPost(remote);
+        setIsLoading(false);
+      })
+      .catch(() => setIsLoading(false));
+
+    blogService
+      .fetchCommentsFromFirestore(resolvedSlug)
+      .then((remoteComments) => {
+        if (remoteComments.length > 0) {
+          setComments(remoteComments);
+        }
+      })
+      .catch(() => {});
   }, [rawParamSlug]);
 
-  const handleCopyLink = () => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
-  const handleSubmitComment = async (e: React.FormEvent) => {
+  async function handleSubmitComment(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!commentForm.name.trim() || !commentForm.text.trim()) return;
+    if (!slug || !commentForm.name.trim() || !commentForm.text.trim()) return;
 
-    const newComment = await blogService.addCommentToFirestore(slug, {
-      name: commentForm.name.trim(),
-      email: commentForm.email.trim(),
-      text: commentForm.text.trim(),
-    });
-
-    setComments((prev) => [newComment, ...prev.filter((c) => c.id !== newComment.id)]);
-    setCommentForm({ name: "", email: "", text: "" });
-    setCommentSubmitted(true);
-    setTimeout(() => setCommentSubmitted(false), 4000);
-  };
+    setIsSubmitting(true);
+    try {
+      const saved = await blogService.addCommentToFirestore(slug, {
+        name: commentForm.name.trim(),
+        email: commentForm.email.trim() || undefined,
+        text: commentForm.text.trim(),
+      });
+      setComments((prev) => [saved, ...prev.filter((c) => c.id !== saved.id)]);
+      setCommentForm({ name: "", email: "", text: "" });
+      setCommentSubmitted(true);
+      setTimeout(() => setCommentSubmitted(false), 4000);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   if (isLoading && !post) {
     return (
-      <>
-        <Navigation />
-        <main className="min-h-[80vh] flex items-center justify-center px-6 bg-[#FBF9F5] dark:bg-[#121110] text-neutral-900 dark:text-[#F5EFE6]">
-          <div className="text-center space-y-3 font-mono text-xs">
-            <div className="w-8 h-8 border-2 border-[#D96B27] border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-neutral-500">Loading article...</p>
-          </div>
-        </main>
-        <Footer />
-      </>
+      <div className="flex min-h-[70vh] items-center justify-center px-6">
+        <p className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
+          Loading article...
+        </p>
+      </div>
     );
   }
 
   if (!post) {
     return (
-      <>
-        <Navigation />
-        <main className="min-h-[80vh] flex items-center justify-center px-6 bg-[#FBF9F5] dark:bg-[#121110] text-neutral-900 dark:text-[#F5EFE6]">
-          <div className="text-center space-y-4 max-w-md font-mono">
-            <BookOpen className="w-12 h-12 text-[#D96B27] mx-auto opacity-70" />
-            <h1 className="font-display text-3xl uppercase tracking-tight">Article Not Found</h1>
-            <p className="text-xs text-neutral-500 dark:text-[#A39E95]">
-              The requested technical writing piece could not be located.
-            </p>
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D96B27] text-white text-xs uppercase tracking-wider font-semibold"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Return to All Articles</span>
-            </Link>
-          </div>
-        </main>
-        <Footer />
-      </>
+      <div className="flex min-h-[70vh] items-center justify-center px-6 py-20">
+        <div className="w-full max-w-md border border-black p-8">
+          <p className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
+            ARTICLE UNAVAILABLE
+          </p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-black">
+            Post Not Found
+          </h1>
+          <p className="mt-2 text-sm text-neutral-600">
+            The requested article could not be located or has been unpublished.
+          </p>
+          <Link
+            href="/blog"
+            className="mt-6 inline-flex min-h-[40px] items-center gap-2 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase hover:bg-neutral-800"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Back to Journal</span>
+          </Link>
+        </div>
+      </div>
     );
   }
 
   return (
-    <>
-      <Navigation />
-      <main className="min-h-screen pt-28 pb-20 px-5 sm:px-8 bg-[#FBF9F5] dark:bg-[#121110] text-neutral-900 dark:text-[#F5EFE6]">
-        <article className="max-w-4xl mx-auto space-y-10">
-          {/* Breadcrumb & Navigation */}
-          <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-neutral-500 pb-4 border-b border-[#E6E0D6] dark:border-[#2B2824]">
-            <div className="flex items-center gap-3">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 hover:text-[#D96B27] transition-colors"
-                title="Return to Portfolio Home"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-[#D96B27]" />
-                <span>Portfolio</span>
-              </Link>
-              <span className="text-neutral-400">/</span>
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-1.5 hover:text-[#D96B27] transition-colors"
-                title="View All Technical Articles"
-              >
-                <span>Articles</span>
-              </Link>
-            </div>
-            <span className="px-2.5 py-0.5 rounded-md font-semibold text-[10px] bg-[#D96B27]/10 text-[#D96B27] border border-[#D96B27]/30 uppercase">
+    <article>
+      {/* Jet-Black Editorial Header */}
+      <header className="hero-grid-bg border-b border-white/15 bg-black text-white">
+        <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-neutral-400 uppercase transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Back to Journal</span>
+          </Link>
+
+          <div className="mt-6 flex flex-wrap items-center gap-2.5 font-mono text-xs tracking-wider uppercase">
+            <span className="border border-white bg-white px-2.5 py-0.5 font-semibold text-black">
               {post.category}
+            </span>
+            <span className="text-neutral-400">{post.date}</span>
+            <span className="text-neutral-600">&middot;</span>
+            <span className="text-neutral-400">{post.readTime}</span>
+          </div>
+
+          <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
+            {post.title}
+          </h1>
+
+          <p className="mt-4 text-sm leading-relaxed text-neutral-300 sm:text-base">
+            {post.excerpt}
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
+            <p className="font-mono text-xs text-neutral-300">
+              Written by <span className="text-white">{post.author}</span>
+            </p>
+            {shareUrl ? (
+              <CopyButton
+                value={shareUrl}
+                label="Copy Article URL"
+                copiedLabel="URL Copied"
+                variant="dark"
+              />
+            ) : null}
+          </div>
+        </div>
+      </header>
+
+      {/* Pure White Editorial Body */}
+      <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-14">
+        <div
+          className="editorial-prose"
+          dangerouslySetInnerHTML={{ __html: post.content }}
+        />
+
+        {post.tags.length > 0 ? (
+          <div className="mt-10 border-t border-neutral-200 pt-6">
+            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+              TOPICS
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {post.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="border border-neutral-300 bg-[#FAFAFA] px-2.5 py-1 font-mono text-xs text-black"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Reader Discussion */}
+        <section
+          aria-labelledby="discussion-heading"
+          className="mt-12 border-t border-black pt-10"
+        >
+          <div className="mb-6 flex items-center justify-between">
+            <h2
+              id="discussion-heading"
+              className="text-xl font-semibold tracking-tight text-black"
+            >
+              Reader Discussion ({comments.length})
+            </h2>
+            <span className="font-mono text-xs text-neutral-500 uppercase">
+              Firestore Synced
             </span>
           </div>
 
-          {/* Article Header */}
-          <div className="space-y-4">
-            <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight leading-tight uppercase text-neutral-900 dark:text-[#F5EFE6]">
-              {post.title}
-            </h1>
-
-            <p className="text-base sm:text-lg text-neutral-600 dark:text-[#A39E95] font-normal leading-relaxed">
-              {post.excerpt}
-            </p>
-
-            {/* Metadata Bar */}
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-neutral-500 dark:text-[#8C877D] border-y border-[#E6E0D6] dark:border-[#2B2824] py-3">
-              <div className="flex flex-wrap items-center gap-4">
-                <span className="flex items-center gap-1.5 text-neutral-800 dark:text-[#F5EFE6] font-medium">
-                  <User className="w-3.5 h-3.5 text-[#D96B27]" />
-                  {post.author}
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#D96B27]" />
-                  {post.date}
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#D96B27]" />
-                  {post.readTime}
-                </span>
+          <div className="border border-neutral-200 bg-[#FAFAFA] p-6">
+            {commentSubmitted ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mb-4 flex items-center gap-2 border border-black bg-white p-3 font-mono text-xs text-black"
+              >
+                <Check className="h-4 w-4" aria-hidden="true" />
+                <span>Comment posted.</span>
               </div>
+            ) : null}
 
-              {/* Share Button */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleCopyLink}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E6E0D6] dark:border-[#2B2824] bg-white dark:bg-[#181716] text-neutral-700 dark:text-[#A39E95] hover:text-[#D96B27] transition-colors cursor-pointer"
-                  title="Copy Link to Clipboard"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
-                      <span className="text-emerald-500 font-semibold">Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Share Link</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Featured Cover Banner */}
-          <div className="relative aspect-video w-full rounded-3xl overflow-hidden border border-[#E6E0D6] dark:border-[#2B2824] shadow-md bg-neutral-900">
-            <Image
-              src={post.image}
-              alt={post.title}
-              fill
-              className="object-cover"
-              unoptimized
-            />
-          </div>
-
-          {/* Article Rich Body Content */}
-          <div
-            className="prose prose-neutral dark:prose-invert max-w-none text-sm sm:text-base leading-relaxed space-y-4
-              prose-headings:font-display prose-headings:uppercase prose-headings:tracking-wide prose-headings:text-neutral-900 dark:prose-headings:text-[#F5EFE6]
-              prose-h2:text-2xl sm:prose-h2:text-3xl prose-h2:mt-8 prose-h2:mb-3 prose-h2:border-b prose-h2:border-[#E6E0D6] dark:prose-h2:border-[#2B2824] prose-h2:pb-2
-              prose-p:text-neutral-700 dark:prose-p:text-[#C7C2BA]
-              prose-ul:list-disc prose-ul:pl-5 prose-ul:space-y-1.5
-              prose-ol:list-decimal prose-ol:pl-5 prose-ol:space-y-1.5
-              prose-li:text-neutral-700 dark:prose-li:text-[#C7C2BA]
-              prose-code:text-[#D96B27] prose-code:font-mono prose-code:bg-neutral-100 dark:prose-code:bg-[#201E1C] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-xs
-              prose-blockquote:border-l-4 prose-blockquote:border-[#D96B27] prose-blockquote:pl-4 prose-blockquote:italic"
-            dangerouslySetInnerHTML={{ __html: post.content }}
-          />
-
-          {/* Tag Pills */}
-          {post.tags && post.tags.length > 0 && (
-            <div className="pt-6 border-t border-[#E6E0D6] dark:border-[#2B2824]">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                <span className="text-neutral-500 uppercase tracking-wider mr-2">Tags:</span>
-                {post.tags.map((tag, i) => (
-                  <span
-                    key={i}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-neutral-100 dark:bg-[#181716] text-neutral-700 dark:text-[#A39E95] border border-[#E6E0D6] dark:border-[#2B2824]"
-                  >
-                    <Tag className="w-3 h-3 text-[#D96B27]" />
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Interactive Comments Section */}
-          <section className="pt-10 border-t border-[#E6E0D6] dark:border-[#2B2824] space-y-8">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-[#D96B27]" />
-                <h3 className="font-display text-2xl tracking-wide uppercase text-neutral-900 dark:text-[#F5EFE6]">
-                  Reader Discussion ({comments.length})
-                </h3>
-              </div>
-              <span className="font-mono text-xs text-neutral-500">
-                Join the conversation
-              </span>
-            </div>
-
-            {/* Leave a Comment Form */}
-            <div className="wireframe-bracket p-6 rounded-2xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] shadow-xs space-y-4">
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[#D96B27] font-semibold">
-                Leave a Thought or Question //
-              </h4>
-
-              {commentSubmitted && (
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono flex items-center gap-2">
-                  <Check className="w-4 h-4" />
-                  <span>Thank you! Your comment has been posted.</span>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmitComment} className="space-y-4 font-mono text-xs">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1">
-                      Your Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={commentForm.name}
-                      onChange={(e) => setCommentForm({ ...commentForm, name: e.target.value })}
-                      placeholder="Your name"
-                      required
-                      className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] focus:outline-hidden focus:border-[#D96B27]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1">
-                      Email Address (Optional)
-                    </label>
-                    <input
-                      type="email"
-                      value={commentForm.email}
-                      onChange={(e) => setCommentForm({ ...commentForm, email: e.target.value })}
-                      placeholder="your.email@domain.com"
-                      className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] focus:outline-hidden focus:border-[#D96B27]"
-                    />
-                  </div>
-                </div>
-
+            <form onSubmit={handleSubmitComment} className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1">
-                    Your Comment *
+                  <label
+                    htmlFor="comment-name"
+                    className="mb-1 block font-mono text-xs tracking-wider text-black uppercase"
+                  >
+                    Name <span aria-hidden="true">*</span>
                   </label>
-                  <textarea
-                    rows={4}
-                    value={commentForm.text}
-                    onChange={(e) => setCommentForm({ ...commentForm, text: e.target.value })}
-                    placeholder="Share your perspective, feedback, or technical questions..."
+                  <input
+                    id="comment-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
                     required
-                    className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] focus:outline-hidden focus:border-[#D96B27] leading-relaxed"
+                    value={commentForm.name}
+                    onChange={(e) =>
+                      setCommentForm({ ...commentForm, name: e.target.value })
+                    }
+                    placeholder="Your name"
+                    className="min-h-[44px] w-full border border-neutral-300 bg-white px-3 py-2 text-sm text-black focus:border-black focus:outline-none"
                   />
                 </div>
-
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#D96B27] hover:bg-[#C85A17] text-white font-bold uppercase tracking-wider transition-colors shadow-xs cursor-pointer"
+                <div>
+                  <label
+                    htmlFor="comment-email"
+                    className="mb-1 block font-mono text-xs tracking-wider text-black uppercase"
                   >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Post Comment</span>
-                  </button>
+                    Email (Private, Optional)
+                  </label>
+                  <input
+                    id="comment-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={commentForm.email}
+                    onChange={(e) =>
+                      setCommentForm({ ...commentForm, email: e.target.value })
+                    }
+                    placeholder="you@domain.com"
+                    className="min-h-[44px] w-full border border-neutral-300 bg-white px-3 py-2 text-sm text-black focus:border-black focus:outline-none"
+                  />
                 </div>
-              </form>
-            </div>
+              </div>
 
-            {/* Comments List */}
-            <div className="space-y-4">
-              {comments.length === 0 ? (
-                <div className="text-center py-8 font-mono text-xs text-neutral-500">
-                  <p>No comments yet. Be the first to share your thoughts!</p>
-                </div>
-              ) : (
-                comments.map((c) => (
-                  <div
-                    key={c.id}
-                    className="p-5 rounded-2xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] space-y-2 shadow-xs"
-                  >
-                    <div className="flex items-center justify-between font-mono text-xs">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-[#D96B27]/15 text-[#D96B27] flex items-center justify-center font-bold text-[10px]">
-                          {c.name.charAt(0).toUpperCase()}
-                        </div>
-                        <span className="font-bold text-neutral-900 dark:text-[#F5EFE6]">
-                          {c.name}
-                        </span>
-                      </div>
-                      <span className="text-neutral-400 text-[11px]">{c.date}</span>
-                    </div>
+              <div>
+                <label
+                  htmlFor="comment-text"
+                  className="mb-1 block font-mono text-xs tracking-wider text-black uppercase"
+                >
+                  Comment <span aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  id="comment-text"
+                  name="text"
+                  rows={3}
+                  required
+                  value={commentForm.text}
+                  onChange={(e) =>
+                    setCommentForm({ ...commentForm, text: e.target.value })
+                  }
+                  placeholder="Technical note, feedback, or question..."
+                  className="w-full border border-neutral-300 bg-white px-3 py-2.5 text-sm leading-relaxed text-black focus:border-black focus:outline-none"
+                />
+              </div>
 
-                    <p className="text-xs sm:text-sm text-neutral-700 dark:text-[#C7C2BA] leading-relaxed pl-8">
-                      {c.text}
-                    </p>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 border border-black bg-black px-5 py-2 font-mono text-xs tracking-wider text-white uppercase hover:bg-neutral-800 disabled:opacity-60"
+              >
+                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isSubmitting ? "Posting..." : "Post Comment"}</span>
+              </button>
+            </form>
+          </div>
+
+          <div className="mt-6 space-y-4">
+            {comments.length === 0 ? (
+              <p className="py-6 text-center font-mono text-xs text-neutral-500">
+                No comments yet.
+              </p>
+            ) : (
+              comments.map((c) => (
+                <div
+                  key={c.id}
+                  className="border border-neutral-200 bg-white p-5"
+                >
+                  <div className="flex items-center justify-between font-mono text-xs">
+                    <span className="font-semibold text-black">{c.name}</span>
+                    <span className="text-neutral-500">{c.date}</span>
                   </div>
-                ))
-              )}
-            </div>
-          </section>
-        </article>
-      </main>
-      <Footer />
-    </>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-700">
+                    {c.text}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      </div>
+    </article>
   );
 }

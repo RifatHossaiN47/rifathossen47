@@ -1,152 +1,153 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Lock, Mail, ArrowLeft, ShieldCheck, Sun, Moon } from "lucide-react";
-import { useTheme } from "../../../components/ThemeProvider";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
+import { ADMIN_UID } from "@/lib/firebase";
 
-export default function LoginPage() {
+export default function LabLoginPage() {
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
-  const [credentials, setCredentials] = useState({ email: "", password: "" });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
     try {
-      const { getFirebaseAuth } = await import("../../../lib/firebase");
-      const { signInWithEmailAndPassword } = await import("firebase/auth");
-      const cred = await signInWithEmailAndPassword(
-        getFirebaseAuth(),
-        credentials.email.trim(),
-        credentials.password
-      );
-      localStorage.setItem("rifat_lab_token", cred.user.uid);
-      localStorage.setItem("isAuthenticated", "true");
+      const [{ getFirebaseAuth }, { signInWithEmailAndPassword, signOut }] = await Promise.all([
+        import("@/lib/firebase"),
+        import("firebase/auth"),
+      ]);
+      const auth = getFirebaseAuth();
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+
+      if (cred.user.uid !== ADMIN_UID) {
+        await signOut(auth);
+        setError("Access restricted to authorized administrator UID.");
+        setIsLoading(false);
+        return;
+      }
+
       router.push("/lab/dashboard");
     } catch {
-      const devPasscode = process.env.NEXT_PUBLIC_DEV_ADMIN_PASSCODE;
-      if (
-        devPasscode &&
-        credentials.email.trim() === "rifat8851@gmail.com" &&
-        credentials.password === devPasscode
-      ) {
-        localStorage.setItem("rifat_lab_token", "auth_session_dev");
-        localStorage.setItem("isAuthenticated", "true");
-        router.push("/lab/dashboard");
-      } else {
-        setIsLoading(false);
-        setError("Invalid administrative credentials. Access restricted.");
-      }
+      setError("Invalid email or password. Authentication rejected.");
+      setIsLoading(false);
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] dark:bg-[#121110] text-neutral-900 dark:text-[#F5EFE6] flex items-center justify-center px-5 sm:px-6 relative">
-      {/* Top Controls */}
-      <div className="absolute top-6 left-6 right-6 flex items-center justify-between max-w-5xl mx-auto">
+    <div className="flex min-h-screen flex-col justify-between bg-black text-white">
+      <div className="mx-auto w-full max-w-5xl px-5 pt-6 sm:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] hover:text-[#D96B27] dark:hover:text-[#F5EFE6] transition-colors"
+          className="inline-flex min-h-[40px] items-center gap-2 font-mono text-xs tracking-wider text-neutral-400 uppercase transition-colors hover:text-white"
         >
-          <ArrowLeft className="w-4 h-4 text-[#D96B27]" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Return to Portfolio</span>
         </Link>
-
-        <button
-          onClick={toggleTheme}
-          className="p-2.5 rounded-xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-700 dark:text-[#A39E95] hover:text-[#D96B27] transition-colors shadow-xs"
-          aria-label="Toggle Theme"
-        >
-          {theme === "light" ? (
-            <Moon className="w-4 h-4" />
-          ) : (
-            <Sun className="w-4 h-4 text-[#D96B27]" />
-          )}
-        </button>
       </div>
 
-      {/* Main Login Card */}
-      <div className="w-full max-w-md bg-white dark:bg-[#181716] rounded-3xl p-8 sm:p-9 border border-[#E6E0D6] dark:border-[#2B2824] shadow-2xl space-y-6">
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#D96B27]/10 text-[#D96B27] border border-[#D96B27]/30 mb-2">
-            <Lock className="w-7 h-7" />
+      <main id="main-content" className="mx-auto my-auto w-full max-w-md px-5 py-12">
+        <div className="border border-white/20 bg-[#0A0A0A] p-7 sm:p-9">
+          <div className="border-b border-white/15 pb-5">
+            <div className="inline-flex h-10 w-10 items-center justify-center border border-white bg-white text-black">
+              <Lock className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">
+              Rifat&apos;s Lab CMS
+            </h1>
+            <p className="mt-1 font-mono text-xs tracking-wider text-neutral-400 uppercase">
+              Firebase Author Administration
+            </p>
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl tracking-tight uppercase">
-            RIFAT&apos;S <span className="text-[#D96B27]">LAB</span>
-          </h1>
+          {error ? (
+            <div
+              role="alert"
+              className="mt-5 border border-white bg-white/10 p-3 font-mono text-xs text-white"
+            >
+              {error}
+            </div>
+          ) : null}
 
-          <p className="text-xs font-mono text-neutral-500 dark:text-[#A39E95] uppercase tracking-wider">
-            Author Administration & Content Management
-          </p>
-        </div>
-
-        {error && (
-          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-mono text-center">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleLogin} className="space-y-4 font-mono">
-          <div>
-            <label className="block text-xs uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1.5 font-semibold">
-              Admin Email
-            </label>
-            <div className="relative">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+          <form onSubmit={handleLogin} className="mt-6 space-y-5">
+            <div>
+              <label
+                htmlFor="lab-email"
+                className="mb-1.5 block font-mono text-xs tracking-wider text-neutral-300 uppercase"
+              >
+                Admin Email
+              </label>
               <input
+                id="lab-email"
+                name="email"
                 type="email"
-                value={credentials.email}
-                onChange={(e) =>
-                  setCredentials({ ...credentials, email: e.target.value })
-                }
-                placeholder="Enter authorized email"
+                autoComplete="username"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] text-xs focus:outline-hidden focus:border-[#D96B27] transition-colors"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="rifat8851@gmail.com"
+                className="min-h-[46px] w-full border border-white/25 bg-black px-3.5 py-2 text-sm text-white placeholder:text-neutral-600 focus:border-white focus:outline-none"
               />
             </div>
-          </div>
 
-          <div>
-            <label className="block text-xs uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1.5 font-semibold">
-              Security Key / Password
-            </label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-              <input
-                type="password"
-                value={credentials.password}
-                onChange={(e) =>
-                  setCredentials({ ...credentials, password: e.target.value })
-                }
-                placeholder="••••••••"
-                required
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] text-xs focus:outline-hidden focus:border-[#D96B27] transition-colors"
-              />
+            <div>
+              <label
+                htmlFor="lab-password"
+                className="mb-1.5 block font-mono text-xs tracking-wider text-neutral-300 uppercase"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="lab-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="min-h-[46px] w-full border border-white/25 bg-black py-2 pr-12 pl-3.5 text-sm text-white placeholder:text-neutral-600 focus:border-white focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-pressed={showPassword}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center text-neutral-400 hover:text-white"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full py-3 rounded-xl bg-[#D96B27] hover:bg-[#C85A17] text-white text-xs uppercase tracking-wider font-bold transition-all shadow-sm cursor-pointer disabled:opacity-50 mt-2"
-          >
-            {isLoading ? "Authenticating..." : "Sign In to Dashboard"}
-          </button>
-        </form>
-
-        <div className="pt-4 border-t border-[#E6E0D6] dark:border-[#2B2824] text-center">
-          <p className="text-[11px] font-mono text-neutral-400 dark:text-[#8C877D] inline-flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#D96B27]" />
-            <span>Private Author Workspace • Protected Session</span>
-          </p>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="min-h-[46px] w-full cursor-pointer border border-white bg-white px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-black uppercase transition-colors hover:bg-neutral-200 disabled:opacity-60"
+            >
+              {isLoading ? "Authenticating..." : "Sign In"}
+            </button>
+          </form>
         </div>
+      </main>
+
+      <div className="mx-auto w-full max-w-5xl px-5 pb-6 text-center font-mono text-[11px] text-neutral-500">
+        Firebase Auth &middot; Protected CMS Workspace
       </div>
     </div>
   );

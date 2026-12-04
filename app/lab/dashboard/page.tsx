@@ -1,549 +1,652 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  LogOut,
-  Plus,
-  Edit,
-  Trash2,
-  FileText,
+  ArrowUpRight,
+  Edit3,
   Eye,
-  Sun,
-  Moon,
-  ArrowLeft,
-  CheckCircle2,
-  FolderOpen,
+  LogOut,
   MessageSquare,
-  Sparkles,
-  X,
+  Plus,
   Save,
+  Trash2,
 } from "lucide-react";
-import { useTheme } from "../../../components/ThemeProvider";
-import { blogService, BlogPost } from "../../../lib/blog-service";
+import { toast } from "sonner";
+import { ADMIN_UID } from "@/lib/firebase";
+import {
+  SLUG_REGEX,
+  blogService,
+  slugifyTitle,
+  type BlogComment,
+  type BlogPost,
+} from "@/lib/blog-service";
+import { cn } from "@/lib/utils";
 
-export default function DashboardPage() {
-  const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
-  const [isEditorOpen, setIsEditorOpen] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [notification, setNotification] = useState<string | null>(null);
+type DashboardTab = "articles" | "editor" | "comments";
 
-  // Form State for creating / editing articles
-  const [formData, setFormData] = useState({
-    title: "",
+const CATEGORY_PRESETS = [
+  "Web Engineering",
+  "Mobile Engineering",
+  "Machine Learning",
+  "Systems & IoT",
+  "Academic Research",
+];
+
+function emptyForm(): BlogPost {
+  return {
+    id: "",
     slug: "",
-    category: "Mobile Engineering",
+    title: "",
     excerpt: "",
-    content: "",
-    readTime: "8 min read",
-    author: "Md Rifat Hossen",
-    image: "https://images.unsplash.com/photo-1661246627162-feb0269e0c07?auto=format&fit=crop&w=1080&q=80",
-    tags: "React Native, Engineering",
+    category: "Web Engineering",
+    date: "",
+    readTime: "6 min read",
+    author: "Md. Rifat Hossen",
+    image: "",
     published: true,
-  });
+    content: "<h2>Introduction</h2>\n<p>Write article content here...</p>",
+    tags: [],
+  };
+}
+
+export default function LabDashboardPage() {
+  const router = useRouter();
+  const [authReady, setAuthReady] = useState(false);
+  const [adminEmail, setAdminEmail] = useState("");
+  const [activeTab, setActiveTab] = useState<DashboardTab>("articles");
+
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [comments, setComments] = useState<BlogComment[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const [formData, setFormData] = useState<BlogPost>(emptyForm);
+  const [tagsText, setTagsText] = useState("");
+  const [previewMode, setPreviewMode] = useState(false);
 
   useEffect(() => {
-    // Verify admin authentication
-    const token = localStorage.getItem("rifat_lab_token");
-    if (!token) {
-      router.push("/lab/login");
-      return;
-    }
+    let unsubscribe: (() => void) | undefined;
 
-    // Load blogs from blogService immediately, then sync from Firestore
-    setBlogs(blogService.getAllPosts());
-    blogService.fetchPostsFromFirestore().then((posts) => {
-      if (posts && posts.length > 0) {
-        setBlogs(posts);
-      }
-    });
+    (async () => {
+      const [{ getFirebaseAuth }, { onAuthStateChanged, signOut }] = await Promise.all([
+        import("@/lib/firebase"),
+        import("firebase/auth"),
+      ]);
+      const auth = getFirebaseAuth();
+
+      unsubscribe = onAuthStateChanged(auth, async (user) => {
+        if (!user || user.uid !== ADMIN_UID) {
+          if (user && user.uid !== ADMIN_UID) {
+            await signOut(auth);
+          }
+          router.replace("/lab/login");
+          return;
+        }
+        setAdminEmail(user.email || "Admin");
+        setAuthReady(true);
+        await loadAllData();
+      });
+    })();
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
   }, [router]);
 
-  const showToast = (msg: string) => {
-    setNotification(msg);
-    setTimeout(() => setNotification(null), 3000);
-  };
-
-  const handleLogout = async () => {
+  async function loadAllData() {
+    setIsLoadingData(true);
     try {
-      const { getFirebaseAuth } = await import("../../../lib/firebase");
-      const { signOut } = await import("firebase/auth");
-      await signOut(getFirebaseAuth());
-    } catch {}
-    localStorage.removeItem("rifat_lab_token");
-    localStorage.removeItem("isAuthenticated");
-    router.push("/lab/login");
-  };
-
-  const handleOpenCreate = () => {
-    setEditingId(null);
-    setFormData({
-      title: "",
-      slug: "",
-      category: "Web Engineering",
-      excerpt: "",
-      content: "",
-      readTime: "8 min read",
-      author: "Md Rifat Hossen",
-      image: "https://images.unsplash.com/photo-1729860649884-40ec104f9dfd?auto=format&fit=crop&w=1080&q=80",
-      tags: "Engineering, Systems",
-      published: true,
-    });
-    setIsEditorOpen(true);
-  };
-
-  const handleOpenEdit = (blog: BlogPost) => {
-    setEditingId(blog.id);
-    setFormData({
-      title: blog.title,
-      slug: blog.slug,
-      category: blog.category,
-      excerpt: blog.excerpt,
-      content: blog.content,
-      readTime: blog.readTime,
-      author: blog.author,
-      image: blog.image,
-      tags: blog.tags.join(", "),
-      published: blog.published,
-    });
-    setIsEditorOpen(true);
-  };
-
-  const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to permanently delete this article?")) {
-      try {
-        await blogService.deletePostFromFirestore(id);
-      } catch {
-        blogService.deletePost(id);
-      }
-      setBlogs(blogService.getAllPosts());
-      showToast("Article deleted successfully.");
+      const [remotePosts, remoteComments] = await Promise.all([
+        blogService.fetchPostsFromFirestore({ includeDrafts: true }),
+        blogService.fetchAllCommentsFromFirestore(),
+      ]);
+      setPosts(remotePosts);
+      setComments(remoteComments);
+    } catch {
+      toast.error("Could not load Firestore CMS records. Verify authentication.");
+    } finally {
+      setIsLoadingData(false);
     }
-  };
+  }
 
-  const handleTitleChange = (val: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      title: val,
-      slug: prev.slug || val.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, ""),
-    }));
-  };
+  async function handleSignOut() {
+    const [{ getFirebaseAuth }, { signOut }] = await Promise.all([
+      import("@/lib/firebase"),
+      import("firebase/auth"),
+    ]);
+    await signOut(getFirebaseAuth());
+    router.push("/lab/login");
+  }
 
-  const handleSavePost = async (e: React.FormEvent) => {
+  function startNewPost() {
+    setFormData(emptyForm());
+    setTagsText("");
+    setPreviewMode(false);
+    setActiveTab("editor");
+  }
+
+  function startEditPost(post: BlogPost) {
+    setFormData({ ...post });
+    setTagsText(post.tags.join(", "));
+    setPreviewMode(false);
+    setActiveTab("editor");
+  }
+
+  async function handleSavePost(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!formData.title || !formData.slug) {
-      alert("Please enter a title and slug.");
+    const resolvedSlug = (formData.slug || slugifyTitle(formData.title)).trim().toLowerCase();
+    if (!SLUG_REGEX.test(resolvedSlug)) {
+      toast.error("Slug must contain only lowercase letters, numbers, and hyphens.");
       return;
     }
 
-    const tagsArray = formData.tags
+    const parsedTags = tagsText
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
 
-    const postToSave: BlogPost = {
-      id: editingId || `post-${Date.now()}`,
-      title: formData.title,
-      slug: formData.slug,
-      category: formData.category,
-      excerpt: formData.excerpt,
-      content: formData.content,
-      date: new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      readTime: formData.readTime,
-      author: formData.author,
-      image: formData.image,
-      tags: tagsArray,
-      published: formData.published,
+    const existingId = formData.id.trim();
+    const isNew = !existingId;
+    const preservedDate =
+      !isNew && formData.date.trim()
+        ? formData.date.trim()
+        : new Date().toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          });
+
+    const payload: BlogPost = {
+      ...formData,
+      id: isNew ? `post-${Date.now()}` : existingId,
+      slug: resolvedSlug,
+      date: preservedDate,
+      tags: parsedTags,
     };
 
+    setIsSaving(true);
     try {
-      await blogService.savePostToFirestore(postToSave);
-      showToast(editingId ? "Article updated successfully!" : "New article published successfully!");
-      setBlogs(blogService.getAllPosts());
-      setIsEditorOpen(false);
+      await blogService.savePostToFirestore(payload);
+      toast.success(isNew ? "Article published to Firestore." : "Article updated in Firestore.");
+      await loadAllData();
+      setActiveTab("articles");
     } catch (err) {
-      console.error(err);
-      setBlogs(blogService.getAllPosts());
-      setIsEditorOpen(false);
-      showToast("Saved locally and scheduled sync.");
+      toast.error(
+        err instanceof Error ? err.message : "Failed to save article to Firestore."
+      );
+    } finally {
+      setIsSaving(false);
     }
-  };
+  }
 
-  // Stats
-  const totalPosts = blogs.length;
-  const categoriesCount = new Set(blogs.map((b) => b.category)).size;
+  async function handleDeletePost(post: BlogPost) {
+    try {
+      await blogService.deletePostFromFirestore(post.id);
+      toast.success(`Deleted "${post.title}".`);
+      setPosts((prev) => prev.filter((p) => p.id !== post.id));
+    } catch {
+      toast.error("Failed to delete article from Firestore.");
+    }
+  }
+
+  async function handleTogglePublish(post: BlogPost) {
+    try {
+      const updated = { ...post, published: !post.published };
+      await blogService.savePostToFirestore(updated);
+      setPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)));
+      toast.success(updated.published ? "Article set to Published." : "Moved to Draft.");
+    } catch {
+      toast.error("Failed to update publish state.");
+    }
+  }
+
+  async function handleDeleteComment(commentId: string) {
+    try {
+      await blogService.deleteCommentFromFirestore(commentId);
+      setComments((prev) => prev.filter((c) => c.id !== commentId));
+      toast.success("Comment removed.");
+    } catch {
+      toast.error("Failed to delete comment.");
+    }
+  }
+
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-black text-white">
+        <p className="font-mono text-xs tracking-wider text-neutral-400 uppercase">
+          Verifying administrator session...
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] dark:bg-[#121110] text-neutral-900 dark:text-[#F5EFE6]">
-      {/* Top Admin Header */}
-      <header className="sticky top-0 z-40 bg-[#FBF9F5]/90 dark:bg-[#121110]/90 backdrop-blur-md border-b border-[#E6E0D6] dark:border-[#2B2824]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="p-2 rounded-xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] hover:text-[#D96B27] transition-colors"
-              title="Return to Portfolio"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-display text-2xl tracking-wide uppercase text-neutral-900 dark:text-[#F5EFE6]">
-                  RIFAT&apos;S <span className="text-[#D96B27]">LAB</span>
-                </h1>
-                <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-[#D96B27]/10 text-[#D96B27] border border-[#D96B27]/30 uppercase">
-                  Admin Dashboard
-                </span>
-              </div>
-              <p className="text-[11px] font-mono text-neutral-500 dark:text-[#A39E95]">
-                Content Publishing & Article Store
-              </p>
-            </div>
+    <div className="min-h-screen bg-white text-black">
+      {/* Top CMS Bar */}
+      <header className="border-b border-white/15 bg-black text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <div>
+            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-400 uppercase">
+              RIFAT&apos;S LAB v2.0 // {adminEmail}
+            </p>
+            <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-white">
+              Author &amp; Content Dashboard
+            </h1>
           </div>
 
-          <div className="flex items-center gap-2.5 font-mono text-xs">
-            <button
-              onClick={toggleTheme}
-              className="p-2.5 rounded-xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-700 dark:text-[#A39E95] hover:text-[#D96B27] transition-colors shadow-xs"
-              aria-label="Toggle Theme"
-            >
-              {theme === "light" ? (
-                <Moon className="w-4 h-4" />
-              ) : (
-                <Sun className="w-4 h-4 text-[#D96B27]" />
-              )}
-            </button>
-
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/blog"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-700 dark:text-[#F5EFE6] hover:text-[#D96B27] transition-colors uppercase tracking-wider"
+              className="inline-flex min-h-[38px] items-center gap-1.5 border border-white/25 px-3.5 py-1.5 font-mono text-xs tracking-wider text-white uppercase hover:border-white"
             >
-              <Eye className="w-3.5 h-3.5 text-[#D96B27]" />
-              <span>View Public Blog</span>
+              <span>Live Blog</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-
             <button
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-colors uppercase tracking-wider cursor-pointer"
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 border border-white/25 px-3.5 py-1.5 font-mono text-xs tracking-wider text-white uppercase hover:border-white hover:bg-white hover:text-black"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Logout</span>
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-5 sm:px-8 py-8 space-y-8">
-        {/* Toast Notification */}
-        {notification && (
-          <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono flex items-center gap-2 animate-in fade-in duration-200">
-            <CheckCircle2 className="w-4 h-4" />
-            <span>{notification}</span>
-          </div>
-        )}
-
-        {/* Dashboard Metrics Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 font-mono">
-          <div className="p-5 rounded-2xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] shadow-xs flex items-center justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-wider text-neutral-500 dark:text-[#A39E95]">
-                Published Articles
-              </p>
-              <p className="font-display text-4xl text-neutral-900 dark:text-[#F5EFE6] mt-1">
-                {totalPosts}
-              </p>
-            </div>
-            <div className="w-12 h-12 rounded-xl bg-[#D96B27]/10 text-[#D96B27] flex items-center justify-center">
-              <FileText className="w-6 h-6" />
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] shadow-xs flex items-center justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-wider text-neutral-500 dark:text-[#A39E95]">
-                Active Categories
-              </p>
-              <p className="font-display text-4xl text-[#D96B27] mt-1">
-                {categoriesCount}
-              </p>
-            </div>
-            <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-              <FolderOpen className="w-6 h-6" />
-            </div>
+      <main id="main-content" className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+        {/* Monochrome Tab Navigation */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 pb-4">
+          <div role="tablist" aria-label="CMS sections" className="flex flex-wrap gap-2">
+            {(
+              [
+                { id: "articles", label: `Articles (${posts.length})` },
+                { id: "editor", label: formData.id ? "Edit Article" : "New Article" },
+                { id: "comments", label: `Comments (${comments.length})` },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "min-h-[40px] cursor-pointer border px-4 py-2 font-mono text-xs tracking-wider uppercase transition-colors",
+                  activeTab === tab.id
+                    ? "border-black bg-black text-white"
+                    : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          <div className="p-5 rounded-2xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] shadow-xs flex items-center justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-wider text-neutral-500 dark:text-[#A39E95]">
-                Reader Engagement
-              </p>
-              <p className="font-display text-4xl text-emerald-500 mt-1">
-                Active
-              </p>
-            </div>
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-              <MessageSquare className="w-6 h-6" />
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={startNewPost}
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase hover:bg-neutral-800"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Write Article</span>
+          </button>
         </div>
 
-        {/* Article Editor Form Modal / Drawer */}
-        {isEditorOpen && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#181716] border-2 border-[#D96B27]/40 shadow-xl space-y-6 animate-in fade-in duration-200">
-            <div className="flex items-center justify-between pb-4 border-b border-[#E6E0D6] dark:border-[#2B2824]">
+        {/* Tab 1: Articles Table */}
+        {activeTab === "articles" ? (
+          isLoadingData ? (
+            <p className="py-12 font-mono text-xs text-neutral-500 uppercase">
+              Loading Firestore articles...
+            </p>
+          ) : posts.length === 0 ? (
+            <div className="border border-neutral-200 bg-[#FAFAFA] p-10 text-center">
+              <p className="font-mono text-xs text-neutral-600 uppercase">
+                No articles stored in Firestore yet.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-neutral-200 border border-neutral-200 bg-white">
+              {posts.map((post) => (
+                <div
+                  key={post.id}
+                  className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6"
+                >
+                  <div className="max-w-2xl">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase">
+                      <span
+                        className={cn(
+                          "border px-2 py-0.5",
+                          post.published
+                            ? "border-black bg-black text-white"
+                            : "border-neutral-300 bg-[#FAFAFA] text-neutral-700"
+                        )}
+                      >
+                        {post.published ? "Published" : "Draft"}
+                      </span>
+                      <span className="border border-neutral-300 px-2 py-0.5 text-neutral-700">
+                        {post.category}
+                      </span>
+                      <span className="text-neutral-500">
+                        {post.date} &middot; {post.readTime}
+                      </span>
+                    </div>
+                    <h2 className="mt-2 text-lg font-semibold text-black">{post.title}</h2>
+                    <p className="mt-1 font-mono text-xs text-neutral-500">/blog/{post.slug}</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/blog/${post.slug}`}
+                      className="inline-flex min-h-[36px] items-center gap-1.5 border border-neutral-300 px-3 py-1.5 font-mono text-xs uppercase text-black hover:border-black"
+                    >
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>View</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePublish(post)}
+                      className="inline-flex min-h-[36px] cursor-pointer items-center border border-neutral-300 px-3 py-1.5 font-mono text-xs uppercase text-black hover:border-black"
+                    >
+                      {post.published ? "Unpublish" : "Publish"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => startEditPost(post)}
+                      className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 border border-black bg-black px-3 py-1.5 font-mono text-xs uppercase text-white hover:bg-neutral-800"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePost(post)}
+                      aria-label={`Delete article ${post.title}`}
+                      className="inline-flex min-h-[36px] cursor-pointer items-center border border-neutral-300 px-3 py-1.5 font-mono text-xs uppercase text-black hover:border-black hover:bg-neutral-100"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        ) : null}
+
+        {/* Tab 2: Editor + Live Preview */}
+        {activeTab === "editor" ? (
+          <div className="border border-neutral-200 bg-white p-6 sm:p-8">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 pb-4">
               <div>
-                <h3 className="font-display text-2xl tracking-wide uppercase text-neutral-900 dark:text-[#F5EFE6]">
-                  {editingId ? "Edit Technical Article" : "Compose New Article"}
-                </h3>
-                <p className="text-xs font-mono text-neutral-500 dark:text-[#A39E95]">
-                  Publish research notes, system design walkthroughs, and code tutorials
+                <h2 className="text-xl font-semibold text-black">
+                  {formData.id ? "Edit Article" : "Compose New Article"}
+                </h2>
+                <p className="mt-0.5 font-mono text-xs text-neutral-500">
+                  {formData.id
+                    ? `Preserving original publish date: ${formData.date}`
+                    : "New article will be assigned today's publication date"}
                 </p>
               </div>
 
               <button
-                onClick={() => setIsEditorOpen(false)}
-                className="p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-[#201E1C] text-neutral-400 hover:text-neutral-700 dark:hover:text-[#F5EFE6]"
+                type="button"
+                onClick={() => setPreviewMode((prev) => !prev)}
+                aria-pressed={previewMode}
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 border border-neutral-300 px-4 py-1.5 font-mono text-xs uppercase text-black hover:border-black"
               >
-                <X className="w-5 h-5" />
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{previewMode ? "Back to HTML Editor" : "Live Preview"}</span>
               </button>
             </div>
 
-            <form onSubmit={handleSavePost} className="space-y-4 font-mono text-xs">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1 font-semibold">
-                    Article Title
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.title}
-                    onChange={(e) => handleTitleChange(e.target.value)}
-                    placeholder="e.g. Architecting Distributed Telemetry Systems"
-                    required
-                    className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] focus:outline-hidden focus:border-[#D96B27]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1 font-semibold">
-                    URL Slug
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.slug}
-                    onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                    placeholder="architecting-distributed-telemetry-systems"
-                    required
-                    className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] focus:outline-hidden focus:border-[#D96B27]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1 font-semibold">
-                    Category
-                  </label>
-                  <select
-                    value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] focus:outline-hidden focus:border-[#D96B27]"
-                  >
-                    <option value="Mobile Engineering">Mobile Engineering</option>
-                    <option value="Academic Research">Academic Research</option>
-                    <option value="Web Engineering">Web Engineering</option>
-                    <option value="Machine Learning">Machine Learning</option>
-                    <option value="Systems & IoT">Systems & IoT</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1 font-semibold">
-                    Estimated Read Time
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.readTime}
-                    onChange={(e) => setFormData({ ...formData, readTime: e.target.value })}
-                    placeholder="8 min read"
-                    className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] focus:outline-hidden focus:border-[#D96B27]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1 font-semibold">
-                    Tags (Comma Separated)
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.tags}
-                    onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-                    placeholder="React, Expo, Architecture"
-                    className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] focus:outline-hidden focus:border-[#D96B27]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1 font-semibold">
-                  Featured Image URL
-                </label>
-                <input
-                  type="text"
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] focus:outline-hidden focus:border-[#D96B27]"
+            {previewMode ? (
+              <div className="mx-auto max-w-3xl py-4">
+                <p className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
+                  {formData.category} &middot; {formData.readTime}
+                </p>
+                <h3 className="mt-2 text-3xl font-semibold tracking-tight text-black">
+                  {formData.title || "Untitled Article"}
+                </h3>
+                <p className="mt-3 text-sm text-neutral-600">{formData.excerpt}</p>
+                <div
+                  className="editorial-prose mt-8 border-t border-neutral-200 pt-6"
+                  dangerouslySetInnerHTML={{ __html: formData.content }}
                 />
-              </div>
-
-              <div>
-                <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1 font-semibold">
-                  Short Excerpt / Abstract
-                </label>
-                <textarea
-                  rows={2}
-                  value={formData.excerpt}
-                  onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
-                  placeholder="2-sentence synopsis for the blog feed card..."
-                  className="w-full px-4 py-2 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] focus:outline-hidden focus:border-[#D96B27]"
-                />
-              </div>
-
-              <div>
-                <label className="block uppercase tracking-wider text-neutral-600 dark:text-[#A39E95] mb-1 font-semibold">
-                  Full Article Body (HTML / Markdown Supported)
-                </label>
-                <textarea
-                  rows={10}
-                  value={formData.content}
-                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  placeholder="<h2>Heading</h2><p>Article body content...</p>"
-                  required
-                  className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] text-neutral-900 dark:text-[#F5EFE6] font-mono text-xs focus:outline-hidden focus:border-[#D96B27] leading-relaxed"
-                />
-              </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-[#E6E0D6] dark:border-[#2B2824]">
-                <button
-                  type="button"
-                  onClick={() => setIsEditorOpen(false)}
-                  className="px-5 py-2.5 rounded-xl border border-neutral-300 dark:border-[#2B2824] text-neutral-600 dark:text-[#A39E95] hover:bg-neutral-100 dark:hover:bg-[#201E1C]"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#D96B27] hover:bg-[#C85A17] text-white font-bold uppercase tracking-wider shadow-xs cursor-pointer"
-                >
-                  <Save className="w-4 h-4" />
-                  <span>{editingId ? "Update Article" : "Publish Article"}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-
-        {/* Blog Post Management Table */}
-        <div className="rounded-3xl bg-white dark:bg-[#181716] border border-[#E6E0D6] dark:border-[#2B2824] shadow-xs overflow-hidden">
-          <div className="p-6 border-b border-[#E6E0D6] dark:border-[#2B2824] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-display text-2xl tracking-wide uppercase text-neutral-900 dark:text-[#F5EFE6]">
-                Technical Writing Catalog
-              </h2>
-              <p className="text-xs font-mono text-neutral-500 dark:text-[#A39E95]">
-                Manage all published research notes, tutorials, and engineering articles
-              </p>
-            </div>
-
-            {!isEditorOpen && (
-              <button
-                onClick={handleOpenCreate}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D96B27] hover:bg-[#C85A17] text-white font-mono text-xs font-bold uppercase tracking-wider transition-colors shadow-xs cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Write New Article</span>
-              </button>
-            )}
-          </div>
-
-          <div className="p-6">
-            {blogs.length === 0 ? (
-              <div className="text-center py-12 font-mono text-xs text-neutral-500">
-                <FileText className="w-10 h-10 mx-auto mb-2 text-neutral-400" />
-                <p>No articles found. Click &quot;Write New Article&quot; to publish your first post!</p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {blogs.map((blog) => (
-                  <div
-                    key={blog.id}
-                    className="p-5 rounded-2xl bg-neutral-50 dark:bg-[#121110] border border-[#E6E0D6] dark:border-[#2B2824] flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#D96B27]/40 transition-colors"
+              <form onSubmit={handleSavePost} className="space-y-5">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="post-title"
+                      className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
+                    >
+                      Article Title *
+                    </label>
+                    <input
+                      id="post-title"
+                      type="text"
+                      required
+                      value={formData.title}
+                      onChange={(e) => {
+                        const title = e.target.value;
+                        setFormData((prev) => ({
+                          ...prev,
+                          title,
+                          slug: prev.id ? prev.slug : slugifyTitle(title),
+                        }));
+                      }}
+                      className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 text-sm focus:border-black focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="post-slug"
+                      className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
+                    >
+                      URL Slug (lowercase, hyphens) *
+                    </label>
+                    <input
+                      id="post-slug"
+                      type="text"
+                      required
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      value={formData.slug}
+                      onChange={(e) =>
+                        setFormData({ ...formData, slug: e.target.value })
+                      }
+                      className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 font-mono text-sm focus:border-black focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                  <div>
+                    <label
+                      htmlFor="post-category"
+                      className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
+                    >
+                      Category *
+                    </label>
+                    <input
+                      id="post-category"
+                      list="cms-category-presets"
+                      required
+                      value={formData.category}
+                      onChange={(e) =>
+                        setFormData({ ...formData, category: e.target.value })
+                      }
+                      className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 text-sm focus:border-black focus:outline-none"
+                    />
+                    <datalist id="cms-category-presets">
+                      {CATEGORY_PRESETS.map((c) => (
+                        <option key={c} value={c} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="post-readtime"
+                      className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
+                    >
+                      Read Time
+                    </label>
+                    <input
+                      id="post-readtime"
+                      type="text"
+                      value={formData.readTime}
+                      onChange={(e) =>
+                        setFormData({ ...formData, readTime: e.target.value })
+                      }
+                      className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 text-sm focus:border-black focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="post-tags"
+                      className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
+                    >
+                      Tags (comma separated)
+                    </label>
+                    <input
+                      id="post-tags"
+                      type="text"
+                      value={tagsText}
+                      onChange={(e) => setTagsText(e.target.value)}
+                      placeholder="Next.js, Firebase, NLP"
+                      className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 text-sm focus:border-black focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="post-excerpt"
+                    className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
                   >
-                    <div className="space-y-1.5 flex-1">
+                    Excerpt / Summary *
+                  </label>
+                  <textarea
+                    id="post-excerpt"
+                    rows={2}
+                    required
+                    value={formData.excerpt}
+                    onChange={(e) =>
+                      setFormData({ ...formData, excerpt: e.target.value })
+                    }
+                    className="w-full border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-black focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="post-content"
+                    className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
+                  >
+                    HTML Body *
+                  </label>
+                  <textarea
+                    id="post-content"
+                    rows={14}
+                    required
+                    value={formData.content}
+                    onChange={(e) =>
+                      setFormData({ ...formData, content: e.target.value })
+                    }
+                    className="w-full border border-neutral-300 px-3.5 py-3 font-mono text-xs leading-relaxed focus:border-black focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 pt-5">
+                  <div className="flex items-center gap-2.5">
+                    <input
+                      id="post-published"
+                      type="checkbox"
+                      checked={formData.published}
+                      onChange={(e) =>
+                        setFormData({ ...formData, published: e.target.checked })
+                      }
+                      className="h-4 w-4 accent-black"
+                    />
+                    <label
+                      htmlFor="post-published"
+                      className="font-mono text-xs uppercase text-black"
+                    >
+                      Published (Visible to Public)
+                    </label>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("articles")}
+                      className="min-h-[42px] cursor-pointer border border-neutral-300 px-5 py-2 font-mono text-xs uppercase text-black hover:border-black"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSaving}
+                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 border border-black bg-black px-6 py-2 font-mono text-xs font-semibold uppercase text-white hover:bg-neutral-800 disabled:opacity-60"
+                    >
+                      <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{isSaving ? "Saving..." : "Save to Firestore"}</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+          </div>
+        ) : null}
+
+        {/* Tab 3: Reader Comments Moderation */}
+        {activeTab === "comments" ? (
+          <div className="space-y-4">
+            {comments.length === 0 ? (
+              <div className="border border-neutral-200 bg-[#FAFAFA] p-10 text-center">
+                <MessageSquare className="mx-auto h-6 w-6 text-neutral-400" aria-hidden="true" />
+                <p className="mt-2 font-mono text-xs text-neutral-500 uppercase">
+                  No reader comments in Firestore.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-neutral-200 border border-neutral-200 bg-white">
+                {comments.map((c) => (
+                  <div
+                    key={c.id}
+                    className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-start"
+                  >
+                    <div>
                       <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                        <span className="px-2.5 py-0.5 rounded-md font-semibold text-[10px] bg-[#D96B27]/10 text-[#D96B27] border border-[#D96B27]/30 uppercase">
-                          {blog.category}
+                        <span className="font-semibold text-black">{c.name}</span>
+                        <span className="border border-neutral-300 px-2 py-0.5 text-[11px] text-neutral-700">
+                          /{c.slug}
                         </span>
-                        <span className="text-neutral-500">•</span>
-                        <span className="text-neutral-500">{blog.date}</span>
-                        <span className="text-neutral-500">•</span>
-                        <span className="text-neutral-500">{blog.readTime}</span>
+                        <span className="text-neutral-500">{c.date}</span>
                       </div>
-
-                      <h3 className="font-bold text-base text-neutral-900 dark:text-[#F5EFE6]">
-                        {blog.title}
-                      </h3>
-
-                      <p className="text-xs text-neutral-600 dark:text-[#A39E95] line-clamp-1">
-                        {blog.excerpt}
-                      </p>
+                      <p className="mt-2 text-sm text-neutral-700">{c.text}</p>
                     </div>
-
-                    <div className="flex items-center gap-2 font-mono text-xs shrink-0">
-                      <Link
-                        href={`/blog/${blog.slug}`}
-                        target="_blank"
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E6E0D6] dark:border-[#2B2824] bg-white dark:bg-[#181716] text-neutral-700 dark:text-[#A39E95] hover:text-[#D96B27] transition-colors"
-                        title="View Public Article"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>View</span>
-                      </Link>
-
-                      <button
-                        onClick={() => handleOpenEdit(blog)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E6E0D6] dark:border-[#2B2824] bg-white dark:bg-[#181716] text-neutral-700 dark:text-[#A39E95] hover:text-[#D96B27] transition-colors cursor-pointer"
-                        title="Edit Article"
-                      >
-                        <Edit className="w-3.5 h-3.5" />
-                        <span>Edit</span>
-                      </button>
-
-                      <button
-                        onClick={() => handleDelete(blog.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-red-500/30 bg-red-500/10 text-red-600 hover:bg-red-500/20 transition-colors cursor-pointer"
-                        title="Delete Article"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Delete</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteComment(c.id)}
+                      className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 border border-neutral-300 px-3 py-1.5 font-mono text-xs uppercase text-black hover:border-black hover:bg-neutral-100"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Delete</span>
+                    </button>
                   </div>
                 ))}
               </div>
             )}
           </div>
-        </div>
+        ) : null}
       </main>
     </div>
   );

@@ -1,33 +1,404 @@
-// Next.js App Router version - Modular, recruiter-optimized personal portfolio
-import { Navigation } from "../components/Navigation";
-import { Hero } from "../components/sections/Hero";
-import { Experience } from "../components/sections/Experience";
-import { Projects } from "../components/sections/Projects";
-import { Research } from "../components/sections/Research";
-import { Skills } from "../components/sections/Skills";
-import { Education } from "../components/sections/Education";
-import { CreativeStudio } from "../components/sections/CreativeStudio";
-import { Contact } from "../components/sections/Contact";
-import { Footer } from "../components/sections/Footer";
-import { siteConfig } from "../lib/portfolio-data";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, FileText } from "lucide-react";
+import { CopyButton } from "@/components/CopyButton";
+import { LatestPostsStrip } from "@/components/LatestPostsStrip";
+import { experiences, projects, publications, siteConfig } from "@/lib/portfolio-data";
 
 export default function HomePage() {
-  const { sections } = siteConfig;
+  const { personal } = siteConfig;
+  const flagshipProjects = projects.filter((p) => p.tier === "flagship");
+  const featuredPapers = publications.slice(0, 3);
+  const topVentures = experiences.slice(0, 2);
 
   return (
     <>
-      <Navigation />
-      <main className="min-h-screen">
-        {sections.hero.enabled && <Hero />}
-        {sections.experience.enabled && <Experience />}
-        {sections.projects.enabled && <Projects />}
-        {sections.publications.enabled && <Research />}
-        {sections.skills.enabled && <Skills />}
-        {sections.credentials.enabled && <Education />}
-        {sections.creative.enabled && <CreativeStudio />}
-        {sections.contact.enabled && <Contact />}
-      </main>
-      <Footer />
+      {/* Band 1: Compact Jet-Black Executive Hero */}
+      <section className="hero-grid-bg border-b border-white/15 bg-black text-white">
+        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-400 uppercase">
+                B.SC. IN CSE &middot; CUET &middot; DHAKA, BANGLADESH
+              </p>
+
+              <h1 className="hero-display mt-3 font-semibold text-white">
+                {personal.name}
+              </h1>
+
+              <p className="mt-3 font-mono text-xs tracking-wider text-neutral-300 uppercase sm:text-sm">
+                {personal.headline}
+              </p>
+
+              <p className="mt-5 max-w-2xl text-sm leading-relaxed text-neutral-300 sm:text-base">
+                {personal.bio} {personal.summary}
+              </p>
+
+              {/* Primary CTAs */}
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/projects"
+                  className="group inline-flex min-h-[44px] items-center gap-2 border border-white bg-white px-5 py-2.5 font-mono text-xs font-semibold tracking-wider text-black uppercase transition-colors hover:bg-neutral-200"
+                >
+                  <span>Explore Systems</span>
+                  <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  href="/research"
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-white/25 bg-black px-5 py-2.5 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white"
+                >
+                  <span>Publications</span>
+                </Link>
+
+                <a
+                  href={personal.cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-white/25 bg-black px-5 py-2.5 font-mono text-xs tracking-wider text-neutral-200 uppercase transition-colors hover:border-white hover:text-white"
+                >
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Resume PDF</span>
+                </a>
+              </div>
+
+              {/* Clean Text Directory Links */}
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-neutral-400">
+                <a
+                  href={personal.social.reveken}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-white"
+                >
+                  <span>REVEKEN</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </a>
+                <a
+                  href={personal.social.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-white"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </a>
+                <a
+                  href={personal.social.scholar}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-white"
+                >
+                  <span>Google Scholar</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </a>
+                <a
+                  href={personal.social.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-white"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* Compact Crisp Portrait Specimen Plate */}
+            <div className="lg:col-span-4 lg:justify-self-end">
+              <div className="w-full max-w-[260px] border border-white/15 bg-neutral-950 p-2.5">
+                <div className="aspect-[10/11] overflow-hidden border border-white/10 bg-neutral-900">
+                  <Image
+                    src="/rifat.jpg"
+                    alt="Portrait of Md. Rifat Hossen"
+                    width={720}
+                    height={783}
+                    priority
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div className="mt-2.5 flex items-center justify-between font-mono text-[11px] tracking-wider text-neutral-400 uppercase">
+                  <span>CUET CSE &rsquo;20</span>
+                  <span>DHAKA, BD</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4-Column Telemetry Strip */}
+          <div className="mt-12 grid grid-cols-2 divide-x divide-y divide-white/15 border border-white/15 bg-black lg:grid-cols-4 lg:divide-y-0">
+            {personal.telemetry.map((item) => (
+              <div key={item.label} className="p-4 sm:p-5">
+                <p className="font-mono text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                  {item.value}
+                </p>
+                <p className="mt-1 font-mono text-[11px] tracking-wider text-neutral-300 uppercase">
+                  {item.label}
+                </p>
+                <p className="mt-0.5 text-xs text-neutral-500">{item.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Band 2: Selected Ventures & Experience (White) */}
+      <section className="border-b border-neutral-200 bg-white text-black">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-500 uppercase">
+                01 // VENTURES &amp; LEADERSHIP
+              </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+                Engineering Experience
+              </h2>
+            </div>
+            <Link
+              href="/experience"
+              className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+            >
+              <span>Full Dossier</span>
+              <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
+            {topVentures.map((exp) => (
+              <article key={exp.id} className="flex flex-col justify-between bg-white p-6 sm:p-8">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
+                      {exp.index} {"//"} {exp.type}
+                    </span>
+                    <span className="border border-neutral-300 px-2 py-0.5 font-mono text-[11px] text-neutral-700">
+                      {exp.period}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-xl font-semibold tracking-tight text-black">
+                    {exp.company}
+                  </h3>
+                  <p className="mt-0.5 font-mono text-xs text-neutral-600">{exp.role}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                    {exp.description}
+                  </p>
+                </div>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {exp.techStack.slice(0, 4).map((t) => (
+                      <span
+                        key={t}
+                        className="border border-neutral-200 bg-[#FAFAFA] px-2 py-0.5 font-mono text-[11px] text-neutral-700"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  {exp.website ? (
+                    <a
+                      href={exp.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+                    >
+                      <span>Visit</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Band 3: Flagship Production Systems (#FAFAFA) */}
+      <section className="border-b border-neutral-200 bg-[#FAFAFA] text-black">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-500 uppercase">
+                02 // SHIPPED SOFTWARE
+              </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+                Flagship Systems
+              </h2>
+            </div>
+            <Link
+              href="/projects"
+              className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+            >
+              <span>All 10 Projects</span>
+              <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
+            {flagshipProjects.map((proj) => (
+              <article
+                key={proj.id}
+                className="flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA] sm:p-8"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
+                      {proj.index} {"//"} {proj.category}
+                    </span>
+                    <span className="border border-black bg-black px-2 py-0.5 font-mono text-[10px] tracking-wider text-white uppercase">
+                      {proj.status}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-xl font-semibold tracking-tight text-black">
+                    {proj.title}
+                  </h3>
+                  <p className="mt-0.5 font-mono text-xs text-neutral-600">{proj.subtitle}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                    {proj.description}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {proj.tech.slice(0, 4).map((t) => (
+                      <span
+                        key={t}
+                        className="border border-neutral-200 px-2 py-0.5 font-mono text-[11px] text-neutral-700"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  {proj.links.live ? (
+                    <a
+                      href={proj.links.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+                    >
+                      <span>Live</span>
+                      <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Band 4: Selected Peer-Reviewed Research (Jet Black) */}
+      <section className="border-b border-white/15 bg-black text-white">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-400 uppercase">
+                03 // SPRINGER NATURE &amp; IEEE
+              </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                Selected Research
+              </h2>
+            </div>
+            <Link
+              href="/research"
+              className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-white uppercase hover:underline underline-offset-4"
+            >
+              <span>All Papers &amp; BibTeX</span>
+              <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="divide-y divide-white/15 border-t border-b border-white/15">
+            {featuredPapers.map((paper) => (
+              <article
+                key={paper.id}
+                className="flex flex-col justify-between gap-4 py-6 lg:flex-row lg:items-center"
+              >
+                <div className="max-w-3xl">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider uppercase">
+                    <span className="border border-white bg-white px-2 py-0.5 font-semibold text-black">
+                      {paper.code}
+                    </span>
+                    <span className="border border-white/25 px-2 py-0.5 text-neutral-200">
+                      {paper.publisher}
+                    </span>
+                    <span className="text-neutral-400">{paper.roleBadge}</span>
+                  </div>
+                  <h3 className="mt-2.5 text-base font-medium leading-snug text-white sm:text-lg">
+                    {paper.title}
+                  </h3>
+                  <p className="mt-1 font-mono text-xs text-neutral-400">{paper.venue}</p>
+                </div>
+
+                <div className="shrink-0">
+                  <a
+                    href={paper.paperUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex min-h-[38px] items-center gap-1.5 border border-white/25 px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-black"
+                  >
+                    <span>Official DOI</span>
+                    <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Band 5: Latest Technical Writing + Compact Direct CTA (White) */}
+      <section className="bg-white text-black">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-500 uppercase">
+                04 // JOURNAL &amp; FIELD NOTES
+              </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+                Latest Writing
+              </h2>
+            </div>
+            <Link
+              href="/blog"
+              className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+            >
+              <span>All Articles</span>
+              <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <LatestPostsStrip />
+
+          {/* Compact Executive Contact Strip */}
+          <div className="mt-12 flex flex-col items-start justify-between gap-6 border border-black bg-[#FAFAFA] p-6 sm:flex-row sm:items-center sm:p-8">
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+                COMMUNICATION
+              </p>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-black">
+                Research collaborations &amp; technical inquiries
+              </h2>
+              <p className="mt-1 text-sm text-neutral-600">
+                Direct line for academic research, systems architecture, or technical writing feedback.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <CopyButton
+                value={personal.email}
+                label="Copy Email"
+                copiedLabel="Copied"
+                variant="light"
+              />
+              <Link
+                href="/contact"
+                className="group inline-flex min-h-[38px] items-center gap-1.5 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:bg-neutral-800"
+              >
+                <span>Open Contact Form</span>
+                <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

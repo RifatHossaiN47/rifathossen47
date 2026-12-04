@@ -1,0 +1,108 @@
+import type { Metadata } from "next";
+import { ArrowUpRight } from "lucide-react";
+import { ContactForm } from "@/components/ContactForm";
+import { CopyButton } from "@/components/CopyButton";
+import { PageHeader } from "@/components/PageHeader";
+import { siteConfig } from "@/lib/portfolio-data";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description:
+    "Direct email, academic correspondence, and verified profile directory for Md. Rifat Hossen.",
+  alternates: { canonical: "/contact" },
+};
+
+export default function ContactPage() {
+  const { personal } = siteConfig;
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="06 // DIRECT COMMUNICATION"
+        title="Contact & Inquiries"
+        subtitle="Available for peer-reviewed research collaboration, engineering architecture advisory, and technical writing discussions."
+      />
+
+      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Left: Direct Channels */}
+          <aside className="space-y-6 lg:col-span-5">
+            <div className="border border-neutral-200 bg-[#FAFAFA] p-6">
+              <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+                PRIMARY CHANNELS
+              </p>
+
+              <div className="mt-5 space-y-5 divide-y divide-neutral-200">
+                <div>
+                  <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+                    Direct Email
+                  </p>
+                  <p className="mt-1 font-mono text-sm font-semibold text-black">
+                    {personal.email}
+                  </p>
+                  <div className="mt-2.5">
+                    <CopyButton
+                      value={personal.email}
+                      label="Copy Primary Email"
+                      copiedLabel="Email Copied"
+                      variant="light"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-4">
+                  <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+                    Academic Email
+                  </p>
+                  <p className="mt-1 font-mono text-xs text-neutral-800">
+                    {personal.academicEmail}
+                  </p>
+                </div>
+
+                <div className="pt-4">
+                  <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+                    Base Location
+                  </p>
+                  <p className="mt-1 text-sm text-black">{personal.location}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="border border-neutral-200 bg-white p-6">
+              <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+                VERIFIED DIRECTORIES
+              </p>
+              <ul className="mt-4 divide-y divide-neutral-200">
+                {[
+                  { label: "REVEKEN", href: personal.social.reveken },
+                  { label: "GitHub", href: personal.social.github },
+                  { label: "LinkedIn", href: personal.social.linkedin },
+                  { label: "Google Scholar", href: personal.social.scholar },
+                  { label: "ORCID", href: personal.social.orcid },
+                  { label: "ResearchGate", href: personal.social.researchgate },
+                ].map((item) => (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex min-h-[42px] items-center justify-between py-2 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+                    >
+                      <span>{item.label}</span>
+                      <ArrowUpRight className="arrow-nudge h-3.5 w-3.5 text-neutral-500" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+
+          {/* Right: Accessible Form */}
+          <div className="lg:col-span-7">
+            <ContactForm />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

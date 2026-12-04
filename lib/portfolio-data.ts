@@ -1,5 +1,5 @@
-// Centralized Portfolio Data & Configuration Hub
-// Fully populated with verified CV, academic results, 6 peer-reviewed papers, client projects, and achievements.
+// Centralized Portfolio Data & Configuration Hub (v2.0 Swiss Monochrome Edition)
+// Canonical Single Source of Truth for Md. Rifat Hossen's engineering portfolio, research, and ventures.
 
 export interface SectionConfigItem {
   enabled: boolean;
@@ -8,7 +8,13 @@ export interface SectionConfigItem {
   id: string;
 }
 
+export interface NavRouteItem {
+  label: string;
+  href: string;
+}
+
 export interface SiteConfig {
+  navItems: NavRouteItem[];
   sections: {
     hero: SectionConfigItem;
     experience: SectionConfigItem;
@@ -22,19 +28,15 @@ export interface SiteConfig {
   personal: {
     name: string;
     romanizedName: string;
+    headline: string;
     titles: string[];
     bio: string;
     summary: string;
     email: string;
-    academicEmail?: string;
-    phone?: string;
+    academicEmail: string;
     location: string;
     cvUrl: string;
-    signatureQuote: {
-      text: string;
-      author: string;
-      note?: string;
-    };
+    telemetry: { value: string; label: string; detail: string }[];
     social: {
       github: string;
       linkedin: string;
@@ -42,18 +44,20 @@ export interface SiteConfig {
       researchgate: string;
       orcid: string;
       youtube: string;
-      facebook?: string;
+      facebook: string;
+      reveken: string;
     };
   };
 }
 
 export interface ExperienceItem {
   id: string;
+  index: string;
   role: string;
-  badge?: string;
+  badge: string;
   company: string;
   location: string;
-  type: "Startup" | "Full-time" | "Research Lab" | "Contract" | "Part-time";
+  type: "Venture" | "Startup" | "Industrial Attachment" | "Research";
   period: string;
   description: string;
   highlights: string[];
@@ -61,34 +65,47 @@ export interface ExperienceItem {
   website?: string;
   projectUrl?: string;
   projectLabel?: string;
-  logoText?: string;
-  logoImage?: string;
 }
+
+export type PublicationDomain = "NLP" | "Vision & XAI" | "Multimodal" | "Poster";
 
 export interface PublicationItem {
   id: string;
+  code: string;
   title: string;
-  publisher: "IEEE" | "Springer" | "ACM" | "arXiv" | "Elsevier" | "ResearchGate" | "Other";
+  authors: string;
+  roleBadge: string;
+  publisher: "Springer Nature" | "IEEE" | "ResearchGate";
   venue: string;
+  venueType: "Q2 Journal" | "Conference" | "Book Series" | "Poster";
   year: string;
-  highlightMetric?: { label: string; value: string };
-  tags: string[];
-  dataset?: string;
-  paperUrl?: string; // Direct link (IEEE Xplore, SpringerLink, etc.)
+  domain: PublicationDomain;
+  doi: string;
+  paperUrl: string;
   arxivUrl?: string;
   codeUrl?: string;
   demoUrl?: string;
-  featured?: boolean;
+  metrics: string[];
+  dataset: string;
+  summary: string;
+  bibtex: string;
+  featured: boolean;
 }
+
+export type ProjectCategory = "Full-Stack" | "AI & ML" | "Mobile & IoT";
 
 export interface ProjectItem {
   id: string;
+  index: string;
   title: string;
-  emoji: string;
+  subtitle: string;
+  tier: "flagship" | "archive";
+  status: string;
+  category: ProjectCategory;
   description: string;
+  highlights: string[];
+  metrics: { label: string; value: string }[];
   tech: string[];
-  category: ("Web" | "Mobile" | "ML/AI" | "Systems")[];
-  image: string;
   featured: boolean;
   links: {
     live?: string;
@@ -112,18 +129,17 @@ export interface CompetitiveProgrammingPlatform {
   username: string;
   profileUrl: string;
   badge: string;
-  logo: string;
-  accentColor: string;
   stats: { label: string; value: string }[];
 }
 
 export interface EducationItem {
+  index: string;
   degree: string;
   institution: string;
   duration: string;
-  location?: string;
+  location: string;
   gradeBadge: string;
-  details?: string;
+  details: string;
 }
 
 export interface CertificationItem {
@@ -134,26 +150,15 @@ export interface CertificationItem {
   verifyId?: string;
   featured?: boolean;
   category: "Development" | "Programming" | "Data & AI" | "Conferences";
-  link?: string;
 }
 
 export interface LeadershipItem {
   role: string;
   organization: string;
   period: string;
+  badge: string;
   description: string;
-  badge?: string;
   highlights: string[];
-}
-
-export interface BlogPostItem {
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  date: string;
-  readTime: string;
-  image: string;
 }
 
 export interface YouTubeVideoItem {
@@ -163,7 +168,7 @@ export interface YouTubeVideoItem {
   location: string;
   year: string;
   youtubeId: string;
-  duration?: string;
+  duration: string;
   description: string;
   url: string;
 }
@@ -193,23 +198,22 @@ export interface CreativeData {
     description: string;
     categories: string[];
     featuredVideos: YouTubeVideoItem[];
-    skills: { name: string; tools?: string }[];
+    skills: { name: string; tools: string }[];
   };
   design: {
     description: string;
     tools: string[];
     githubUrl: string;
-    featuredWorks?: DesignWorkItem[];
-    categories?: DesignCategoryItem[];
+    featuredWorks: DesignWorkItem[];
+    categories: DesignCategoryItem[];
   };
-  blogs: BlogPostItem[];
   hobbies: {
     title: string;
-    emoji: string;
+    subtitle: string;
     description: string;
     highlights: { label: string; value: string }[];
-    link?: string;
-    linkText?: string;
+    link: string;
+    linkText: string;
   }[];
 }
 
@@ -217,38 +221,47 @@ export interface CreativeData {
 // 1. MASTER SITE CONFIGURATION
 // ==========================================
 export const siteConfig: SiteConfig = {
+  navItems: [
+    { label: "Home", href: "/" },
+    { label: "Projects", href: "/projects" },
+    { label: "Research", href: "/research" },
+    { label: "Experience", href: "/experience" },
+    { label: "Blog", href: "/blog" },
+    { label: "Studio", href: "/studio" },
+    { label: "Contact", href: "/contact" },
+  ],
   sections: {
-    hero: { enabled: true, title: "Introduction", navLabel: "About", id: "about" },
-    experience: { enabled: true, title: "Work Experience", navLabel: "Experience", id: "experience" },
-    projects: { enabled: true, title: "Featured Projects", navLabel: "Projects", id: "projects" },
-    publications: { enabled: true, title: "Research & Publications", navLabel: "Research", id: "publications" },
-    skills: { enabled: true, title: "Skills & Problem Solving", navLabel: "Skills & CP", id: "skills" },
-    credentials: { enabled: true, title: "Education & Credentials", navLabel: "Credentials", id: "credentials" },
-    creative: { enabled: true, title: "Beyond Code", navLabel: "Beyond Code", id: "beyond-code" },
+    hero: { enabled: true, title: "Overview", navLabel: "Home", id: "overview" },
+    experience: { enabled: true, title: "Experience", navLabel: "Experience", id: "experience" },
+    projects: { enabled: true, title: "Projects", navLabel: "Projects", id: "projects" },
+    publications: { enabled: true, title: "Research", navLabel: "Research", id: "research" },
+    skills: { enabled: true, title: "Skills", navLabel: "Skills", id: "skills" },
+    credentials: { enabled: true, title: "Credentials", navLabel: "Credentials", id: "credentials" },
+    creative: { enabled: true, title: "Studio", navLabel: "Studio", id: "studio" },
     contact: { enabled: true, title: "Contact", navLabel: "Contact", id: "contact" },
   },
-
   personal: {
-    name: "Md Rifat Hossen",
-    romanizedName: "Rifat Hossain",
+    name: "Md. Rifat Hossen",
+    romanizedName: "Md. Rifat Hossen",
+    headline: "Systems Engineer, AI Researcher & Founding Architect at REVEKEN",
     titles: [
-      "Full-Stack Software Engineer",
+      "Systems Engineer",
       "AI Researcher (Springer Nature & IEEE)",
-      "Co-Founder & Tech Lead @ KREMS",
+      "Founding Architect @ REVEKEN",
     ],
-    bio: "Software Engineer & AI Researcher. Co-Founder & Technical Lead at KREMS Technologies. Co-author of 6 peer-reviewed research papers in deep learning, NLP, and multimodal AI across Springer Nature (Q2 Journal) and IEEE.",
+    bio: "Computer Science & Engineering graduate from CUET (CGPA 3.60/4.00) building resilient local-first web systems, mobile IoT telemetry platforms, and explainable deep learning pipelines.",
     summary:
-      "Passionate about building production-grade software and solving complex algorithmic challenges. Combining engineering rigor with peer-reviewed academic research in computer vision, Bengali NLP, and multimodal deep learning.",
+      "Author of 6 peer-reviewed research publications across Springer Nature (Scopus Q2 Journal) and IEEE, uniting production software discipline with empirical research in Bengali NLP, multimodal fusion, and industrial computer vision.",
     email: "rifat8851@gmail.com",
     academicEmail: "u2004129@student.cuet.ac.bd",
-    phone: "+880 1720447606",
-    location: "Chattogram / Dhaka, Bangladesh",
+    location: "Dhaka, Bangladesh",
     cvUrl: "/Rifat_Hossen_CV.pdf",
-    signatureQuote: {
-      text: "The only thing we're allowed to do is believe that we won't regret the choice we made.",
-      author: "Levi Ackerman",
-      note: "Discipline, analytical depth, and relentless execution.",
-    },
+    telemetry: [
+      { value: "06", label: "Peer-Reviewed Papers", detail: "Springer Nature Q2 & IEEE" },
+      { value: "3.60 / 4.00", label: "B.Sc. in CSE · CUET", detail: "First Class with Distinction" },
+      { value: "04", label: "Live Production Systems", detail: "Web, Mobile IoT & Clinical AI" },
+      { value: "500+", label: "Algorithmic Problems", detail: "CF · LeetCode · CodeChef" },
+    ],
     social: {
       github: "https://github.com/RifatHossaiN47",
       linkedin: "https://linkedin.com/in/rifathossain47",
@@ -257,195 +270,373 @@ export const siteConfig: SiteConfig = {
       orcid: "https://orcid.org/0009-0004-7835-3794",
       youtube: "https://youtube.com/@RifatHossaiNBro",
       facebook: "https://www.facebook.com/rifathossain4777",
+      reveken: "https://reveken.web.app",
     },
   },
 };
 
 // ==========================================
-// 2. WORK EXPERIENCE DATA
+// 2. VENTURES & ENGINEERING EXPERIENCE
 // ==========================================
 export const experiences: ExperienceItem[] = [
   {
-    id: "krems",
-    role: "AI Engineer & Full-Stack Developer",
-    badge: "Co-Founder & Technical Lead",
-    company: "KREMS Technologies",
-    location: "Remote / CUET ITBI Level-3",
-    type: "Startup",
-    period: "2025 - Present",
+    id: "reveken",
+    index: "01",
+    role: "Founding Architect",
+    badge: "Personal Engineering House",
+    company: "REVEKEN",
+    location: "Dhaka, Bangladesh",
+    type: "Venture",
+    period: "2026 – Present",
     description:
-      "Co-founded AI-powered software startup; architect full-stack applications, implement AI/ML pipelines, and direct technical strategy for an engineering team of 5. Secured office space at CUET IT Business Incubator (Level-3) to scale startup operations.",
+      "Independent engineering house and research lab architecting zero-bloat local-first learning systems, applied clinical AI workflows, and strict monochrome digital products.",
     highlights: [
-      "Architected and delivered 10+ client software projects including HealthPort (AI healthcare), RChatbot (RAG chatbot), and official agency Next.js platform",
-      "Integrated machine learning pipelines and agentic automation workflows for client applications",
-      "Responsible for system scalability, database schema design, and technical roadmap execution",
-      "Collaborative technical leadership, mentoring, and code reviews across distributed team members",
-      "Secured office space at CUET IT Business Incubator (Level-3) to scale startup operations",
+      "Engineered and shipped four live systems—Shonkolpo, Biddankur, MyCUETBus, and CXR-Sentinel—under strict static-edge cost discipline.",
+      "Designed REVEKEN's sealed mathematical vector brand system and multi-division product governance.",
+      "Maintained full stack observability, edge Cloudflare Worker document protection, and accessibility verification across production builds.",
     ],
-    techStack: [
-      "Next.js 16",
-      "TypeScript",
-      "React 19",
-      "Node.js",
-      "Python",
-      "Agentic AI",
-      "Firebase",
-      "Tailwind CSS v4",
-      "MongoDB",
+    techStack: ["Next.js 16", "TypeScript", "React 19", "Cloudflare Workers", "Firebase", "Applied AI"],
+    website: "https://reveken.web.app",
+    projectUrl: "https://shonkolpo.web.app",
+    projectLabel: "Flagship: Shonkolpo OS",
+  },
+  {
+    id: "krems",
+    index: "02",
+    role: "Co-Founder & Technical Lead",
+    badge: "CUET ITBI Incubator",
+    company: "KREMS Technologies",
+    location: "CUET IT Business Incubator · Level-3",
+    type: "Startup",
+    period: "2025 – Present",
+    description:
+      "Co-founded a university-incubated AI software startup at CUET IT Business Incubator (Level-3), directing full-stack architecture and delivery across a 5-engineer team.",
+    highlights: [
+      "Delivered client software platforms including HealthPort (AI healthcare workflow) and RChatbot (RAG assistant).",
+      "Led system scalability, database schema architecture, and production code reviews across web and AI pipelines.",
+      "Won CUET ITBI Startup Pitch Fest 2026 Level-3 Grant for technical viability and product execution.",
     ],
+    techStack: ["Next.js", "TypeScript", "Node.js", "Python", "RAG", "MongoDB"],
     website: "https://krems.vercel.app",
-    logoImage: "/kremslg.jpg",
   },
   {
     id: "w3eden",
+    index: "03",
     role: "Full-Stack Web Developer",
     badge: "Industrial Attachment",
     company: "W3 Eden",
     location: "Chattogram, Bangladesh",
-    type: "Contract",
-    period: "3 Weeks Intensive",
+    type: "Industrial Attachment",
+    period: "2024 · Intensive",
     description:
-      "Completed intensive industrial training in modern production web development stack (React, Node.js, MongoDB, Firebase). Engineered CUET FoodExpress, an end-to-end campus cafeteria ordering platform with Stripe payments and administrative dispatch console.",
+      "Completed an intensive production engineering attachment building MERN-stack applications with role-based JWT security and payment integration.",
     highlights: [
-      "Engineered CUET FoodExpress end-to-end full-stack campus food ordering platform",
-      "Implemented Firebase authentication, JWT-secured Express endpoints, and Stripe card payment processing",
-      "Designed customer ordering UI and comprehensive kitchen admin management dashboard with sales analytics",
+      "Architected CUET FoodExpress end-to-end with React, Express.js, MongoDB aggregation pipelines, and Stripe Checkout.",
+      "Implemented Firebase authentication paired with dual server middleware guards for customer and kitchen admin roles.",
     ],
-    techStack: [
-      "React 18",
-      "Node.js",
-      "Express.js",
-      "MongoDB",
-      "Firebase",
-      "Stripe",
-      "Tailwind CSS",
-    ],
+    techStack: ["React 18", "Node.js", "Express.js", "MongoDB", "Stripe", "Firebase"],
     website: "https://w3eden.com/",
     projectUrl: "https://cuet-foodexpress-w3.web.app",
-    projectLabel: "CUET FoodExpress App",
-    logoText: "W3",
+    projectLabel: "CUET FoodExpress",
   },
 ];
 
 // ==========================================
-// 3. RESEARCH & PUBLICATIONS (Springer Nature Q2 & IEEE Conferences)
+// 3. PEER-REVIEWED PUBLICATIONS & RESEARCH
 // ==========================================
 export const publications: PublicationItem[] = [
   {
     id: "banglasentnet-journal",
+    code: "J1",
     title:
       "BanglaSentNet: An Explainable Hybrid Deep Learning Framework for Multi-Aspect Sentiment Analysis with Cross-Domain Transfer Learning",
-    publisher: "Springer",
-    venue: "Springer Nature — SN Computer Science (Q2 Journal, Vol. 7, Article No. 446)",
+    authors: "Ariful Islam, Md Rifat Hossen, Tanvir Mahmud",
+    roleBadge: "Co-Author · Scopus Q2 Journal",
+    publisher: "Springer Nature",
+    venue: "SN Computer Science, Vol. 7, Issue 5, Article 446",
+    venueType: "Q2 Journal",
     year: "2026",
-    highlightMetric: { label: "Weighted F1 / Accuracy", value: "0.880 F1 / 85.0%" },
-    tags: ["Springer Q2 Journal", "BanglaBERT", "XAI / SHAP", "Cross-Domain Transfer", "BiLSTM", "FastText"],
-    dataset: "8,755 Real-World Bengali E-Commerce Reviews",
+    domain: "NLP",
+    doi: "10.1007/s42979-026-05053-x",
     paperUrl: "https://doi.org/10.1007/s42979-026-05053-x",
     codeUrl: "https://github.com/RifatHossaiN47/journal-banglasentnet",
-    featured: true,
-  },
-  {
-    id: "banglasentnet-conference",
-    title:
-      "BanglaSentNet: A Hybrid Deep Learning Framework for Multi-Aspect Sentiment Analysis in Bangla E-Commerce Reviews",
-    publisher: "Springer",
-    venue: "Springer ICDSAIA 2025 (CCIS Vol. 2682, pp. 283–300)",
-    year: "2025",
-    highlightMetric: { label: "F1 / Accuracy Score", value: "0.88 F1 / 85.0%" },
-    tags: ["Springer CCIS", "BanglaBERT", "GloVe 2.5B", "Aspect Sentiment", "Dynamic Ensemble"],
-    dataset: "8,755 Verified Bengali Reviews",
-    paperUrl: "https://doi.org/10.1007/978-3-032-11352-8_20",
-    codeUrl: "https://github.com/RifatHossaiN47/conference_BanglaSentNet",
-    featured: true,
-  },
-  {
-    id: "fruit-freshness-xai",
-    title:
-      "A Multi Task Deep Learning Model for Fruit Detection and Freshness Classification with GradCAM Explainability",
-    publisher: "IEEE",
-    venue: "IEEE ICCIT 2025 (28th International Conference on Computer and Information Technology)",
-    year: "2025",
-    highlightMetric: { label: "Variety / Freshness Acc", value: "99.64% / 97.27%" },
-    tags: ["ResNet152V2", "Grad-CAM XAI", "Multi-Task Learning", "ROC-AUC 0.998", "Hugging Face Demo"],
-    dataset: "30,357 Multi-Category Fruit Images",
-    paperUrl: "https://ieeexplore.ieee.org/abstract/document/11491294",
-    codeUrl: "https://github.com/RifatHossaiN47/conference-fruit-freshness-xai",
-    demoUrl: "https://huggingface.co/spaces/nahinfarhan/fruit-classifier",
+    metrics: ["85.0% Accuracy", "0.880 Weighted F1", "23.2 ms GPU Latency", "9.4/10 XAI Score"],
+    dataset: "8,755 Annotated Bengali Reviews",
+    summary:
+      "Dynamic length-adaptive ensemble uniting LSTM, BiLSTM, GRU, and BanglaBERT across 8,755 manually annotated Bengali e-commerce reviews with SHAP explainability and 90–95% few-shot cross-domain recovery.",
+    bibtex: `@article{islam2026banglasentnet,
+  author    = {Islam, Ariful and Hossen, Md Rifat and Mahmud, Tanvir},
+  title     = {BanglaSentNet: An Explainable Hybrid Deep Learning Framework for Multi-Aspect Sentiment Analysis with Cross-Domain Transfer Learning},
+  journal   = {SN Computer Science},
+  volume    = {7},
+  number    = {5},
+  pages     = {446},
+  year      = {2026},
+  publisher = {Springer Nature},
+  doi       = {10.1007/s42979-026-05053-x}
+}`,
     featured: true,
   },
   {
     id: "semiconductor-wafer",
+    code: "C1",
     title:
       "Advancing Semiconductor Fabrication: A CNN-Based Wafer Defect Detection with XAI Insights",
+    authors: "Md Rifat Hossen, Md Nahian Abdullah",
+    roleBadge: "First Author",
     publisher: "IEEE",
-    venue: "IEEE ECCE 2025 (International Conference on Electrical, Computer and Communication Engineering)",
+    venue: "4th IEEE International Conference on Electrical, Computer and Communication Engineering (ECCE 2025), pp. 1–6",
+    venueType: "Conference",
     year: "2025",
-    highlightMetric: { label: "Defect Classification Accuracy", value: "94.08%" },
-    tags: ["ResNet50", "Grad-CAM", "Transfer Learning", "WM-811K Fab Benchmark", "Computer Vision"],
-    dataset: "WM-811K (811,457 Wafer Maps)",
-    paperUrl: "https://ieeexplore.ieee.org/abstract/document/11013292",
+    domain: "Vision & XAI",
+    doi: "10.1109/ECCE64574.2025.11013292",
+    paperUrl: "https://doi.org/10.1109/ECCE64574.2025.11013292",
     codeUrl: "https://github.com/RifatHossaiN47/conference_semiconductor",
+    metrics: ["94.08% Accuracy", "0.9405 Macro F1", "811,457 Wafer Maps", "9 Defect Classes"],
+    dataset: "WM-811K Fab Benchmark",
+    summary:
+      "Deep convolutional architecture benchmarked on WM-811K semiconductor wafer maps with layer-wise Grad-CAM visual attribution validating microscopic fabrication defect signatures.",
+    bibtex: `@inproceedings{hossen2025wafer,
+  author    = {Hossen, Md Rifat and Abdullah, Md Nahian},
+  title     = {Advancing Semiconductor Fabrication: A CNN-Based Wafer Defect Detection with XAI Insights},
+  booktitle = {2025 International Conference on Electrical, Computer and Communication Engineering (ECCE)},
+  pages     = {1--6},
+  year      = {2025},
+  publisher = {IEEE},
+  doi       = {10.1109/ECCE64574.2025.11013292}
+}`,
     featured: true,
   },
   {
-    id: "bangla-mm-disaster",
+    id: "fruit-freshness-xai",
+    code: "C2",
     title:
-      "BanglaMM-Disaster: A Multimodal Transformer-Based Deep Learning Framework for Multiclass Disaster Classification in Bangla",
+      "A Multi Task Deep Learning Model for Fruit Detection and Freshness Classification with GradCAM Explainability",
+    authors: "Md Rifat Hossen, Md Nahian Abdullah, MD Nahin Farhan, Nino Chakma, Denesh Barua Pantho",
+    roleBadge: "First Author",
     publisher: "IEEE",
-    venue: "IEEE SPICSCON 2025 & 3MT Bangladesh 2025",
+    venue: "28th IEEE International Conference on Computer and Information Technology (ICCIT 2025), pp. 347–352",
+    venueType: "Conference",
     year: "2025",
-    highlightMetric: { label: "Multimodal Accuracy", value: "83.76%" },
-    tags: ["BanglaBERT", "ResNet50", "Multimodal Fusion", "3MT Presentation", "Low-Resource NLP"],
-    dataset: "5,037 Bengali Multimodal Social Media Benchmark",
-    paperUrl: "https://ieeexplore.ieee.org/abstract/document/11504189",
-    arxivUrl: "https://arxiv.org/abs/2511.21364",
-    codeUrl: "https://github.com/RifatHossaiN47/conference_BanglaMM-Disaster",
+    domain: "Vision & XAI",
+    doi: "10.1109/ICCIT68739.2025.11491294",
+    paperUrl: "https://doi.org/10.1109/ICCIT68739.2025.11491294",
+    codeUrl: "https://github.com/RifatHossaiN47/conference-fruit-freshness-xai",
+    demoUrl: "https://huggingface.co/spaces/nahinfarhan/fruit-classifier",
+    metrics: ["99.64% Variety Acc", "97.27% Freshness Acc", "30,357 Images", "0.998 ROC-AUC"],
+    dataset: "30,357 Fruit Images",
+    summary:
+      "Single-forward-pass multi-task ResNet152V2 network outperforming DenseNet121 and Vision Transformer baselines with dual-head Grad-CAM feature disentanglement for automated quality inspection.",
+    bibtex: `@inproceedings{hossen2025fruit,
+  author    = {Hossen, Md Rifat and Abdullah, Md Nahian and Farhan, MD Nahin and Chakma, Nino and Pantho, Denesh Barua},
+  title     = {A Multi Task Deep Learning Model for Fruit Detection and Freshness Classification with GradCAM Explainability},
+  booktitle = {2025 28th International Conference on Computer and Information Technology (ICCIT)},
+  pages     = {347--352},
+  year      = {2025},
+  publisher = {IEEE},
+  doi       = {10.1109/ICCIT68739.2025.11491294}
+}`,
     featured: true,
   },
   {
     id: "bangla-aste",
+    code: "C3",
     title:
-      "BanglaASTE: A Novel Framework for Aspect-Sentiment-Opinion Extraction in Bangla E-commerce Reviews Using Ensemble Deep Learning",
+      "BanglaASTE: A Novel Framework for Aspect-Sentiment-Opinion Extraction in Bangla E-Commerce Reviews Using Ensemble Deep Learning",
+    authors: "Ariful Islam, Md Rifat Hossen, Abir Ahmed, B M Taslimul Haque",
+    roleBadge: "Corresponding Author",
     publisher: "IEEE",
-    venue: "IEEE SPICSCON 2025",
+    venue: "IEEE SPICSCON 2025, pp. 738–743",
+    venueType: "Conference",
     year: "2025",
-    highlightMetric: { label: "F1 / Accuracy Score", value: "89.9% / 89.1%" },
-    tags: ["BanglaBERT", "XGBoost", "CRF Tagging", "Triplet Extraction", "Aspect Sentiment"],
-    dataset: "3,345 Reviews / 7,694 Triplets (Daraz, Rokomari)",
-    paperUrl: "https://ieeexplore.ieee.org/abstract/document/11504105",
+    domain: "NLP",
+    doi: "10.1109/SPICSCON69221.2025.11504105",
+    paperUrl: "https://doi.org/10.1109/SPICSCON69221.2025.11504105",
     codeUrl: "https://github.com/RifatHossaiN47/conference_BanglaASTE",
+    metrics: ["89.9% Sentiment Acc", "85.3% Triplet F1", "7,694 Triplets"],
+    dataset: "3,345 Daraz & Rokomari Reviews",
+    summary:
+      "Four-stage Bengali Aspect-Sentiment Triplet Extraction pipeline pairing BanglaBERT contextual representations, CRF span tagging, syntactic dependency graphs, and XGBoost polarity classification.",
+    bibtex: `@inproceedings{islam2025banglaaste,
+  author    = {Islam, Ariful and Hossen, Md Rifat and Ahmed, Abir and Haque, B M Taslimul},
+  title     = {BanglaASTE: A Novel Framework for Aspect-Sentiment-Opinion Extraction in Bangla E-commerce Reviews Using Ensemble Deep Learning},
+  booktitle = {2025 IEEE International Conference on Signal Processing, Information, Communication and Systems (SPICSCON)},
+  pages     = {738--743},
+  year      = {2025},
+  publisher = {IEEE},
+  doi       = {10.1109/SPICSCON69221.2025.11504105}
+}`,
+    featured: true,
+  },
+  {
+    id: "bangla-mm-disaster",
+    code: "C4",
+    title:
+      "BanglaMM-Disaster: A Multimodal Transformer-Based Deep Learning Framework for Multiclass Disaster Classification in Bangla",
+    authors: "Ariful Islam, Md Rifat Hossen, Md. Mahmudul Arif, Abdullah Al Noman, Md Arifur Rahman",
+    roleBadge: "Co-Author · 3MT Finalist",
+    publisher: "IEEE",
+    venue: "IEEE SPICSCON 2025, pp. 189–194",
+    venueType: "Conference",
+    year: "2025",
+    domain: "Multimodal",
+    doi: "10.1109/SPICSCON69221.2025.11504189",
+    paperUrl: "https://doi.org/10.1109/SPICSCON69221.2025.11504189",
+    arxivUrl: "https://arxiv.org/abs/2511.21364",
+    codeUrl: "https://github.com/RifatHossaiN47/conference_BanglaMM-Disaster",
+    metrics: ["83.76% Accuracy", "+16.91% vs Unimodal", "5,037 Samples", "9 Disaster Classes"],
+    dataset: "5,037 Multimodal Social Posts",
+    summary:
+      "Early-fusion multimodal architecture joining BanglaBERT linguistic representations with ResNet50 visual features for rapid multiclass crisis triage in low-resource Bengali feeds.",
+    bibtex: `@inproceedings{islam2025banglamm,
+  author    = {Islam, Ariful and Hossen, Md Rifat and Arif, Md. Mahmudul and Noman, Abdullah Al and Rahman, Md Arifur},
+  title     = {BanglaMM-Disaster: A Multimodal Transformer-Based Deep Learning Framework for Multiclass Disaster Classification in Bangla},
+  booktitle = {2025 IEEE International Conference on Signal Processing, Information, Communication and Systems (SPICSCON)},
+  pages     = {189--194},
+  year      = {2025},
+  publisher = {IEEE},
+  doi       = {10.1109/SPICSCON69221.2025.11504189}
+}`,
+    featured: true,
+  },
+  {
+    id: "banglasentnet-conference",
+    code: "C5",
+    title:
+      "BanglaSentNet: A Hybrid Deep Learning Framework for Multi-Aspect Sentiment Analysis in Bangla E-Commerce Reviews",
+    authors: "Ariful Islam, Md Rifat Hossen",
+    roleBadge: "Co-Author · Springer CCIS",
+    publisher: "Springer Nature",
+    venue: "ICDSAIA 2025, Springer CCIS Vol. 2682, pp. 283–300",
+    venueType: "Book Series",
+    year: "2025",
+    domain: "NLP",
+    doi: "10.1007/978-3-032-11352-8_20",
+    paperUrl: "https://doi.org/10.1007/978-3-032-11352-8_20",
+    codeUrl: "https://github.com/RifatHossaiN47/conference_BanglaSentNet",
+    metrics: ["0.88 Weighted F1", "8,755 Reviews", "Dual-Embedding Fusion"],
+    dataset: "8,755 Verified Bengali Reviews",
+    summary:
+      "Foundational dual-embedding architecture pairing static GloVe and FastText vectors with contextual BanglaBERT representations for commercial review intelligence.",
+    bibtex: `@inproceedings{islam2025banglasentnet_ccis,
+  author    = {Islam, Ariful and Hossen, Md Rifat},
+  title     = {BanglaSentNet: A Hybrid Deep Learning Framework for Multi-Aspect Sentiment Analysis in Bangla E-Commerce Reviews},
+  booktitle = {Data Science, AI and Applications},
+  series    = {Communications in Computer and Information Science},
+  volume    = {2682},
+  pages     = {283--300},
+  year      = {2025},
+  publisher = {Springer Nature Switzerland},
+  doi       = {10.1007/978-3-032-11352-8_20}
+}`,
     featured: true,
   },
   {
     id: "evoting-poster",
-    title:
-      "E-Voting Systems: The Future of Secure & Transparent Elections",
+    code: "P1",
+    title: "E-Voting Systems: The Future of Secure & Transparent Elections",
+    authors: "Md Rifat Hossen",
+    roleBadge: "Lead Author · Research Poster",
     publisher: "ResearchGate",
-    venue: "CUET CSE Academic Research Poster Showcase & Symposium (DOI: 10.13140/RG.2.2.12065.16483/1)",
+    venue: "CUET CSE Academic Research Poster Showcase & Symposium",
+    venueType: "Poster",
     year: "2024",
-    highlightMetric: { label: "Focus", value: "Blockchain & Cryptography" },
-    tags: ["Blockchain", "Homomorphic Encryption", "Biometrics", "Verifiable Auditing", "E-Voting Security"],
-    dataset: "Decentralized Election Protocol Architectures",
+    domain: "Poster",
+    doi: "10.13140/RG.2.2.12065.16483/1",
     paperUrl: "https://doi.org/10.13140/RG.2.2.12065.16483/1",
     codeUrl: "https://github.com/RifatHossaiN47/research-poster-collection",
+    metrics: ["Blockchain Audit", "Homomorphic Tallying", "Verifiable Ballot"],
+    dataset: "Decentralized Election Protocol Architectures",
+    summary:
+      "Architectural synthesis examining permissioned blockchain audit trails, homomorphic encryption, and biometric identity binding for end-to-end verifiable digital elections.",
+    bibtex: `@misc{hossen2024evoting,
+  author    = {Hossen, Md Rifat},
+  title     = {E-Voting Systems: The Future of Secure & Transparent Elections},
+  year      = {2024},
+  publisher = {ResearchGate},
+  doi       = {10.13140/RG.2.2.12065.16483/1}
+}`,
     featured: false,
   },
 ];
 
 // ==========================================
-// 4. FEATURED PROJECTS
+// 4. CURATED PROJECTS (4 FLAGSHIP + 6 ARCHIVE)
 // ==========================================
 export const projects: ProjectItem[] = [
   {
-    id: "mycuetbus",
-    title: "MyCUETBus",
-    emoji: "🚌",
+    id: "shonkolpo",
+    index: "01",
+    title: "Shonkolpo",
+    subtitle: "Structured Examination & Knowledge Preparation OS",
+    tier: "flagship",
+    status: "LIVE · REVEKEN SYSTEMS",
+    category: "Full-Stack",
     description:
-      "Real-time campus transit tracking Android application with interactive Mapbox rendering and an MQTT-to-Firebase telemetry bridge streaming live GPS coordinates. Adopted by 834+ verified CUET students.",
-    tech: ["React Native", "Expo Router", "Mapbox GL", "Firebase", "MQTT", "NativeWind"],
-    category: ["Mobile"],
-    image: "/projects/mycuetbus.png",
+      "Local-first examination preparation operating system engineered for Bangladesh's competitive technical and public-sector assessments—uniting native Bijoy 52 Bangla typing, Obsidian vault spaced repetition, and timed negative-marking simulations.",
+    highlights: [
+      "Native Bijoy 52 typing engine supporting both Unicode and classic SutonnyMJ pre-kar input with word-aligned accuracy scoring.",
+      "Dual-Vault Obsidian Markdown sync with KaTeX rendering and D1–D120 active-recall scheduling.",
+      "Timed negative-marking MCQ simulator, mistake graduation bank, and interactive spreadsheet formula labs.",
+    ],
+    metrics: [
+      { label: "Modules", value: "06 Integrated" },
+      { label: "Typing Engine", value: "Bijoy 52 Native" },
+      { label: "Architecture", value: "Local-First Edge" },
+    ],
+    tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Firebase"],
+    featured: true,
+    links: {
+      live: "https://shonkolpo.web.app",
+    },
+  },
+  {
+    id: "biddankur",
+    index: "02",
+    title: "Biddankur",
+    subtitle: "Class 8–12 Science & ICT Academic Platform",
+    tier: "flagship",
+    status: "LIVE · REVEKEN SYSTEMS",
+    category: "Full-Stack",
+    description:
+      "Bilingual academic learning and protected note-publishing platform for Class 8, SSC, and HSC Science & ICT students—combining chapter libraries, edge-proxied canvas PDF delivery, per-student watermarking, and Admin CMS.",
+    highlights: [
+      "Protected PDF.js canvas reader backed by a Cloudflare Worker proxy with document-navigation blocking and dynamic watermarking.",
+      "Structured curriculum library spanning Class 8, SSC, and HSC with Light, Sepia, and Dark reader presets.",
+      "Zero-cost static CMS supporting granular class, subject, and individual student access grants.",
+    ],
+    metrics: [
+      { label: "Curriculum", value: "Class 8–12" },
+      { label: "Reader Engine", value: "Canvas PDF.js" },
+      { label: "Edge Security", value: "CF Worker Proxy" },
+    ],
+    tech: ["Next.js", "React 19", "TypeScript", "PDF.js", "Cloudflare Workers", "Firebase"],
+    featured: true,
+    links: {
+      live: "https://biddankur.web.app",
+    },
+  },
+  {
+    id: "mycuetbus",
+    index: "03",
+    title: "MyCUETBus",
+    subtitle: "Real-Time IoT & Mobile Transit Telemetry Platform",
+    tier: "flagship",
+    status: "LIVE · 834+ USERS",
+    category: "Mobile & IoT",
+    description:
+      "End-to-end campus transit tracking system uniting ESP32/NEO-6M GPS hardware telemetry, a Node.js MQTT ingestion pipeline, and a native Android client with persistent foreground location streaming.",
+    highlights: [
+      "Adopted by 834+ verified CUET students via institutional email onboarding.",
+      "Custom native Android ABI build optimization reduced release APK size by 60%.",
+      "Hardware-to-cloud MQTT telemetry bridge streams live coordinates with sub-2-second map updates.",
+    ],
+    metrics: [
+      { label: "Active Base", value: "834+ Verified" },
+      { label: "Sync Latency", value: "< 2 Seconds" },
+      { label: "Binary Size", value: "-60% Optimized" },
+    ],
+    tech: ["React Native", "Expo Router", "Mapbox GL", "MQTT / ESP32", "Firebase"],
     featured: true,
     links: {
       live: "https://mycuetbus.web.app/",
@@ -456,13 +647,25 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "cxr-sentinel",
+    index: "04",
     title: "CXR-Sentinel",
-    emoji: "🩻",
+    subtitle: "Uncertainty-Aware Multimodal Clinical Radiology Triage",
+    tier: "flagship",
+    status: "LIVE · APPLIED AI",
+    category: "AI & ML",
     description:
-      "AI-assisted chest X-ray analysis and clinical reporting prototype simulating a 5-stage radiological workflow with Gemini API, RAD-DINO ViT-B/14, and dual uncertainty gating (0.988 mean AUC).",
-    tech: ["Next.js 16", "TypeScript", "PyTorch", "Gemini API", "Tailwind CSS v4", "Framer Motion"],
-    category: ["Web", "ML/AI"],
-    image: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1080&q=80",
+      "Multimodal chest X-ray screening platform simulating a 5-stage radiological workflow—analyzing 14 thoracic findings with RAD-DINO ViT-B/14, Gemini synthesis, and composite uncertainty gating.",
+    highlights: [
+      "Dual uncertainty gating (< 0.35 composite score automated-ready vs. mandatory radiologist over-read).",
+      "Pre-flight visual guardrail rejecting non-radiograph images before inference.",
+      "Streaming structured impression synthesis paired with interpretable region-of-interest cues.",
+    ],
+    metrics: [
+      { label: "Findings", value: "14 Pathologies" },
+      { label: "Mean AUC", value: "0.988" },
+      { label: "Safety Gate", value: "< 0.35 Entropy" },
+    ],
+    tech: ["Next.js 16", "TypeScript", "PyTorch", "RAD-DINO", "Gemini API", "Tailwind CSS"],
     featured: true,
     links: {
       live: "https://cxr-sentinal.vercel.app",
@@ -471,14 +674,25 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "cuet-foodexpress",
+    index: "05",
     title: "CUET FoodExpress",
-    emoji: "🍕",
+    subtitle: "Multi-Role Campus Cafeteria Ordering Platform",
+    tier: "archive",
+    status: "PRODUCTION ARCHIVE",
+    category: "Full-Stack",
     description:
-      "Full-stack campus food ordering and cafeteria management platform featuring Firebase authentication, JWT-secured Express endpoints, Stripe card checkout, and an administrative dispatch dashboard.",
-    tech: ["React 18", "Node.js", "Express.js", "MongoDB", "Stripe", "Firebase", "Tailwind CSS"],
-    category: ["Web"],
-    image: "/projects/cuetfoodexpress.png",
-    featured: true,
+      "End-to-end food ordering system built during industrial attachment at W3 Eden featuring Firebase auth, JWT-protected Express APIs, MongoDB revenue pipelines, and Stripe Checkout.",
+    highlights: [
+      "Dual middleware RBAC isolating customer cart flows from kitchen dispatch analytics.",
+      "MongoDB aggregation pipelines compute daily category turnover and settlement logs.",
+    ],
+    metrics: [
+      { label: "Payments", value: "Stripe Checkout" },
+      { label: "Auth", value: "Firebase + JWT" },
+      { label: "Database", value: "MongoDB Atlas" },
+    ],
+    tech: ["React 18", "Node.js", "Express.js", "MongoDB", "Stripe", "Firebase"],
+    featured: false,
     links: {
       live: "https://cuet-foodexpress-w3.web.app",
       api: "https://cuet-foodexpress-server.vercel.app",
@@ -488,30 +702,49 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "fruit-classifier",
-    title: "Multi-Task Fruit Classification & Freshness XAI",
-    emoji: "🍎",
+    index: "06",
+    title: "Multi-Task Fruit & Freshness XAI",
+    subtitle: "IEEE ICCIT 2025 First-Author System",
+    tier: "archive",
+    status: "PUBLISHED · IEEE",
+    category: "AI & ML",
     description:
-      "Unified multi-task ResNet152V2 model for simultaneous 9-class fruit categorization (99.64% acc) and freshness classification (97.27% acc, 0.998 ROC-AUC) with dual-head Grad-CAM XAI. Published in IEEE ICCIT 2025.",
-    tech: ["Python", "TensorFlow", "ResNet152V2", "Grad-CAM", "Streamlit", "Hugging Face"],
-    category: ["ML/AI"],
-    image: "https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=1080&q=80",
-    featured: true,
+      "Unified ResNet152V2 multi-task network performing simultaneous 9-class fruit recognition and freshness grading with dual-head Grad-CAM explainability on 30,357 images.",
+    highlights: [
+      "Attained 99.64% variety accuracy and 97.27% freshness accuracy (0.998 ROC-AUC).",
+      "Deployed live interactive Hugging Face Space demo alongside open training scripts.",
+    ],
+    metrics: [
+      { label: "Variety Acc", value: "99.64%" },
+      { label: "Freshness Acc", value: "97.27%" },
+      { label: "ROC-AUC", value: "0.998" },
+    ],
+    tech: ["Python", "TensorFlow", "ResNet152V2", "Grad-CAM", "Hugging Face"],
+    featured: false,
     links: {
       live: "https://huggingface.co/spaces/nahinfarhan/fruit-classifier",
-      demo: "https://huggingface.co/spaces/nahinfarhan/fruit-classifier",
       github: "https://github.com/RifatHossaiN47/conference-fruit-freshness-xai",
     },
   },
   {
     id: "krems-portal",
+    index: "07",
     title: "KREMS Technologies Platform",
-    emoji: "🏢",
+    subtitle: "AI Agency & Incubator Web Presence",
+    tier: "archive",
+    status: "LIVE",
+    category: "Full-Stack",
     description:
-      "Modern agency platform for AI automation engineering, RAG chatbot implementations, and full-stack software development with integrated EmailJS inquiry pipeline.",
-    tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "EmailJS"],
-    category: ["Web"],
-    image: "/projects/krems.png",
-    featured: true,
+      "Corporate Next.js platform engineered for KREMS Technologies at CUET ITBI Level-3 showcasing RAG automation pipelines, client delivery workflows, and EmailJS lead intake.",
+    highlights: [
+      "Static App Router delivery with strict TypeScript data schemas and responsive grid layout.",
+    ],
+    metrics: [
+      { label: "Stack", value: "Next.js 16" },
+      { label: "Incubator", value: "CUET ITBI L3" },
+    ],
+    tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "EmailJS"],
+    featured: false,
     links: {
       live: "https://krems.vercel.app/",
       github: "https://github.com/RifatHossaiN47/krems",
@@ -519,28 +752,46 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "siyam-it-center",
+    index: "08",
     title: "Siyam IT Center",
-    emoji: "💻",
+    subtitle: "Multilingual Agency Web Platform",
+    tier: "archive",
+    status: "CLIENT DELIVERY",
+    category: "Full-Stack",
     description:
-      "Production-grade multilingual IT agency website engineered with Next.js App Router, SSR/SSG, and zero-downtime CI/CD deployment on Vercel Edge Network.",
-    tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS", "Vercel"],
-    category: ["Web"],
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1080&q=80",
-    featured: true,
+      "Production multilingual IT services site engineered with Next.js App Router, clean component abstractions, and edge CI/CD deployment.",
+    highlights: [
+      "Structured bilingual service catalog with mobile-first navigation and fast static delivery.",
+    ],
+    metrics: [
+      { label: "Framework", value: "Next.js App Router" },
+      { label: "Deployment", value: "Edge CI/CD" },
+    ],
+    tech: ["Next.js", "React 19", "TypeScript", "Tailwind CSS"],
+    featured: false,
     links: {
       github: "https://github.com/RifatHossaiN47/siyam-it-center",
     },
   },
   {
     id: "email-spam-classifier",
+    index: "09",
     title: "Email & SMS Spam Classifier",
-    emoji: "📧",
+    subtitle: "Low-Latency NLP Filtering Pipeline",
+    tier: "archive",
+    status: "LIVE DEMO",
+    category: "AI & ML",
     description:
-      "NLP spam detection engine leveraging Multinomial Naive Bayes and TF-IDF feature extraction achieving 100% precision on spam with sub-millisecond inference.",
-    tech: ["Python", "Streamlit", "Scikit-learn", "NLTK", "TF-IDF", "Render"],
-    category: ["ML/AI"],
-    image: "/projects/emailspam.jpg",
-    featured: true,
+      "Multinomial Naive Bayes and TF-IDF classification pipeline engineered for zero false-positive spam detection across SMS and email inputs.",
+    highlights: [
+      "Achieved 100% precision on spam evaluation split with sub-millisecond inference latency.",
+    ],
+    metrics: [
+      { label: "Spam Precision", value: "100%" },
+      { label: "Vectorizer", value: "TF-IDF + NLTK" },
+    ],
+    tech: ["Python", "Scikit-learn", "NLTK", "Streamlit", "Render"],
+    featured: false,
     links: {
       live: "https://email-spam-classifier-ml-model.onrender.com/",
       github: "https://github.com/RifatHossaiN47/Email-Spam-Classifier-ML-Model",
@@ -548,129 +799,49 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "movie-recommendation",
-    title: "Movie Recommendation System",
-    emoji: "🎬",
+    index: "10",
+    title: "Movie Recommendation Engine",
+    subtitle: "5,000-D Vector Cosine Similarity Search",
+    tier: "archive",
+    status: "LIVE DEMO",
+    category: "AI & ML",
     description:
-      "Content-based movie recommendation engine converting TMDB 5,000 film metadata into a 5,000-dimensional vector space with sub-second cosine distance lookups.",
-    tech: ["Python", "Streamlit", "Scikit-learn", "NLTK", "Pandas", "NumPy"],
-    category: ["ML/AI"],
-    image: "/projects/movierecommend.jpg",
+      "Content-based retrieval engine indexing TMDB 5,000 film metadata into a 5,000-dimensional stem-normalized feature matrix for instant nearest-neighbor lookup.",
+    highlights: [
+      "Computes top-5 cosine similarity recommendations across cast, crew, keywords, and genres.",
+    ],
+    metrics: [
+      { label: "Corpus", value: "5,000 Films" },
+      { label: "Similarity", value: "Cosine Vector" },
+    ],
+    tech: ["Python", "Scikit-learn", "Pandas", "NumPy", "Streamlit"],
     featured: false,
     links: {
       live: "https://movie-recommendation-rh47.streamlit.app/",
       github: "https://github.com/RifatHossaiN47/ML-Movie-Recommendation-System",
     },
   },
-  {
-    id: "gooqle-vault",
-    title: "GooQle Search & Cloud Vault",
-    emoji: "🔍",
-    description:
-      "Minimalist browser startpage powered by DuckDuckGo with an embedded, realtime Google Cloud Firestore text and code snippet vault.",
-    tech: ["HTML5", "Vanilla CSS3", "JavaScript ES6+", "Firestore", "Firebase Hosting"],
-    category: ["Web"],
-    image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1080&q=80",
-    featured: false,
-    links: {
-      live: "https://goooqle.web.app",
-      github: "https://github.com/RifatHossaiN47/gooqle",
-    },
-  },
-  {
-    id: "stadium-ticket",
-    title: "Stadium Ticket Management",
-    emoji: "🎫",
-    description:
-      "Enterprise ticketing and seating reservation platform backed by Java Spring Boot and relational MySQL transaction handling.",
-    tech: ["Java Spring Boot", "MySQL", "JavaScript", "Bootstrap", "REST API"],
-    category: ["Web"],
-    image: "/projects/tricket.png",
-    featured: false,
-    links: {
-      live: "https://stadium-ticket-management-system-production.up.railway.app/",
-      github: "https://github.com/RifatHossaiN47/Stadium-Ticket-Management-System",
-    },
-  },
-  {
-    id: "cse-database-cuet",
-    title: "CUET CSE Department Database",
-    emoji: "🎓",
-    description:
-      "Terminal academic record management system in C++ with role-segregated faculty and student portals using atomic file-based persistence.",
-    tech: ["C++", "OOP", "File I/O", "Data Structures"],
-    category: ["Systems"],
-    image: "/projects/datacse.png",
-    featured: false,
-    links: {
-      download: "https://github.com/RifatHossaiN47/Cpp_OOP_Projects/releases/download/v1.0.0/CSEDatabaseCUET.exe",
-      github: "https://github.com/RifatHossaiN47/Cpp_OOP_Projects",
-    },
-  },
-  {
-    id: "bmi-calculator",
-    title: "BMI Health Tracker",
-    emoji: "🏋️",
-    description:
-      "Native Android application for Body Mass Index calculation with dual imperial seekbars and WHO health risk categorization.",
-    tech: ["Java", "Android SDK", "Material Design"],
-    category: ["Mobile"],
-    image: "/projects/bmi.png",
-    featured: false,
-    links: {
-      download: "https://github.com/RifatHossaiN47/BMI-Calculator-App/releases/download/v1.0.0/BMICalculator.apk",
-      github: "https://github.com/RifatHossaiN47/BMI-Calculator-App",
-    },
-  },
-  {
-    id: "bash-library",
-    title: "Bash Library System",
-    emoji: "📚",
-    description:
-      "Unix command-line library inventory management system featuring role-based access control and file persistence.",
-    tech: ["Bash", "Linux Shell Scripting", "Unix Utilities"],
-    category: ["Systems"],
-    image: "/projects/library.png",
-    featured: false,
-    links: {
-      github: "https://github.com/RifatHossaiN47/bash-library-management-system",
-    },
-  },
 ];
 
 // ==========================================
-// 5. SKILLS & PROBLEM SOLVING
+// 5. SKILLS & COMPETITIVE PROGRAMMING
 // ==========================================
 export const skillCategories: SkillCategory[] = [
   {
     title: "Languages",
-    skills: ["Python", "JavaScript", "TypeScript", "Java", "C++", "C", "SQL", "Bash", "Solidity", "HTML5/CSS3"],
+    skills: ["TypeScript", "JavaScript", "Python", "C++", "C", "Java", "SQL", "Bash"],
   },
   {
-    title: "Frontend & Mobile",
-    skills: ["React 19", "Next.js 16", "React Native", "Expo Router", "Tailwind CSS v4", "NativeWind", "Vite"],
+    title: "Web, Mobile & Edge",
+    skills: ["Next.js 16", "React 19", "React Native", "Expo Router", "Tailwind CSS", "Cloudflare Workers"],
   },
   {
-    title: "Backend & Systems",
-    skills: ["Node.js", "Express.js", "Java Spring Boot", "RESTful APIs", "JWT Auth", "Stripe API", "Firebase RTDB"],
+    title: "Backend & Data",
+    skills: ["Node.js", "Express.js", "Spring Boot", "PostgreSQL / MySQL", "MongoDB", "Firestore", "MQTT"],
   },
   {
-    title: "AI, ML & Research",
-    skills: [
-      "PyTorch",
-      "TensorFlow",
-      "scikit-learn",
-      "BanglaBERT",
-      "ResNet",
-      "Grad-CAM XAI",
-      "SHAP",
-      "LLM APIs (Gemini)",
-      "Pandas",
-      "NumPy",
-    ],
-  },
-  {
-    title: "Databases & Cloud",
-    skills: ["MongoDB", "MySQL", "Firestore", "Firebase Hosting", "Vercel", "Render", "Railway", "Docker (basics)", "Git & GitHub"],
+    title: "AI, Vision & NLP",
+    skills: ["PyTorch", "TensorFlow", "Scikit-learn", "BanglaBERT", "Grad-CAM XAI", "SHAP", "Gemini API"],
   },
 ];
 
@@ -679,42 +850,30 @@ export const competitiveProgrammingPlatforms: CompetitiveProgrammingPlatform[] =
     name: "Codeforces",
     username: "@RifatHossain47",
     profileUrl: "https://codeforces.com/profile/RifatHossain47",
-    badge: "Active Specialist Candidate",
-    logo: "🏆",
-    accentColor: "from-sky-500 to-blue-600",
+    badge: "Max Rating 1350",
     stats: [
-      { label: "Max Rating", value: "1350" },
-      { label: "Current Rating", value: "1200" },
-      { label: "Problems Solved", value: "180+" },
-      { label: "Contests Participated", value: "25+" },
+      { label: "Solved", value: "180+" },
+      { label: "Contests", value: "25+" },
     ],
   },
   {
     name: "LeetCode",
     username: "@RifatHossain47",
     profileUrl: "https://leetcode.com/u/RifatHossain47/",
-    badge: "Problem Solver",
-    logo: "💻",
-    accentColor: "from-amber-500 to-orange-600",
+    badge: "Algorithms & DSA",
     stats: [
-      { label: "Total Solved", value: "150+" },
-      { label: "Easy", value: "65" },
-      { label: "Medium", value: "70" },
-      { label: "Hard", value: "15" },
+      { label: "Solved", value: "150+" },
+      { label: "Mix", value: "65E / 70M / 15H" },
     ],
   },
   {
     name: "CodeChef",
     username: "@rifathossain47",
     profileUrl: "https://www.codechef.com/users/rifathossain47",
-    badge: "3-Star Rated Coder",
-    logo: "⭐",
-    accentColor: "from-yellow-600 to-amber-700",
+    badge: "3-Star · Peak 1520",
     stats: [
-      { label: "Peak Rating", value: "1520" },
-      { label: "Current Rating", value: "1400+" },
-      { label: "Star Division", value: "3-Star (3★)" },
-      { label: "Problems Solved", value: "120+" },
+      { label: "Solved", value: "120+" },
+      { label: "Division", value: "3-Star" },
     ],
   },
 ];
@@ -727,47 +886,50 @@ export const problemSolvingTopics: string[] = [
   "Binary Search",
   "Tree Traversals",
   "Number Theory",
-  "String Manipulation",
+  "String Algorithms",
   "Divide & Conquer",
 ];
 
 // ==========================================
-// 6. EDUCATION & CREDENTIALS (Corrected with verified GPA/CGPA)
+// 6. EDUCATION, CERTIFICATIONS & LEADERSHIP
 // ==========================================
 export const educationList: EducationItem[] = [
   {
+    index: "01",
     degree: "B.Sc. in Computer Science & Engineering",
     institution: "Chittagong University of Engineering & Technology (CUET)",
-    duration: "2022 – 2026",
+    duration: "2022 – Aug 2026",
     location: "Chattogram, Bangladesh",
-    gradeBadge: "CGPA: 3.60 / 4.00",
+    gradeBadge: "CGPA 3.60 / 4.00 · First Class with Distinction",
     details:
-      "Graduated in CSE. Co-authored 6 peer-reviewed research papers in deep learning and NLP published in Springer Nature (Q2 Journal) and IEEE. Led campus initiatives, hackathons, and software engineering projects.",
+      "Graduated in Computer Science & Engineering. Co-authored 6 peer-reviewed Springer Nature and IEEE research publications alongside campus-scale mobile IoT software.",
   },
   {
+    index: "02",
     degree: "Higher Secondary Certificate (HSC) — Science",
     institution: "Dhaka College",
     duration: "2018 – 2020",
     location: "Dhaka, Bangladesh",
-    gradeBadge: "GPA: 5.00 / 5.00",
+    gradeBadge: "GPA 5.00 / 5.00 · Golden A+",
     details:
-      "Science Group. Core coursework in Physics, Chemistry, Higher Mathematics, and Biology, along with General curriculum subjects including ICT, English, and Bangla. Graduated with GPA 5.00 / 5.00.",
+      "Completed higher secondary concentration in Physics, Chemistry, Higher Mathematics, Biology, and ICT.",
   },
   {
+    index: "03",
     degree: "Secondary School Certificate (SSC) — Science",
-    institution: "Samsul Haque Khan School and College",
+    institution: "Shamsul Hoque Khan School & College",
     duration: "2013 – 2018",
     location: "Dhaka, Bangladesh",
-    gradeBadge: "GPA: 5.00 / 5.00",
+    gradeBadge: "GPA 5.00 / 5.00 · Golden A+",
     details:
-      "Science Group. Core coursework in Physics, Chemistry, Higher Mathematics, Biology, and General Science, with general curriculum subjects in Bangla, English, and Social Studies. Graduated with GPA 5.00 / 5.00.",
+      "Completed secondary concentration in Science with highest board distinction across core STEM subjects.",
   },
 ];
 
 export const certificationsList: CertificationItem[] = [
   {
     name: "Machine Learning Specialization",
-    issuer: "DeepLearning.AI & Stanford Online (Prof. Andrew Ng)",
+    issuer: "DeepLearning.AI & Stanford Online",
     year: "2024",
     verifyId: "7DRBM-CJBH6U0",
     featured: true,
@@ -788,7 +950,42 @@ export const certificationsList: CertificationItem[] = [
     category: "Development",
   },
   {
-    name: "NodeJS, Express & MongoDB Development",
+    name: "IEEE ICCIT 2025 Paper Presentation",
+    issuer: "IEEE (Paper ID: 193)",
+    year: "2025",
+    featured: true,
+    category: "Conferences",
+  },
+  {
+    name: "IEEE ECCE 2025 Paper Presentation",
+    issuer: "IEEE",
+    year: "2025",
+    featured: true,
+    category: "Conferences",
+  },
+  {
+    name: "IEEE SPICSCON 2025 Paper Presentation",
+    issuer: "IEEE",
+    year: "2025",
+    featured: true,
+    category: "Conferences",
+  },
+  {
+    name: "Springer ICDSAIA 2025 Conference Presentation",
+    issuer: "Springer Nature",
+    year: "2025",
+    featured: true,
+    category: "Conferences",
+  },
+  {
+    name: "3-Minute Thesis (3MT) Bangladesh 2025",
+    issuer: "Elite Research Lab LLC & GradAgent.AI",
+    year: "2025",
+    featured: true,
+    category: "Conferences",
+  },
+  {
+    name: "Node.js, Express & MongoDB Development",
     issuer: "KnowledgeGate & W3 Eden",
     year: "2024",
     featured: true,
@@ -826,41 +1023,6 @@ export const certificationsList: CertificationItem[] = [
     year: "2023",
     category: "Programming",
   },
-  {
-    name: "IEEE ICCIT 2025 Paper Presentation",
-    issuer: "IEEE (Paper ID: 193)",
-    year: "2025",
-    featured: true,
-    category: "Conferences",
-  },
-  {
-    name: "IEEE ECCE 2025 Paper Presentation",
-    issuer: "IEEE",
-    year: "2025",
-    featured: true,
-    category: "Conferences",
-  },
-  {
-    name: "IEEE SPICSCON 2025 Paper Presentation",
-    issuer: "IEEE",
-    year: "2025",
-    featured: true,
-    category: "Conferences",
-  },
-  {
-    name: "Springer ICDSAIA 2025 Conference Presentation",
-    issuer: "Springer Nature",
-    year: "2025",
-    featured: true,
-    category: "Conferences",
-  },
-  {
-    name: "3-Minute Thesis (3MT) Bangladesh 2025",
-    issuer: "Elite Research Lab LLC & GradAgent.AI",
-    year: "2025",
-    featured: true,
-    category: "Conferences",
-  },
 ];
 
 export const leadershipList: LeadershipItem[] = [
@@ -870,11 +1032,10 @@ export const leadershipList: LeadershipItem[] = [
     period: "2024 – 2025",
     badge: "Executive Committee",
     description:
-      "Leading executive operations, event coordination, student mentorship, and regional alumni outreach for Dhaka College alumni at CUET.",
+      "Directed executive operations, CKRUET admission helpline campaigns, and digital branding for Dhaka College alumni at CUET.",
     highlights: [
-      "Directed annual general meetings, student welcome receptions, and cultural events",
-      "Coordinated CKRUET Admission Helpline campaign assisting hundreds of admission candidates",
-      "Oversaw organizational communications and digital visual branding",
+      "Coordinated admission helpline operations supporting hundreds of prospective engineering applicants.",
+      "Oversaw annual assemblies, student welfare initiatives, and institutional visual design.",
     ],
   },
   {
@@ -883,10 +1044,9 @@ export const leadershipList: LeadershipItem[] = [
     period: "2024 – 2025",
     badge: "Executive Committee",
     description:
-      "Co-directing cross-departmental coordination, student welfare programs, and collaborative activities for students from Greater Dhaka region.",
+      "Co-directed inter-departmental coordination and student welfare programs across residential halls.",
     highlights: [
-      "Assisted in student welfare programs and inter-hall student coordination",
-      "Organized regional student gatherings and annual departmental farewell ceremonies",
+      "Organized university-wide cultural assemblies and senior batch farewell ceremonies.",
     ],
   },
   {
@@ -895,42 +1055,29 @@ export const leadershipList: LeadershipItem[] = [
     period: "2024",
     badge: "Certificate of Achievement",
     description:
-      "Recognized by CUET Career Club for phenomenal effort in organizing the university flagship career festival hosting top national tech employers.",
+      "Coordinated corporate employer logistics, technical workshop schedules, and speaker operations.",
     highlights: [
-      "Awarded official Certificate of Achievement signed by President and General Secretary",
-      "Coordinated corporate booth logistics, speaker sessions, and technical workshop schedules",
-    ],
-  },
-  {
-    role: "Co-Founder & Technical Lead",
-    organization: "KREMS Technologies (CUET IT Business Incubator)",
-    period: "2025 – Present",
-    badge: "Startup Leadership",
-    description:
-      "Leading engineering direction for a 5-member AI startup; secured official office space at CUET IT Business Incubator (Level-3).",
-    highlights: [
-      "Represented KREMS at the ITBI Startup Pitch Fest 2026",
-      "Delivered 10+ client software solutions across AI healthcare and RAG chatbots",
+      "Awarded official Certificate of Achievement for flagship university career fest execution.",
     ],
   },
 ];
 
 // ==========================================
-// 7. CREATIVE STUDIO (Beyond Code: YouTube, Design, Blog, Hobbies)
+// 7. CREATIVE STUDIO (FILMS, DESIGN & STRATEGY)
 // ==========================================
 export const creativeData: CreativeData = {
   youtube: {
     channelName: "Rifat HossaiN.",
     channelHandle: "@RifatHossaiNBro",
     channelUrl: "https://www.youtube.com/@RifatHossaiNBro",
-    focus: "Travel Filmmaking & Cinematic Visuals",
+    focus: "Travel Filmmaking & Visual Storytelling",
     description:
-      "Documenting raw landscapes, mountain trails, and cultural journeys across Bangladesh. Combining cinematic drone perspectives, dynamic sound design, and custom color grading to tell immersive travel stories.",
+      "Documenting raw landscapes, mountain expeditions, and river routes across Bangladesh through intentional framing, ambient sound design, and restrained color grading.",
     categories: [
-      "Travel Documentaries",
-      "Cinematic Films",
-      "Wilderness Expeditions",
-      "Drone Cinematography",
+      "Expedition Films",
+      "Landscape Cinematography",
+      "Mountain Trails",
+      "Sound & Color Grading",
     ],
     featuredVideos: [
       {
@@ -942,7 +1089,7 @@ export const creativeData: CreativeData = {
         youtubeId: "RE2A6_dt8_w",
         duration: "Expedition Film",
         description:
-          "Cinematic journey through the remote hill tracts of Thanchi, Sangu River boat expedition, and trekking to Amiakhum & Nafakhum waterfalls.",
+          "Traversing the remote hill tracts of Thanchi and the Sangu River to reach Amiakhum and Nafakhum waterfalls.",
         url: "https://www.youtube.com/watch?v=RE2A6_dt8_w",
       },
       {
@@ -954,201 +1101,133 @@ export const creativeData: CreativeData = {
         youtubeId: "nq8SYuk3PWE",
         duration: "Cinematic Film",
         description:
-          "Visual journey through the turquoise watercourses of Lalakhal and the crystalline white stonebeds of Bholaganj along the border.",
+          "Visual study across the turquoise channels of Lalakhal and limestone stonebeds of Bholaganj.",
         url: "https://www.youtube.com/watch?v=nq8SYuk3PWE",
       },
       {
         id: "chandranath-hill",
         title: "Chandranath Hill Peak Expedition",
-        banglaTitle: "চন্দ্রনাথ পাহাড় | BoysofQK20_CUET",
-        location: "Sitakunda, Chittagong",
+        banglaTitle: "চন্দ্রনাথ পাহাড় | BoysofQK20_CUET",
+        location: "Sitakunda, Chattogram",
         year: "2021",
         youtubeId: "F9XeeHfShdc",
         duration: "Mountain Trail",
         description:
-          "Pre-dawn mountain ascent to the 1,155 ft Chandranath Temple peak in Sitakunda, capturing steep rocky ridges and morning sea mist.",
+          "Pre-dawn ridge ascent to the 1,155 ft Chandranath summit capturing coastal mist above Sitakunda.",
         url: "https://www.youtube.com/watch?v=F9XeeHfShdc",
       },
       {
         id: "sreemangal-tour",
-        title: "Sreemangal — Rain, Mist & Endless Tea Valleys",
+        title: "Sreemangal — Rain, Mist & Tea Valleys",
         banglaTitle: "Sreemangal Tour | Sylhet",
         location: "Sreemangal, Moulvibazar",
         year: "2022",
         youtubeId: "hY-XikKWTXU",
-        duration: "Nature Ambience",
+        duration: "Nature Study",
         description:
-          "Atmospheric cinematic film exploring the rolling green tea terraces, rain-soaked landscapes, and forest trails of Sreemangal.",
+          "Quiet observational film exploring monsoon tea terraces and forest canopy roads in Moulvibazar.",
         url: "https://www.youtube.com/watch?v=hY-XikKWTXU",
       },
     ],
     skills: [
-      { name: "Cinematic Video Editing", tools: "DaVinci Resolve, Adobe Premiere Pro, CapCut" },
-      { name: "Camera & Drone Composition", tools: "4K Composition, Framing, Gimbal Tracking" },
-      { name: "Color Grading & LUTs", tools: "Log Correction, Film Look, Ambient Tonal Balance" },
-      { name: "Sound Design & Atmosphere", tools: "Foley, Environmental Audio, Dynamic Pacing" },
+      { name: "Non-Linear Editing", tools: "DaVinci Resolve · Adobe Premiere Pro" },
+      { name: "Motion & Composites", tools: "Adobe After Effects · Figma" },
+      { name: "Color Grading", tools: "Log Pipeline · Film Contrast Balance" },
+      { name: "Sound Design", tools: "Environmental Foley · Pacing" },
     ],
   },
   design: {
     description:
-      "Visual brand strategist, graphic artist, and motion editor. Crafting high-impact event branding, technical workshop posters, institutional crests, and motion animations for university organizations (IEEE CS CUET, CUET Computer Club, Dhaka College Association of CUET).",
-    tools: ["Adobe Illustrator", "Adobe Photoshop", "Adobe Premiere Pro", "After Effects", "Figma", "Canva"],
+      "Selected vector marks, technical symposium posters, motion title openers, and institutional identities archived in open source.",
+    tools: ["Adobe Illustrator", "Adobe Photoshop", "After Effects", "Premiere Pro", "Figma"],
     githubUrl: "https://github.com/RifatHossaiN47/Graphic-Design",
     categories: [
       {
         name: "Event Posters & Banners",
         folder: "Posters-and-Banners",
-        description: "Official IEEE event announcements, tech symposium banners, cultural festivals & sports fixture posters.",
-        highlights: "IEEE CS CUET, Blockchain Workshop, International Mother Language Day",
+        description: "Official IEEE CS CUET announcements, symposium graphics, and technical workshop layouts.",
+        highlights: "IEEE CS CUET · Blockchain Workshop · Language Day",
         url: "https://github.com/RifatHossaiN47/Graphic-Design/tree/main/Posters-and-Banners",
       },
       {
         name: "Logos & Brand Identity",
         folder: "Logos-and-Branding",
-        description: "Institutional identity systems, student association crests, modern monogram marks & vector typography.",
-        highlights: "Dhaka College Association of CUET, 47 R Syndicate, Custom Emblems",
+        description: "Institutional crests, monogram marks, and geometric typographic systems.",
+        highlights: "DCAC Crest · 47 R Syndicate · Custom Marks",
         url: "https://github.com/RifatHossaiN47/Graphic-Design/tree/main/Logos-and-Branding",
       },
       {
-        name: "Motion Graphics & Openers",
+        name: "Motion Openers",
         folder: "Motion-and-Video",
-        description: "High-energy brand reveals, stroke line typography openers, circular wipe transitions & glitch loops.",
-        highlights: "The Fintick Show Intro, 47 R Syndicate Cyber Loop, Event Bumpers",
+        description: "Stroke-path typography openers, title sequences, and broadcast motion loops.",
+        highlights: "The Fintick Show Intro · Event Bumpers",
         url: "https://github.com/RifatHossaiN47/Graphic-Design/tree/main/Motion-and-Video",
       },
       {
-        name: "Certificates & Honor Awards",
+        name: "Certificates & Editorial",
         folder: "Certificates-and-Awards",
-        description: "Official competition certificates, executive appointment letters & academic achievement awards.",
-        highlights: "IEEE CS CUET Competitions, Workshop Completion Laurels",
+        description: "Award templates, executive committee panels, and editable Illustrator/PSD masters.",
+        highlights: ".ai · .psd · .aep Source Archives",
         url: "https://github.com/RifatHossaiN47/Graphic-Design/tree/main/Certificates-and-Awards",
-      },
-      {
-        name: "Editorial & Social Media",
-        folder: "Social-Media-and-Portraits",
-        description: "Executive committee spotlight cards, cultural tribute posts, editorial layouts & social banners.",
-        highlights: "President & General Secretary Panels, Holiday Celebrations",
-        url: "https://github.com/RifatHossaiN47/Graphic-Design/tree/main/Social-Media-and-Portraits",
-      },
-      {
-        name: "Production Vector Source Files",
-        folder: "Source-Files",
-        description: "Full editable vector project files with intact layer hierarchies, typography paths & composite smart objects.",
-        highlights: ".ai (Illustrator), .psd (Photoshop), .prproj / .aep project assets",
-        url: "https://github.com/RifatHossaiN47/Graphic-Design/tree/main/Source-Files",
       },
     ],
     featuredWorks: [
       {
-        title: "CUET Squad Conquers Bandarban",
-        category: "Event Branding",
-        clientOrContext: "Adventure Tour & Photo Manipulation",
-        tools: "Adobe Photoshop & Illustrator",
-        description: "Digital photo manipulation, landscape composite art, and adventure tour caricature poster.",
-      },
-      {
-        title: "IEEE CS CUET Inauguration Ceremony",
+        title: "IEEE CS CUET Inauguration Campaign",
         category: "Event Branding",
         clientOrContext: "IEEE Computer Society CUET SB Chapter",
         tools: "Adobe Illustrator",
-        description: "Official campaign banner for poster presentations and frontend fusion competitions.",
+        description: "Official banner suite for technical poster presentations and engineering competitions.",
       },
       {
-        title: "Blockchain & Solidity Workshop",
+        title: "Blockchain & Solidity Technical Workshop",
         category: "Event Branding",
         clientOrContext: "CUET Computer Club",
-        tools: "Adobe Photoshop & Illustrator",
-        description: "Technical workshop announcement poster featuring modern tech geometry and typographic hierarchy.",
-      },
-      {
-        title: "The Fintick Show — Motion Graphics Suite",
-        category: "Motion Graphics",
-        clientOrContext: "Podcast & Media Brandmark",
-        tools: "Adobe Premiere Pro & After Effects",
-        description: "Stroke line opener, circular wipe reveal, and multi-layer intro sequence.",
-      },
-      {
-        title: "47 R Syndicate — Glitch Loop",
-        category: "Motion Graphics",
-        clientOrContext: "Personal Digital Brand Badge",
-        tools: "Adobe Premiere Pro & After Effects",
-        description: "Cyber-glitch RGB chromatic aberration loop with progress bar animation.",
+        tools: "Photoshop & Illustrator",
+        description: "Modular grid announcement poster with disciplined typographic hierarchy.",
       },
       {
         title: "Dhaka College Association of CUET Crest",
-        category: "Logos & Identity",
-        clientOrContext: "Organization Crest",
+        category: "Institutional Identity",
+        clientOrContext: "Alumni Association",
         tools: "Adobe Illustrator",
-        description: "Stylized geometric DCA ligature seamlessly integrated with institutional crest motifs.",
+        description: "Geometric ligature mark uniting institutional heritage and modern crest geometry.",
+      },
+      {
+        title: "The Fintick Show Motion Suite",
+        category: "Motion Graphics",
+        clientOrContext: "Media Brandmark",
+        tools: "Premiere Pro & After Effects",
+        description: "Minimal stroke-line title opener and circular wipe transition system.",
       },
     ],
   },
-  blogs: [
-    {
-      slug: "building-mycuetbus-react-native-gps",
-      title: "Building MyCUETBus: Real-Time GPS Tracking with React Native",
-      excerpt:
-        "Deep dive into architecting a university bus tracking application with Expo, Mapbox GL, and an MQTT-to-Firebase telemetry synchronization bridge.",
-      category: "Mobile Engineering",
-      date: "Dec 10, 2025",
-      readTime: "8 min read",
-      image: "https://images.unsplash.com/photo-1661246627162-feb0269e0c07?auto=format&fit=crop&w=1080&q=80",
-    },
-    {
-      slug: "publishing-ieee-papers-undergraduate",
-      title: "Publishing Peer-Reviewed Papers as an Undergraduate",
-      excerpt:
-        "Key strategies, experimental methodology, and lessons learned from publishing 6 academic research papers across Springer Nature and IEEE during undergraduate study.",
-      category: "Academic Research",
-      date: "Dec 8, 2025",
-      readTime: "10 min read",
-      image: "https://images.unsplash.com/photo-1717501218456-c4789b65fc21?auto=format&fit=crop&w=1080&q=80",
-    },
-    {
-      slug: "full-stack-cuet-foodexpress-case-study",
-      title: "Full-Stack Development: CUET FoodExpress Case Study",
-      excerpt:
-        "Architecting a multi-role food ordering platform with React, Node.js, MongoDB, Stripe webhooks, and Mailgun notification queues.",
-      category: "Web Engineering",
-      date: "Dec 5, 2025",
-      readTime: "12 min read",
-      image: "https://images.unsplash.com/photo-1729860649884-40ec104f9dfd?auto=format&fit=crop&w=1080&q=80",
-    },
-    {
-      slug: "bengali-nlp-banglaaste-framework",
-      title: "Bengali NLP: Aspect-Sentiment Extraction with BanglaBERT",
-      excerpt:
-        "Extracting fine-grained aspect-sentiment-opinion triplets from Bengali text using transformer encoders and gradient boosted classifiers.",
-      category: "Machine Learning",
-      date: "Dec 1, 2025",
-      readTime: "15 min read",
-      image: "https://images.unsplash.com/photo-1717501218456-c4789b65fc21?auto=format&fit=crop&w=1080&q=80",
-    },
-  ],
   hobbies: [
     {
-      title: "Chess & Strategic Play",
-      emoji: "♟️",
-      description: "Honing mental sharpness, tactical anticipation, and pattern recognition through regular matches on Chess.com.",
+      title: "Chess & Tactical Strategy",
+      subtitle: "Pattern Recognition",
+      description:
+        "Sustaining analytical calculation and structured decision-making under time pressure through rapid and blitz play.",
       highlights: [
         { label: "Platform", value: "Chess.com" },
         { label: "Handle", value: "@rifathossain47" },
-        { label: "Focus", value: "Rapid & Blitz Strategy" },
+        { label: "Formats", value: "Rapid & Blitz" },
       ],
       link: "https://www.chess.com/member/rifathossain47",
-      linkText: "View Chess.com Profile",
+      linkText: "Chess.com Profile",
     },
     {
-      title: "Travel & Exploration",
-      emoji: "🌍",
-      description: "Discovering cultural landscapes across Bangladesh and documenting remote destinations with cinematic photography.",
+      title: "Wilderness Travel & Fieldwork",
+      subtitle: "Expeditions",
+      description:
+        "Exploring remote mountain ridges, river valleys, and regional heritage routes across Bangladesh.",
       highlights: [
-        { label: "Locations Explored", value: "30+ Destinations" },
-        { label: "Key Highlights", value: "Amiakhum, Bandarban, Sylhet, Sitakunda" },
-        { label: "Focus", value: "Expedition & Nature Documentaries" },
+        { label: "Coverage", value: "30+ Destinations" },
+        { label: "Regions", value: "Bandarban · Sylhet · Sitakunda" },
+        { label: "Medium", value: "Documentary Film" },
       ],
       link: "https://www.youtube.com/@RifatHossaiNBro",
-      linkText: "Explore Travel Series",
+      linkText: "YouTube Channel",
     },
   ],
 };
