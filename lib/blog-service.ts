@@ -26,6 +26,16 @@ export interface BlogComment {
   date: string;
 }
 
+export const BLOG_COVER_PRESETS = [
+  { label: "MyCUETBus IoT", url: "/projects/mycuetbus.webp" },
+  { label: "Shonkolpo OS", url: "/projects/shonkolpo.webp" },
+  { label: "Biddankur", url: "/projects/biddankur.webp" },
+  { label: "CXR-Sentinel", url: "/projects/cxr-sentinel.webp" },
+  { label: "CUET FoodExpress", url: "/projects/cuet-foodexpress.webp" },
+  { label: "Academic Research", url: "/blog/academic-research.webp" },
+  { label: "Bengali NLP", url: "/blog/bengali-nlp-aste.webp" },
+] as const;
+
 export const INITIAL_BLOG_POSTS: BlogPost[] = [
   {
     id: "post-1",
@@ -37,7 +47,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     date: "Dec 10, 2025",
     readTime: "8 min read",
     author: "Md. Rifat Hossen",
-    image: "",
+    image: "/projects/mycuetbus.webp",
     published: true,
     tags: ["React Native", "Expo Router", "Mapbox", "Firebase", "MQTT", "IoT"],
     content: `
@@ -70,7 +80,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     date: "Dec 8, 2025",
     readTime: "10 min read",
     author: "Md. Rifat Hossen",
-    image: "",
+    image: "/blog/academic-research.webp",
     published: true,
     tags: ["Academic Research", "Deep Learning", "Bengali NLP", "Springer Nature", "IEEE"],
     content: `
@@ -101,7 +111,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     date: "Dec 5, 2025",
     readTime: "12 min read",
     author: "Md. Rifat Hossen",
-    image: "",
+    image: "/projects/cuet-foodexpress.webp",
     published: true,
     tags: ["Full-Stack", "React 18", "Express.js", "MongoDB", "Stripe", "JWT Auth"],
     content: `
@@ -131,7 +141,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     date: "Dec 1, 2025",
     readTime: "15 min read",
     author: "Md. Rifat Hossen",
-    image: "",
+    image: "/blog/bengali-nlp-aste.webp",
     published: true,
     tags: ["BanglaBERT", "NLP", "ASTE", "Machine Learning", "Transformers"],
     content: `
@@ -157,6 +167,16 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
 const STORAGE_KEY = "rifat_portfolio_blogs";
 const COMMENTS_PREFIX = "rifat_blog_comments_";
 export const SLUG_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+const INITIAL_COVER_BY_ID = new Map(INITIAL_BLOG_POSTS.map((p) => [p.id, p.image]));
+
+function hydratePostCover(post: BlogPost): BlogPost {
+  const defaultCover = INITIAL_COVER_BY_ID.get(post.id);
+  if (defaultCover && (!post.image || post.image.includes("images.unsplash.com"))) {
+    return { ...post, image: defaultCover };
+  }
+  return post;
+}
 
 function sortPostsByDateDesc(posts: BlogPost[]): BlogPost[] {
   return [...posts].sort((a, b) => {
@@ -250,7 +270,9 @@ export const blogService = {
       const q = includeDrafts ? postsRef : query(postsRef, where("published", "==", true));
       const snap = await getDocs(q);
       if (!snap.empty) {
-        const posts = sortPostsByDateDesc(snap.docs.map((d) => d.data() as BlogPost));
+        const posts = sortPostsByDateDesc(
+          snap.docs.map((d) => hydratePostCover(d.data() as BlogPost))
+        );
         if (!includeDrafts) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
         }

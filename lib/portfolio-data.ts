@@ -1,4 +1,4 @@
-// Centralized Portfolio Data & Configuration Hub (v2.0 Swiss Monochrome Edition)
+// Centralized Portfolio Data & Configuration Hub (v2.1 — Visual Proof & Verifiable Credentials Edition)
 // Canonical Single Source of Truth for Md. Rifat Hossen's engineering portfolio, research, and ventures.
 
 export interface SectionConfigItem {
@@ -62,9 +62,13 @@ export interface ExperienceItem {
   description: string;
   highlights: string[];
   techStack: string[];
+  logo?: string;
+  logoAlt?: string;
   website?: string;
   projectUrl?: string;
   projectLabel?: string;
+  verifyUrl?: string;
+  verifyLabel?: string;
 }
 
 export type PublicationDomain = "NLP" | "Vision & XAI" | "Multimodal" | "Poster";
@@ -102,6 +106,8 @@ export interface ProjectItem {
   tier: "flagship" | "archive";
   status: string;
   category: ProjectCategory;
+  image: string;
+  logo?: string;
   description: string;
   highlights: string[];
   metrics: { label: string; value: string }[];
@@ -134,6 +140,7 @@ export interface CompetitiveProgrammingPlatform {
 
 export interface EducationItem {
   index: string;
+  monogram: string;
   degree: string;
   institution: string;
   duration: string;
@@ -148,6 +155,7 @@ export interface CertificationItem {
   year: string;
   score?: string;
   verifyId?: string;
+  verifyUrl: string;
   featured?: boolean;
   category: "Development" | "Programming" | "Data & AI" | "Conferences";
 }
@@ -159,6 +167,8 @@ export interface LeadershipItem {
   badge: string;
   description: string;
   highlights: string[];
+  verifyUrl?: string;
+  verifyLabel?: string;
 }
 
 export interface YouTubeVideoItem {
@@ -178,6 +188,8 @@ export interface DesignWorkItem {
   category: string;
   clientOrContext: string;
   tools: string;
+  image: string;
+  sourceUrl: string;
   description: string;
 }
 
@@ -216,6 +228,12 @@ export interface CreativeData {
     linkText: string;
   }[];
 }
+
+export const CERTIFICATIONS_REPO_URL =
+  "https://github.com/RifatHossaiN47/professional-certifications";
+
+const CERTS_BLOB_BASE = `${CERTIFICATIONS_REPO_URL}/blob/main`;
+const DESIGN_REPO_URL = "https://github.com/RifatHossaiN47/Graphic-Design";
 
 // ==========================================
 // 1. MASTER SITE CONFIGURATION
@@ -288,12 +306,14 @@ export const experiences: ExperienceItem[] = [
     location: "Dhaka, Bangladesh",
     type: "Venture",
     period: "2026 – Present",
+    logo: "/logos/reveken-crest-black.svg",
+    logoAlt: "The REVEKEN Crest — Boundless Wings",
     description:
       "Independent engineering house and research lab architecting zero-bloat local-first learning systems, applied clinical AI workflows, and strict monochrome digital products.",
     highlights: [
       "Engineered and shipped four live systems—Shonkolpo, Biddankur, MyCUETBus, and CXR-Sentinel—under strict static-edge cost discipline.",
       "Designed REVEKEN's sealed mathematical vector brand system and multi-division product governance.",
-      "Maintained full stack observability, edge Cloudflare Worker document protection, and accessibility verification across production builds.",
+      "Maintained full stack observability, Cloudflare Worker document security, and accessibility verification across production builds.",
     ],
     techStack: ["Next.js 16", "TypeScript", "React 19", "Cloudflare Workers", "Firebase", "Applied AI"],
     website: "https://reveken.web.app",
@@ -309,15 +329,19 @@ export const experiences: ExperienceItem[] = [
     location: "CUET IT Business Incubator · Level-3",
     type: "Startup",
     period: "2025 – Present",
+    logo: "/logos/krems-logo.webp",
+    logoAlt: "KREMS Technologies Logo",
     description:
       "Co-founded a university-incubated AI software startup at CUET IT Business Incubator (Level-3), directing full-stack architecture and delivery across a 5-engineer team.",
     highlights: [
       "Delivered client software platforms including HealthPort (AI healthcare workflow) and RChatbot (RAG assistant).",
       "Led system scalability, database schema architecture, and production code reviews across web and AI pipelines.",
-      "Won CUET ITBI Startup Pitch Fest 2026 Level-3 Grant for technical viability and product execution.",
+      "Awarded CUET ITBI Startup Pitch Fest 2026 Level-3 Grant and official incubator office space.",
     ],
     techStack: ["Next.js", "TypeScript", "Node.js", "Python", "RAG", "MongoDB"],
     website: "https://krems.vercel.app",
+    verifyUrl: `${CERTS_BLOB_BASE}/05_Leadership_and_Competitions/ITBI-Incubation-Offer-Letter-2026.pdf`,
+    verifyLabel: "ITBI Offer Letter (PDF)",
   },
   {
     id: "w3eden",
@@ -572,6 +596,8 @@ export const projects: ProjectItem[] = [
     tier: "flagship",
     status: "LIVE · REVEKEN SYSTEMS",
     category: "Full-Stack",
+    image: "/projects/shonkolpo.webp",
+    logo: "/logos/shonkolpo-icon.svg",
     description:
       "Local-first examination preparation operating system engineered for Bangladesh's competitive technical and public-sector assessments—uniting native Bijoy 52 Bangla typing, Obsidian vault spaced repetition, and timed negative-marking simulations.",
     highlights: [
@@ -598,6 +624,8 @@ export const projects: ProjectItem[] = [
     tier: "flagship",
     status: "LIVE · REVEKEN SYSTEMS",
     category: "Full-Stack",
+    image: "/projects/biddankur.webp",
+    logo: "/logos/reveken-crest-black.svg",
     description:
       "Bilingual academic learning and protected note-publishing platform for Class 8, SSC, and HSC Science & ICT students—combining chapter libraries, edge-proxied canvas PDF delivery, per-student watermarking, and Admin CMS.",
     highlights: [
@@ -624,6 +652,7 @@ export const projects: ProjectItem[] = [
     tier: "flagship",
     status: "LIVE · 834+ USERS",
     category: "Mobile & IoT",
+    image: "/projects/mycuetbus.webp",
     description:
       "End-to-end campus transit tracking system uniting ESP32/NEO-6M GPS hardware telemetry, a Node.js MQTT ingestion pipeline, and a native Android client with persistent foreground location streaming.",
     highlights: [
@@ -653,6 +682,8 @@ export const projects: ProjectItem[] = [
     tier: "flagship",
     status: "LIVE · APPLIED AI",
     category: "AI & ML",
+    image: "/projects/cxr-sentinel.webp",
+    logo: "/logos/cxr-logo.webp",
     description:
       "Multimodal chest X-ray screening platform simulating a 5-stage radiological workflow—analyzing 14 thoracic findings with RAD-DINO ViT-B/14, Gemini synthesis, and composite uncertainty gating.",
     highlights: [
@@ -680,6 +711,7 @@ export const projects: ProjectItem[] = [
     tier: "archive",
     status: "PRODUCTION ARCHIVE",
     category: "Full-Stack",
+    image: "/projects/cuet-foodexpress.webp",
     description:
       "End-to-end food ordering system built during industrial attachment at W3 Eden featuring Firebase auth, JWT-protected Express APIs, MongoDB revenue pipelines, and Stripe Checkout.",
     highlights: [
@@ -708,6 +740,7 @@ export const projects: ProjectItem[] = [
     tier: "archive",
     status: "PUBLISHED · IEEE",
     category: "AI & ML",
+    image: "/projects/fruit-xai.webp",
     description:
       "Unified ResNet152V2 multi-task network performing simultaneous 9-class fruit recognition and freshness grading with dual-head Grad-CAM explainability on 30,357 images.",
     highlights: [
@@ -734,6 +767,8 @@ export const projects: ProjectItem[] = [
     tier: "archive",
     status: "LIVE",
     category: "Full-Stack",
+    image: "/projects/krems-portal.webp",
+    logo: "/logos/krems-logo.webp",
     description:
       "Corporate Next.js platform engineered for KREMS Technologies at CUET ITBI Level-3 showcasing RAG automation pipelines, client delivery workflows, and EmailJS lead intake.",
     highlights: [
@@ -758,6 +793,7 @@ export const projects: ProjectItem[] = [
     tier: "archive",
     status: "CLIENT DELIVERY",
     category: "Full-Stack",
+    image: "/projects/siyam-it.webp",
     description:
       "Production multilingual IT services site engineered with Next.js App Router, clean component abstractions, and edge CI/CD deployment.",
     highlights: [
@@ -781,6 +817,7 @@ export const projects: ProjectItem[] = [
     tier: "archive",
     status: "LIVE DEMO",
     category: "AI & ML",
+    image: "/projects/email-spam.webp",
     description:
       "Multinomial Naive Bayes and TF-IDF classification pipeline engineered for zero false-positive spam detection across SMS and email inputs.",
     highlights: [
@@ -805,6 +842,7 @@ export const projects: ProjectItem[] = [
     tier: "archive",
     status: "LIVE DEMO",
     category: "AI & ML",
+    image: "/projects/movie-recommender.webp",
     description:
       "Content-based retrieval engine indexing TMDB 5,000 film metadata into a 5,000-dimensional stem-normalized feature matrix for instant nearest-neighbor lookup.",
     highlights: [
@@ -896,6 +934,7 @@ export const problemSolvingTopics: string[] = [
 export const educationList: EducationItem[] = [
   {
     index: "01",
+    monogram: "CUET",
     degree: "B.Sc. in Computer Science & Engineering",
     institution: "Chittagong University of Engineering & Technology (CUET)",
     duration: "2022 – Aug 2026",
@@ -906,6 +945,7 @@ export const educationList: EducationItem[] = [
   },
   {
     index: "02",
+    monogram: "DC",
     degree: "Higher Secondary Certificate (HSC) — Science",
     institution: "Dhaka College",
     duration: "2018 – 2020",
@@ -916,6 +956,7 @@ export const educationList: EducationItem[] = [
   },
   {
     index: "03",
+    monogram: "SHKSC",
     degree: "Secondary School Certificate (SSC) — Science",
     institution: "Shamsul Hoque Khan School & College",
     duration: "2013 – 2018",
@@ -932,6 +973,7 @@ export const certificationsList: CertificationItem[] = [
     issuer: "DeepLearning.AI & Stanford Online",
     year: "2024",
     verifyId: "7DRBM-CJBH6U0",
+    verifyUrl: `${CERTS_BLOB_BASE}/02_Data_Science_and_ML/Machine-Learning-Course.pdf`,
     featured: true,
     category: "Data & AI",
   },
@@ -939,6 +981,7 @@ export const certificationsList: CertificationItem[] = [
     name: "Mobile App Development (Android / Flutter / iOS)",
     issuer: "EDGE Project — Bangladesh Computer Council, ICT Division (80 hrs)",
     year: "2025",
+    verifyUrl: `${CERTS_BLOB_BASE}/01_Web_and_App_Development/App-Development-Course.pdf`,
     featured: true,
     category: "Development",
   },
@@ -946,6 +989,7 @@ export const certificationsList: CertificationItem[] = [
     name: "Roadmap to Successful Products — Software Engineering Best Practices",
     issuer: "Dept. of CSE, CUET & Kolpolok Ltd.",
     year: "2025",
+    verifyUrl: `${CERTS_BLOB_BASE}/04_Research_and_Conferences/Workshop-Participation.pdf`,
     featured: true,
     category: "Development",
   },
@@ -953,6 +997,7 @@ export const certificationsList: CertificationItem[] = [
     name: "IEEE ICCIT 2025 Paper Presentation",
     issuer: "IEEE (Paper ID: 193)",
     year: "2025",
+    verifyUrl: `${CERTS_BLOB_BASE}/04_Research_and_Conferences/ICCIT-2025-Paper-Presentation.pdf`,
     featured: true,
     category: "Conferences",
   },
@@ -960,6 +1005,7 @@ export const certificationsList: CertificationItem[] = [
     name: "IEEE ECCE 2025 Paper Presentation",
     issuer: "IEEE",
     year: "2025",
+    verifyUrl: `${CERTS_BLOB_BASE}/04_Research_and_Conferences/ECCE-2025-Conference.pdf`,
     featured: true,
     category: "Conferences",
   },
@@ -967,6 +1013,7 @@ export const certificationsList: CertificationItem[] = [
     name: "IEEE SPICSCON 2025 Paper Presentation",
     issuer: "IEEE",
     year: "2025",
+    verifyUrl: `${CERTS_BLOB_BASE}/04_Research_and_Conferences/Spicscon-2025-Conference.pdf`,
     featured: true,
     category: "Conferences",
   },
@@ -974,6 +1021,7 @@ export const certificationsList: CertificationItem[] = [
     name: "Springer ICDSAIA 2025 Conference Presentation",
     issuer: "Springer Nature",
     year: "2025",
+    verifyUrl: `${CERTS_BLOB_BASE}/04_Research_and_Conferences/ICDSAIA-2025-Conference.pdf`,
     featured: true,
     category: "Conferences",
   },
@@ -981,6 +1029,15 @@ export const certificationsList: CertificationItem[] = [
     name: "3-Minute Thesis (3MT) Bangladesh 2025",
     issuer: "Elite Research Lab LLC & GradAgent.AI",
     year: "2025",
+    verifyUrl: `${CERTS_BLOB_BASE}/05_Leadership_and_Competitions/3-Minute-Thesis-2025.pdf`,
+    featured: true,
+    category: "Conferences",
+  },
+  {
+    name: "CUET ITBI Startup Pitch Fest 2026 — Level-3 Grant",
+    issuer: "CUET IT Business Incubator",
+    year: "2026",
+    verifyUrl: `${CERTS_BLOB_BASE}/05_Leadership_and_Competitions/ITBI-Startup-Pitch-Fest-2026.pdf`,
     featured: true,
     category: "Conferences",
   },
@@ -988,6 +1045,7 @@ export const certificationsList: CertificationItem[] = [
     name: "Node.js, Express & MongoDB Development",
     issuer: "KnowledgeGate & W3 Eden",
     year: "2024",
+    verifyUrl: `${CERTS_BLOB_BASE}/01_Web_and_App_Development/NodeJS-Express-MongoDB.pdf`,
     featured: true,
     category: "Development",
   },
@@ -996,6 +1054,7 @@ export const certificationsList: CertificationItem[] = [
     issuer: "KnowledgeGate",
     year: "2024",
     score: "95%",
+    verifyUrl: `${CERTS_BLOB_BASE}/03_Programming_Languages/Java-Complete-Course.pdf`,
     featured: true,
     category: "Programming",
   },
@@ -1003,24 +1062,28 @@ export const certificationsList: CertificationItem[] = [
     name: "React & Redux State Architecture",
     issuer: "KnowledgeGate",
     year: "2023",
+    verifyUrl: `${CERTS_BLOB_BASE}/01_Web_and_App_Development/React-Redux-Course.pdf`,
     category: "Development",
   },
   {
     name: "Python Data Analysis",
     issuer: "DataCamp",
     year: "2024",
+    verifyUrl: `${CERTS_BLOB_BASE}/02_Data_Science_and_ML/Python-Data-Analysis.pdf`,
     category: "Data & AI",
   },
   {
     name: "Python Data Fundamentals",
     issuer: "DataCamp",
     year: "2023",
+    verifyUrl: `${CERTS_BLOB_BASE}/02_Data_Science_and_ML/Python-Data-Fundamentals.pdf`,
     category: "Data & AI",
   },
   {
     name: "GitHub Fundamentals & Version Control",
     issuer: "DataCamp",
     year: "2023",
+    verifyUrl: `${CERTS_BLOB_BASE}/01_Web_and_App_Development/GitHub-Course.pdf`,
     category: "Programming",
   },
 ];
@@ -1037,6 +1100,8 @@ export const leadershipList: LeadershipItem[] = [
       "Coordinated admission helpline operations supporting hundreds of prospective engineering applicants.",
       "Oversaw annual assemblies, student welfare initiatives, and institutional visual design.",
     ],
+    verifyUrl: `${CERTS_BLOB_BASE}/05_Leadership_and_Competitions/General-Secretary-DCAC.pdf`,
+    verifyLabel: "Verify Appointment (PDF)",
   },
   {
     role: "Joint General Secretary",
@@ -1138,67 +1203,107 @@ export const creativeData: CreativeData = {
   },
   design: {
     description:
-      "Selected vector marks, technical symposium posters, motion title openers, and institutional identities archived in open source.",
+      "Selected vector marks, technical symposium posters, motion title openers, and institutional identities archived alongside editable Adobe source files on GitHub.",
     tools: ["Adobe Illustrator", "Adobe Photoshop", "After Effects", "Premiere Pro", "Figma"],
-    githubUrl: "https://github.com/RifatHossaiN47/Graphic-Design",
+    githubUrl: DESIGN_REPO_URL,
     categories: [
       {
         name: "Event Posters & Banners",
         folder: "Posters-and-Banners",
         description: "Official IEEE CS CUET announcements, symposium graphics, and technical workshop layouts.",
         highlights: "IEEE CS CUET · Blockchain Workshop · Language Day",
-        url: "https://github.com/RifatHossaiN47/Graphic-Design/tree/main/Posters-and-Banners",
+        url: `${DESIGN_REPO_URL}/tree/main/Posters-and-Banners`,
       },
       {
         name: "Logos & Brand Identity",
         folder: "Logos-and-Branding",
         description: "Institutional crests, monogram marks, and geometric typographic systems.",
         highlights: "DCAC Crest · 47 R Syndicate · Custom Marks",
-        url: "https://github.com/RifatHossaiN47/Graphic-Design/tree/main/Logos-and-Branding",
+        url: `${DESIGN_REPO_URL}/tree/main/Logos-and-Branding`,
       },
       {
-        name: "Motion Openers",
+        name: "Motion Graphics & Openers",
         folder: "Motion-and-Video",
         description: "Stroke-path typography openers, title sequences, and broadcast motion loops.",
-        highlights: "The Fintick Show Intro · Event Bumpers",
-        url: "https://github.com/RifatHossaiN47/Graphic-Design/tree/main/Motion-and-Video",
+        highlights: "The Fintick Show Intro · 47 R Cyber Loop",
+        url: `${DESIGN_REPO_URL}/tree/main/Motion-and-Video`,
       },
       {
-        name: "Certificates & Editorial",
+        name: "Certificates & Honor Awards",
         folder: "Certificates-and-Awards",
-        description: "Award templates, executive committee panels, and editable Illustrator/PSD masters.",
-        highlights: ".ai · .psd · .aep Source Archives",
-        url: "https://github.com/RifatHossaiN47/Graphic-Design/tree/main/Certificates-and-Awards",
+        description: "Official competition certificates, executive appointment layouts, and award plaques.",
+        highlights: "IEEE CS CUET · Club Recognition Laurels",
+        url: `${DESIGN_REPO_URL}/tree/main/Certificates-and-Awards`,
+      },
+      {
+        name: "Editorial & Social Media",
+        folder: "Social-Media-and-Portraits",
+        description: "Executive committee spotlight frames, tribute layouts, and campaign headers.",
+        highlights: "President & GS Panels · Event Spotlights",
+        url: `${DESIGN_REPO_URL}/tree/main/Social-Media-and-Portraits`,
+      },
+      {
+        name: "Editable Source Files",
+        folder: "Source-Files",
+        description: "Full production masters with intact vector paths, typography layers, and smart objects.",
+        highlights: ".ai (Illustrator) · .psd (Photoshop) · .aep / .prproj",
+        url: `${DESIGN_REPO_URL}/tree/main/Source-Files`,
       },
     ],
     featuredWorks: [
       {
-        title: "IEEE CS CUET Inauguration Campaign",
+        title: "IEEE CS CUET Inauguration Ceremony",
         category: "Event Branding",
         clientOrContext: "IEEE Computer Society CUET SB Chapter",
         tools: "Adobe Illustrator",
-        description: "Official banner suite for technical poster presentations and engineering competitions.",
+        image: "/studio/ieee-inauguration.webp",
+        sourceUrl: `${DESIGN_REPO_URL}/blob/main/Posters-and-Banners/banner-ieee-inauguration-ceremony.jpg`,
+        description: "Official campaign banner for technical poster presentations and engineering competitions.",
       },
       {
         title: "Blockchain & Solidity Technical Workshop",
         category: "Event Branding",
         clientOrContext: "CUET Computer Club",
         tools: "Photoshop & Illustrator",
-        description: "Modular grid announcement poster with disciplined typographic hierarchy.",
+        image: "/studio/blockchain-workshop.webp",
+        sourceUrl: `${DESIGN_REPO_URL}/blob/main/Posters-and-Banners/poster-blockchain-workshop.png`,
+        description: "Workshop announcement poster featuring geometric hierarchy and event typography.",
       },
       {
         title: "Dhaka College Association of CUET Crest",
-        category: "Institutional Identity",
-        clientOrContext: "Alumni Association",
+        category: "Logos & Identity",
+        clientOrContext: "Alumni Association Crest",
         tools: "Adobe Illustrator",
-        description: "Geometric ligature mark uniting institutional heritage and modern crest geometry.",
+        image: "/studio/dcac-crest.webp",
+        sourceUrl: `${DESIGN_REPO_URL}/blob/main/Logos-and-Branding/logo-dhaka-college-cuet.png`,
+        description: "Geometric DCA ligature mark uniting institutional heritage and crest symmetry.",
       },
       {
-        title: "The Fintick Show Motion Suite",
-        category: "Motion Graphics",
-        clientOrContext: "Media Brandmark",
-        tools: "Premiere Pro & After Effects",
-        description: "Minimal stroke-line title opener and circular wipe transition system.",
+        title: "The Fintick Show — Brand Mark",
+        category: "Logos & Motion",
+        clientOrContext: "Podcast & Media Identity",
+        tools: "Illustrator & After Effects",
+        image: "/studio/fintick-show.webp",
+        sourceUrl: `${DESIGN_REPO_URL}/blob/main/Logos-and-Branding/logo-fintick-show.png`,
+        description: "Custom geometric logotype paired with animated stroke-reveal motion openers.",
+      },
+      {
+        title: "Bandarban Expedition Composite Banner",
+        category: "Composite Art",
+        clientOrContext: "Adventure Documentary Visual",
+        tools: "Adobe Photoshop",
+        image: "/studio/bandarban-tour.webp",
+        sourceUrl: `${DESIGN_REPO_URL}/blob/main/Posters-and-Banners/banner-bandarban-adventure-tour.jpg`,
+        description: "Multi-layer photographic composite and expedition title keyframe.",
+      },
+      {
+        title: "CKRUET Admission Helpline Campaign",
+        category: "Institutional Graphics",
+        clientOrContext: "Dhaka College Association of CUET",
+        tools: "Photoshop & Illustrator",
+        image: "/studio/ckruet-helpline.webp",
+        sourceUrl: `${DESIGN_REPO_URL}/blob/main/Posters-and-Banners/banner-ckruet-admission-helpline.jpg`,
+        description: "Official student volunteer helpdesk banner serving incoming engineering candidates.",
       },
     ],
   },

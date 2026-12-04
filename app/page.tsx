@@ -157,7 +157,7 @@ export default function HomePage() {
               href="/experience"
               className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
             >
-              <span>Full Dossier</span>
+              <span>Full Dossier &amp; Certificates</span>
               <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -174,14 +174,32 @@ export default function HomePage() {
                       {exp.period}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-xl font-semibold tracking-tight text-black">
-                    {exp.company}
-                  </h3>
-                  <p className="mt-0.5 font-mono text-xs text-neutral-600">{exp.role}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+
+                  <div className="mt-4 flex items-center gap-3.5">
+                    {exp.logo ? (
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] p-1.5">
+                        <Image
+                          src={exp.logo}
+                          alt={exp.logoAlt || exp.company}
+                          width={36}
+                          height={36}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                    ) : null}
+                    <div>
+                      <h3 className="text-xl font-semibold tracking-tight text-black">
+                        {exp.company}
+                      </h3>
+                      <p className="font-mono text-xs text-neutral-600">{exp.role}</p>
+                    </div>
+                  </div>
+
+                  <p className="mt-3.5 text-sm leading-relaxed text-neutral-700">
                     {exp.description}
                   </p>
                 </div>
+
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
                   <div className="flex flex-wrap gap-1.5">
                     {exp.techStack.slice(0, 4).map((t) => (
@@ -193,17 +211,30 @@ export default function HomePage() {
                       </span>
                     ))}
                   </div>
-                  {exp.website ? (
-                    <a
-                      href={exp.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
-                    >
-                      <span>Visit</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  ) : null}
+                  <div className="flex items-center gap-3">
+                    {exp.verifyUrl ? (
+                      <a
+                        href={exp.verifyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] tracking-wider text-neutral-600 uppercase hover:text-black hover:underline underline-offset-4"
+                      >
+                        <span>Offer PDF</span>
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    ) : null}
+                    {exp.website ? (
+                      <a
+                        href={exp.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+                      >
+                        <span>Visit</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
               </article>
             ))}
@@ -236,27 +267,56 @@ export default function HomePage() {
             {flagshipProjects.map((proj) => (
               <article
                 key={proj.id}
-                className="flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA] sm:p-8"
+                className="flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
-                      {proj.index} {"//"} {proj.category}
-                    </span>
-                    <span className="border border-black bg-black px-2 py-0.5 font-mono text-[10px] tracking-wider text-white uppercase">
-                      {proj.status}
-                    </span>
+                  <div className="aspect-[16/10] w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
+                    <Image
+                      src={proj.image}
+                      alt={`${proj.title} preview`}
+                      width={960}
+                      height={600}
+                      className="h-full w-full object-cover object-top"
+                    />
                   </div>
-                  <h3 className="mt-3 text-xl font-semibold tracking-tight text-black">
-                    {proj.title}
-                  </h3>
-                  <p className="mt-0.5 font-mono text-xs text-neutral-600">{proj.subtitle}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-700">
-                    {proj.description}
-                  </p>
+
+                  <div className="p-6 sm:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
+                        {proj.index} {"//"} {proj.category}
+                      </span>
+                      <span className="border border-black bg-black px-2 py-0.5 font-mono text-[10px] tracking-wider text-white uppercase">
+                        {proj.status}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex items-center gap-2.5">
+                      {proj.logo ? (
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] p-0.5">
+                          <Image
+                            src={proj.logo}
+                            alt={`${proj.title} icon`}
+                            width={24}
+                            height={24}
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
+                      ) : null}
+                      <div>
+                        <h3 className="text-xl font-semibold tracking-tight text-black">
+                          {proj.title}
+                        </h3>
+                        <p className="font-mono text-xs text-neutral-600">{proj.subtitle}</p>
+                      </div>
+                    </div>
+
+                    <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                      {proj.description}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 px-6 py-4 sm:px-8">
                   <div className="flex flex-wrap gap-1.5">
                     {proj.tech.slice(0, 4).map((t) => (
                       <span

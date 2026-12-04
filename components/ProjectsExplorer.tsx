@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
-import { ArrowUpRight, Download, Github } from "lucide-react";
+import { ArrowUpRight, Download, Figma, Github, Server } from "lucide-react";
 import { projects, type ProjectCategory, type ProjectItem } from "@/lib/portfolio-data";
 import { cn } from "@/lib/utils";
 
@@ -58,7 +59,31 @@ function ProjectLinksRow({ project }: { project: ProjectItem }) {
           className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
         >
           <Github className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>API</span>
+          <span>Backend</span>
+        </a>
+      ) : null}
+
+      {links.api ? (
+        <a
+          href={links.api}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+        >
+          <Server className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Live API</span>
+        </a>
+      ) : null}
+
+      {links.figma ? (
+        <a
+          href={links.figma}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+        >
+          <Figma className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Figma</span>
         </a>
       ) : null}
 
@@ -108,52 +133,77 @@ export function ProjectsExplorer() {
 
         <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 lg:grid-cols-2">
           {flagship.map((project) => (
-            <article
-              key={project.id}
-              className="flex flex-col justify-between bg-white p-6 sm:p-8"
-            >
+            <article key={project.id} className="flex flex-col justify-between bg-white">
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
-                    {project.index} {"//"} {project.category}
-                  </span>
-                  <span className="border border-black bg-black px-2.5 py-0.5 font-mono text-[11px] tracking-wider text-white uppercase">
-                    {project.status}
-                  </span>
+                {/* Crisp Visual UI Frame */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
+                  <Image
+                    src={project.image}
+                    alt={`${project.title} interface preview`}
+                    width={960}
+                    height={600}
+                    className="h-full w-full object-cover object-top"
+                  />
                 </div>
 
-                <h3 className="mt-4 text-2xl font-semibold tracking-tight text-black">
-                  {project.title}
-                </h3>
-                <p className="mt-1 font-mono text-xs text-neutral-600">{project.subtitle}</p>
+                <div className="p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
+                      {project.index} {"//"} {project.category}
+                    </span>
+                    <span className="border border-black bg-black px-2.5 py-0.5 font-mono text-[11px] tracking-wider text-white uppercase">
+                      {project.status}
+                    </span>
+                  </div>
 
-                <p className="mt-4 text-sm leading-relaxed text-neutral-700">
-                  {project.description}
-                </p>
-
-                <ul className="mt-4 space-y-2 border-l border-neutral-300 pl-4 text-sm text-neutral-700">
-                  {project.highlights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-
-                {/* Metrics Strip */}
-                <div className="mt-6 grid grid-cols-3 divide-x divide-neutral-200 border border-neutral-200 bg-[#FAFAFA]">
-                  {project.metrics.map((m) => (
-                    <div key={m.label} className="p-3">
-                      <p className="font-mono text-[10px] tracking-wider text-neutral-500 uppercase">
-                        {m.label}
-                      </p>
-                      <p className="mt-1 font-mono text-xs font-semibold text-black sm:text-sm">
-                        {m.value}
-                      </p>
+                  <div className="mt-4 flex items-center gap-3">
+                    {project.logo ? (
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] p-1">
+                        <Image
+                          src={project.logo}
+                          alt={`${project.title} icon`}
+                          width={32}
+                          height={32}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                    ) : null}
+                    <div>
+                      <h3 className="text-2xl font-semibold tracking-tight text-black">
+                        {project.title}
+                      </h3>
+                      <p className="font-mono text-xs text-neutral-600">{project.subtitle}</p>
                     </div>
-                  ))}
+                  </div>
+
+                  <p className="mt-4 text-sm leading-relaxed text-neutral-700">
+                    {project.description}
+                  </p>
+
+                  <ul className="mt-4 space-y-2 border-l border-neutral-300 pl-4 text-sm text-neutral-700">
+                    {project.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+
+                  {/* Metrics Strip */}
+                  <div className="mt-6 grid grid-cols-3 divide-x divide-neutral-200 border border-neutral-200 bg-[#FAFAFA]">
+                    {project.metrics.map((m) => (
+                      <div key={m.label} className="p-3">
+                        <p className="font-mono text-[10px] tracking-wider text-neutral-500 uppercase">
+                          {m.label}
+                        </p>
+                        <p className="mt-1 font-mono text-xs font-semibold text-black sm:text-sm">
+                          {m.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <div className="mt-5 flex flex-wrap gap-1.5">
+              <div className="px-6 pb-6 sm:px-8 sm:pb-8">
+                <div className="flex flex-wrap gap-1.5">
                   {project.tech.map((t) => (
                     <span
                       key={t}
@@ -220,29 +270,57 @@ export function ProjectsExplorer() {
           {archive.map((project) => (
             <article
               key={project.id}
-              className="flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA]"
+              className="flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
-                    {project.index} {"//"} {project.category}
-                  </span>
-                  <span className="border border-neutral-300 px-2 py-0.5 font-mono text-[11px] tracking-wider text-neutral-700 uppercase">
-                    {project.status}
-                  </span>
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
+                  <Image
+                    src={project.image}
+                    alt={`${project.title} preview`}
+                    width={960}
+                    height={600}
+                    className="h-full w-full object-cover object-top"
+                  />
                 </div>
 
-                <h3 className="mt-3 text-xl font-semibold tracking-tight text-black">
-                  {project.title}
-                </h3>
-                <p className="mt-0.5 font-mono text-xs text-neutral-600">{project.subtitle}</p>
-                <p className="mt-3 text-sm leading-relaxed text-neutral-700">
-                  {project.description}
-                </p>
+                <div className="p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
+                      {project.index} {"//"} {project.category}
+                    </span>
+                    <span className="border border-neutral-300 px-2 py-0.5 font-mono text-[11px] tracking-wider text-neutral-700 uppercase">
+                      {project.status}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex items-center gap-2.5">
+                    {project.logo ? (
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] p-0.5">
+                        <Image
+                          src={project.logo}
+                          alt={`${project.title} logo`}
+                          width={24}
+                          height={24}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                    ) : null}
+                    <div>
+                      <h3 className="text-xl font-semibold tracking-tight text-black">
+                        {project.title}
+                      </h3>
+                      <p className="font-mono text-xs text-neutral-600">{project.subtitle}</p>
+                    </div>
+                  </div>
+
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                    {project.description}
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <div className="mt-4 flex flex-wrap gap-1.5">
+              <div className="px-6 pb-6">
+                <div className="flex flex-wrap gap-1.5">
                   {project.tech.map((t) => (
                     <span
                       key={t}

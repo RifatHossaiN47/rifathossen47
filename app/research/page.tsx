@@ -32,6 +32,15 @@ export default function ResearchPage() {
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
             <a
+              href={social.researchgate}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 border border-white/25 px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white"
+            >
+              <span>ResearchGate</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <a
               href={social.orcid}
               target="_blank"
               rel="noopener noreferrer"

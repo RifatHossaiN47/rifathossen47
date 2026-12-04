@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="52%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <linearGradient id="sh-spark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#sh-bg)" />
+  <rect x="24" y="24" width="464" height="464" rx="98" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="10" />
+  <path
+    d="M 312 158 C 284 118 144 124 170 188 C 188 232 324 280 342 324 C 368 388 228 394 200 354"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="60"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M 382 92 L 391 117 L 416 126 L 391 135 L 382 160 L 373 135 L 348 126 L 373 117 Z"
+    fill="url(#sh-spark)"
+  />
+</svg>

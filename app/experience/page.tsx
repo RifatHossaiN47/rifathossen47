@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ArrowUpRight, FileText } from "lucide-react";
 import { CertificationsPanel } from "@/components/CertificationsPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -15,7 +16,7 @@ import {
 export const metadata: Metadata = {
   title: "Experience & Credentials",
   description:
-    "Engineering ventures, academic credentials (CUET B.Sc. CSE 3.60/4.00), technical stack, 500+ competitive programming profile, and certifications of Md. Rifat Hossen.",
+    "Engineering ventures, academic credentials (CUET B.Sc. CSE 3.60/4.00), technical stack, 500+ competitive programming profile, and GitHub-verified certifications of Md. Rifat Hossen.",
   alternates: { canonical: "/experience" },
 };
 
@@ -27,7 +28,7 @@ export default function ExperiencePage() {
       <PageHeader
         eyebrow="03 // BACKGROUND & CREDENTIALS"
         title="Experience & Dossier"
-        subtitle="Founding engineering ventures, university education, algorithmic problem-solving metrics, and verified conference credentials."
+        subtitle="Founding engineering ventures, university education, algorithmic problem-solving metrics, and GitHub-verified PDF credentials."
         actions={
           <a
             href={personal.cvUrl}
@@ -42,10 +43,7 @@ export default function ExperiencePage() {
       />
 
       {/* Quick Anchor Bar */}
-      <nav
-        aria-label="Dossier sections"
-        className="border-b border-neutral-200 bg-[#FAFAFA]"
-      >
+      <nav aria-label="Dossier sections" className="border-b border-neutral-200 bg-[#FAFAFA]">
         <div className="mx-auto flex max-w-6xl flex-wrap gap-6 px-5 py-3 font-mono text-xs tracking-wider uppercase sm:px-8">
           <a href="#experience" className="text-neutral-600 hover:text-black">
             01. Experience
@@ -82,24 +80,59 @@ export default function ExperiencePage() {
                     <span className="border border-black bg-black px-2 py-0.5 font-mono text-[11px] tracking-wider text-white uppercase">
                       {exp.index} &middot; {exp.badge}
                     </span>
-                    <h3 className="mt-3 text-xl font-semibold tracking-tight text-black">
-                      {exp.company}
-                    </h3>
-                    <p className="mt-0.5 font-mono text-xs text-neutral-700">{exp.role}</p>
-                    <p className="mt-2 font-mono text-xs text-neutral-500">
+
+                    <div className="mt-4 flex items-center gap-3.5">
+                      {exp.logo ? (
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] p-1.5">
+                          <Image
+                            src={exp.logo}
+                            alt={exp.logoAlt || exp.company}
+                            width={40}
+                            height={40}
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-black bg-black font-mono text-xs font-semibold text-white">
+                          W3
+                        </div>
+                      )}
+                      <div>
+                        <h3 className="text-xl font-semibold tracking-tight text-black">
+                          {exp.company}
+                        </h3>
+                        <p className="font-mono text-xs text-neutral-700">{exp.role}</p>
+                      </div>
+                    </div>
+
+                    <p className="mt-3 font-mono text-xs text-neutral-500">
                       {exp.period} &middot; {exp.location}
                     </p>
-                    {exp.website ? (
-                      <a
-                        href={exp.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase underline underline-offset-4 hover:text-neutral-600"
-                      >
-                        <span>Official Link</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    ) : null}
+
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      {exp.website ? (
+                        <a
+                          href={exp.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase underline underline-offset-4 hover:text-neutral-600"
+                        >
+                          <span>Official Link</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      ) : null}
+                      {exp.verifyUrl ? (
+                        <a
+                          href={exp.verifyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 border border-black px-2.5 py-1 font-mono text-[11px] tracking-wider text-black uppercase transition-colors hover:bg-black hover:text-white"
+                        >
+                          <span>{exp.verifyLabel || "Verify PDF"}</span>
+                          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      ) : null}
+                    </div>
                   </div>
 
                   <div className="lg:col-span-8">
@@ -139,14 +172,18 @@ export default function ExperiencePage() {
 
           <div className="divide-y divide-neutral-200 border border-neutral-200 bg-white">
             {educationList.map((edu) => (
-              <div
-                key={edu.index}
-                className="grid grid-cols-1 gap-4 p-6 lg:grid-cols-12"
-              >
-                <div className="lg:col-span-4">
-                  <span className="font-mono text-xs text-neutral-500">{edu.index} {"//"}</span>
-                  <p className="mt-1 font-mono text-xs text-neutral-600">{edu.duration}</p>
-                  <p className="mt-1 font-mono text-xs text-neutral-500">{edu.location}</p>
+              <div key={edu.index} className="grid grid-cols-1 gap-4 p-6 lg:grid-cols-12">
+                <div className="flex items-start gap-3.5 lg:col-span-4">
+                  <div className="flex h-11 w-14 shrink-0 items-center justify-center border border-black bg-black font-mono text-xs font-semibold tracking-wider text-white">
+                    {edu.monogram}
+                  </div>
+                  <div>
+                    <span className="font-mono text-xs text-neutral-500">
+                      {edu.index} {"//"}
+                    </span>
+                    <p className="mt-0.5 font-mono text-xs text-neutral-600">{edu.duration}</p>
+                    <p className="mt-0.5 font-mono text-xs text-neutral-500">{edu.location}</p>
+                  </div>
                 </div>
                 <div className="lg:col-span-8">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -254,27 +291,42 @@ export default function ExperiencePage() {
 
           <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-3">
             {leadershipList.map((item) => (
-              <article key={item.organization} className="bg-white p-6">
-                <span className="border border-neutral-300 px-2 py-0.5 font-mono text-[10px] tracking-wider text-neutral-700 uppercase">
-                  {item.period}
-                </span>
-                <h3 className="mt-3 text-lg font-semibold text-black">{item.role}</h3>
-                <p className="mt-0.5 font-mono text-xs text-neutral-600">{item.organization}</p>
-                <p className="mt-3 text-sm leading-relaxed text-neutral-700">
-                  {item.description}
-                </p>
-                <ul className="mt-3 space-y-1.5 border-l border-neutral-300 pl-3 text-xs text-neutral-600">
-                  {item.highlights.map((h) => (
-                    <li key={h}>{h}</li>
-                  ))}
-                </ul>
+              <article key={item.organization} className="flex flex-col justify-between bg-white p-6">
+                <div>
+                  <span className="border border-neutral-300 px-2 py-0.5 font-mono text-[10px] tracking-wider text-neutral-700 uppercase">
+                    {item.period}
+                  </span>
+                  <h3 className="mt-3 text-lg font-semibold text-black">{item.role}</h3>
+                  <p className="mt-0.5 font-mono text-xs text-neutral-600">{item.organization}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                    {item.description}
+                  </p>
+                  <ul className="mt-3 space-y-1.5 border-l border-neutral-300 pl-3 text-xs text-neutral-600">
+                    {item.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                </div>
+                {item.verifyUrl ? (
+                  <div className="mt-5 border-t border-neutral-200 pt-3">
+                    <a
+                      href={item.verifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] tracking-wider text-black uppercase underline underline-offset-4 hover:text-neutral-600"
+                    >
+                      <span>{item.verifyLabel || "Verify PDF"}</span>
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  </div>
+                ) : null}
               </article>
             ))}
           </div>
 
           <div>
             <h3 className="mb-4 text-lg font-semibold tracking-tight text-black">
-              Verified Certifications &amp; Conference Presentations (14)
+              Verified Certifications &amp; Conference Presentations (15)
             </h3>
             <CertificationsPanel />
           </div>

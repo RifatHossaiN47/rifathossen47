@@ -16,6 +16,7 @@ export default function BlogPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let active = true;
@@ -141,78 +142,99 @@ export default function BlogPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
-            {filteredPosts.map((post, idx) => (
-              <article
-                key={post.id}
-                className="flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA] sm:p-8"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-wider uppercase">
-                    <span className="border border-black bg-black px-2 py-0.5 text-white">
-                      {post.category}
-                    </span>
-                    <span className="text-neutral-500">
-                      0{idx + 1} &middot; {post.date} &middot; {post.readTime}
-                    </span>
+            {filteredPosts.map((post, idx) => {
+              const showCover = Boolean(post.image) && !brokenImages[post.id];
+              return (
+                <article
+                  key={post.id}
+                  className="flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
+                >
+                  <div>
+                    {showCover ? (
+                      <div className="aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
+                        {/* Supports arbitrary external image URLs saved via Rifat's Lab CMS */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={post.image}
+                          alt={post.title}
+                          loading="lazy"
+                          onError={() =>
+                            setBrokenImages((prev) => ({ ...prev, [post.id]: true }))
+                          }
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ) : null}
+
+                    <div className="p-6 sm:p-8">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-wider uppercase">
+                        <span className="border border-black bg-black px-2 py-0.5 text-white">
+                          {post.category}
+                        </span>
+                        <span className="text-neutral-500">
+                          0{idx + 1} &middot; {post.date} &middot; {post.readTime}
+                        </span>
+                      </div>
+
+                      <h2 className="mt-4 text-xl font-semibold tracking-tight text-black sm:text-2xl">
+                        {PREBUILT_SLUGS.has(post.slug) ? (
+                          <Link
+                            href={`/blog/${post.slug}`}
+                            className="hover:underline underline-offset-4"
+                          >
+                            {post.title}
+                          </Link>
+                        ) : (
+                          <a
+                            href={`/blog/${post.slug}`}
+                            className="hover:underline underline-offset-4"
+                          >
+                            {post.title}
+                          </a>
+                        )}
+                      </h2>
+
+                      <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                        {post.excerpt}
+                      </p>
+
+                      {post.tags.length > 0 ? (
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {post.tags.slice(0, 4).map((tag) => (
+                            <span
+                              key={tag}
+                              className="border border-neutral-200 bg-[#FAFAFA] px-2 py-0.5 font-mono text-[11px] text-neutral-700"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
 
-                  <h2 className="mt-4 text-xl font-semibold tracking-tight text-black sm:text-2xl">
+                  <div className="border-t border-neutral-200 px-6 py-4 sm:px-8">
                     {PREBUILT_SLUGS.has(post.slug) ? (
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="hover:underline underline-offset-4"
+                        className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
                       >
-                        {post.title}
+                        <span>Read Full Article</span>
+                        <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     ) : (
                       <a
                         href={`/blog/${post.slug}`}
-                        className="hover:underline underline-offset-4"
+                        className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
                       >
-                        {post.title}
+                        <span>Read Full Article</span>
+                        <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     )}
-                  </h2>
-
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-700">
-                    {post.excerpt}
-                  </p>
-
-                  {post.tags.length > 0 ? (
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {post.tags.slice(0, 4).map((tag) => (
-                        <span
-                          key={tag}
-                          className="border border-neutral-200 bg-[#FAFAFA] px-2 py-0.5 font-mono text-[11px] text-neutral-700"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="mt-6 border-t border-neutral-200 pt-4">
-                  {PREBUILT_SLUGS.has(post.slug) ? (
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
-                    >
-                      <span>Read Full Article</span>
-                      <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  ) : (
-                    <a
-                      href={`/blog/${post.slug}`}
-                      className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
-                    >
-                      <span>Read Full Article</span>
-                      <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>

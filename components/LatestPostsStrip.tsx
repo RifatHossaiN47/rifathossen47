@@ -33,33 +33,48 @@ export function LatestPostsStrip() {
       {posts.map((post) => (
         <article
           key={post.id}
-          className="flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA] sm:p-8"
+          className="flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
         >
           <div>
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
-              <span className="border border-neutral-300 px-2 py-0.5 text-black">
-                {post.category}
-              </span>
-              <span>{post.date}</span>
-              <span>&middot;</span>
-              <span>{post.readTime}</span>
+            {post.image ? (
+              <div className="aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
+                {/* Supports both local assets and author-provided external blog URLs */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={post.image}
+                  alt={post.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : null}
+
+            <div className="p-6 sm:p-8">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+                <span className="border border-neutral-300 px-2 py-0.5 text-black">
+                  {post.category}
+                </span>
+                <span>{post.date}</span>
+                <span>&middot;</span>
+                <span>{post.readTime}</span>
+              </div>
+              <h3 className="mt-4 text-lg font-semibold tracking-tight text-black sm:text-xl">
+                {PREBUILT_SLUGS.has(post.slug) ? (
+                  <Link href={`/blog/${post.slug}`} className="hover:underline underline-offset-4">
+                    {post.title}
+                  </Link>
+                ) : (
+                  <a href={`/blog/${post.slug}`} className="hover:underline underline-offset-4">
+                    {post.title}
+                  </a>
+                )}
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 line-clamp-3">
+                {post.excerpt}
+              </p>
             </div>
-            <h3 className="mt-4 text-lg font-semibold tracking-tight text-black sm:text-xl">
-              {PREBUILT_SLUGS.has(post.slug) ? (
-                <Link href={`/blog/${post.slug}`} className="hover:underline underline-offset-4">
-                  {post.title}
-                </Link>
-              ) : (
-                <a href={`/blog/${post.slug}`} className="hover:underline underline-offset-4">
-                  {post.title}
-                </a>
-              )}
-            </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 line-clamp-3">
-              {post.excerpt}
-            </p>
           </div>
-          <div className="mt-6">
+          <div className="px-6 pb-6 sm:px-8 sm:pb-8">
             {PREBUILT_SLUGS.has(post.slug) ? (
               <Link
                 href={`/blog/${post.slug}`}

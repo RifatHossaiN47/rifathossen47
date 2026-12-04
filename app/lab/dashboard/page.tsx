@@ -1,21 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  Bold,
+  Code2,
   Edit3,
   Eye,
+  Heading2,
+  Heading3,
+  ImagePlus,
+  Link2,
+  List,
   LogOut,
   MessageSquare,
   Plus,
+  Quote,
   Save,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ADMIN_UID } from "@/lib/firebase";
 import {
+  BLOG_COVER_PRESETS,
   SLUG_REGEX,
   blogService,
   slugifyTitle,
@@ -44,7 +53,7 @@ function emptyForm(): BlogPost {
     date: "",
     readTime: "6 min read",
     author: "Md. Rifat Hossen",
-    image: "",
+    image: "/projects/shonkolpo.webp",
     published: true,
     content: "<h2>Introduction</h2>\n<p>Write article content here...</p>",
     tags: [],
@@ -65,6 +74,17 @@ export default function LabDashboardPage() {
   const [formData, setFormData] = useState<BlogPost>(emptyForm);
   const [tagsText, setTagsText] = useState("");
   const [previewMode, setPreviewMode] = useState(false);
+  const [coverPreviewError, setCoverPreviewError] = useState(false);
+
+  // Inline HTML Image / Link insertion drawers
+  const [showImageDialog, setShowImageDialog] = useState(false);
+  const [inlineImgUrl, setInlineImgUrl] = useState("");
+  const [inlineImgCaption, setInlineImgCaption] = useState("");
+  const [showLinkDialog, setShowLinkDialog] = useState(false);
+  const [inlineLinkText, setInlineLinkText] = useState("");
+  const [inlineLinkUrl, setInlineLinkUrl] = useState("");
+
+  const contentRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
@@ -124,6 +144,7 @@ export default function LabDashboardPage() {
     setFormData(emptyForm());
     setTagsText("");
     setPreviewMode(false);
+    setCoverPreviewError(false);
     setActiveTab("editor");
   }
 
@@ -131,7 +152,52 @@ export default function LabDashboardPage() {
     setFormData({ ...post });
     setTagsText(post.tags.join(", "));
     setPreviewMode(false);
+    setCoverPreviewError(false);
     setActiveTab("editor");
+  }
+
+  function insertAtCursor(snippet: string) {
+    const el = contentRef.current;
+    if (!el) {
+      setFormData((prev) => ({ ...prev, content: `${prev.content}\n${snippet}` }));
+      return;
+    }
+    const start = el.selectionStart ?? formData.content.length;
+    const end = el.selectionEnd ?? formData.content.length;
+    const next =
+      formData.content.slice(0, start) + snippet + formData.content.slice(end);
+    setFormData((prev) => ({ ...prev, content: next }));
+    requestAnimationFrame(() => {
+      el.focus();
+      const pos = start + snippet.length;
+      el.setSelectionRange(pos, pos);
+    });
+  }
+
+  function handleInsertInlineImage() {
+    const url = inlineImgUrl.trim();
+    if (!url) return;
+    const safeAlt = (inlineImgCaption.trim() || "Technical diagram").replace(/"/g, "&quot;");
+    const captionHtml = inlineImgCaption.trim()
+      ? `\n  <figcaption>${inlineImgCaption.trim()}</figcaption>`
+      : "";
+    const snippet = `\n<figure>\n  <img src="${url}" alt="${safeAlt}" loading="lazy" />${captionHtml}\n</figure>\n`;
+    insertAtCursor(snippet);
+    setInlineImgUrl("");
+    setInlineImgCaption("");
+    setShowImageDialog(false);
+  }
+
+  function handleInsertInlineLink() {
+    const url = inlineLinkUrl.trim();
+    const label = inlineLinkText.trim() || url;
+    if (!url) return;
+    insertAtCursor(
+      `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`
+    );
+    setInlineLinkText("");
+    setInlineLinkUrl("");
+    setShowLinkDialog(false);
   }
 
   async function handleSavePost(e: React.FormEvent<HTMLFormElement>) {
@@ -229,10 +295,10 @@ export default function LabDashboardPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <div>
             <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-400 uppercase">
-              RIFAT&apos;S LAB v2.0 // {adminEmail}
+              RIFAT&apos;S LAB v2.1 // {adminEmail}
             </p>
             <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-white">
-              Author &amp; Content Dashboard
+              Author &amp; Media Content Dashboard
             </h1>
           </div>
 
@@ -375,7 +441,7 @@ export default function LabDashboardPage() {
           )
         ) : null}
 
-        {/* Tab 2: Editor + Live Preview */}
+        {/* Tab 2: Editor + Cover Image + Media Toolbar + Live Preview */}
         {activeTab === "editor" ? (
           <div className="border border-neutral-200 bg-white p-6 sm:p-8">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 pb-4">
@@ -410,13 +476,25 @@ export default function LabDashboardPage() {
                   {formData.title || "Untitled Article"}
                 </h3>
                 <p className="mt-3 text-sm text-neutral-600">{formData.excerpt}</p>
+                {formData.image && !coverPreviewError ? (
+                  <div className="mt-6 border border-neutral-200 bg-[#FAFAFA] p-2">
+                    <div className="aspect-video w-full overflow-hidden bg-neutral-950">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={formData.image}
+                        alt={formData.title || "Cover preview"}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  </div>
+                ) : null}
                 <div
                   className="editorial-prose mt-8 border-t border-neutral-200 pt-6"
                   dangerouslySetInnerHTML={{ __html: formData.content }}
                 />
               </div>
             ) : (
-              <form onSubmit={handleSavePost} className="space-y-5">
+              <form onSubmit={handleSavePost} className="space-y-6">
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <div>
                     <label
@@ -462,6 +540,80 @@ export default function LabDashboardPage() {
                       }
                       className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 font-mono text-sm focus:border-black focus:outline-none"
                     />
+                  </div>
+                </div>
+
+                {/* Featured / Cover Image URL + Live Preview + Presets */}
+                <div className="border border-neutral-200 bg-[#FAFAFA] p-5">
+                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                    <div className="space-y-3 lg:col-span-8">
+                      <label
+                        htmlFor="post-image"
+                        className="block font-mono text-xs tracking-wider uppercase"
+                      >
+                        Cover Image URL (Relative /projects/... or External HTTPS)
+                      </label>
+                      <input
+                        id="post-image"
+                        type="text"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        value={formData.image}
+                        onChange={(e) => {
+                          setCoverPreviewError(false);
+                          setFormData({ ...formData, image: e.target.value });
+                        }}
+                        placeholder="https://raw.githubusercontent.com/... or /projects/shonkolpo.webp"
+                        className="min-h-[44px] w-full border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs focus:border-black focus:outline-none"
+                      />
+                      <div>
+                        <p className="mb-1.5 font-mono text-[10px] tracking-wider text-neutral-500 uppercase">
+                          Quick Portfolio Cover Presets:
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {BLOG_COVER_PRESETS.map((preset) => (
+                            <button
+                              key={preset.url}
+                              type="button"
+                              onClick={() => {
+                                setCoverPreviewError(false);
+                                setFormData((prev) => ({ ...prev, image: preset.url }));
+                              }}
+                              className={cn(
+                                "cursor-pointer border px-2.5 py-1 font-mono text-[10px] uppercase transition-colors",
+                                formData.image === preset.url
+                                  ? "border-black bg-black text-white"
+                                  : "border-neutral-300 bg-white text-neutral-700 hover:border-black"
+                              )}
+                            >
+                              {preset.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-4">
+                      <p className="mb-1.5 font-mono text-[10px] tracking-wider text-neutral-500 uppercase">
+                        Live Cover Preview
+                      </p>
+                      <div className="aspect-video w-full overflow-hidden border border-neutral-300 bg-neutral-950 flex items-center justify-center">
+                        {formData.image && !coverPreviewError ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={formData.image}
+                            alt="Cover preview"
+                            onError={() => setCoverPreviewError(true)}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span className="font-mono text-[11px] text-neutral-500 uppercase">
+                            {coverPreviewError ? "Invalid Image URL" : "No Cover Image"}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -545,14 +697,195 @@ export default function LabDashboardPage() {
                   />
                 </div>
 
+                {/* HTML Body + Formatting & Inline Media Toolbar */}
                 <div>
-                  <label
-                    htmlFor="post-content"
-                    className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
-                  >
-                    HTML Body *
-                  </label>
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="post-content"
+                      className="font-mono text-xs tracking-wider uppercase"
+                    >
+                      HTML Body *
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => insertAtCursor("\n<h2>Section Heading</h2>\n")}
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-neutral-300 px-2.5 font-mono text-[11px] uppercase hover:border-black"
+                      >
+                        <Heading2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>H2</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => insertAtCursor("\n<h3>Subheading</h3>\n")}
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-neutral-300 px-2.5 font-mono text-[11px] uppercase hover:border-black"
+                      >
+                        <Heading3 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>H3</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => insertAtCursor("<strong>bold text</strong>")}
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-neutral-300 px-2.5 font-mono text-[11px] uppercase hover:border-black"
+                      >
+                        <Bold className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Bold</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          insertAtCursor(
+                            "\n<ul>\n  <li><strong>Item:</strong> Details here</li>\n</ul>\n"
+                          )
+                        }
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-neutral-300 px-2.5 font-mono text-[11px] uppercase hover:border-black"
+                      >
+                        <List className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>List</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          insertAtCursor("\n<blockquote>Key highlight or quote</blockquote>\n")
+                        }
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-neutral-300 px-2.5 font-mono text-[11px] uppercase hover:border-black"
+                      >
+                        <Quote className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Quote</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          insertAtCursor(
+                            "\n<pre><code>// code snippet\n</code></pre>\n"
+                          )
+                        }
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-neutral-300 px-2.5 font-mono text-[11px] uppercase hover:border-black"
+                      >
+                        <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Code</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowLinkDialog(false);
+                          setShowImageDialog((prev) => !prev);
+                        }}
+                        aria-expanded={showImageDialog}
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-black bg-black px-2.5 font-mono text-[11px] text-white uppercase hover:bg-neutral-800"
+                      >
+                        <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>+ Insert Image</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowImageDialog(false);
+                          setShowLinkDialog((prev) => !prev);
+                        }}
+                        aria-expanded={showLinkDialog}
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-neutral-300 px-2.5 font-mono text-[11px] uppercase hover:border-black"
+                      >
+                        <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>+ Link</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {showImageDialog ? (
+                    <div className="mb-3 grid grid-cols-1 gap-3 border border-black bg-[#FAFAFA] p-4 sm:grid-cols-12">
+                      <div className="sm:col-span-5">
+                        <label
+                          htmlFor="inline-img-url"
+                          className="mb-1 block font-mono text-[10px] uppercase text-neutral-600"
+                        >
+                          Image URL *
+                        </label>
+                        <input
+                          id="inline-img-url"
+                          type="text"
+                          value={inlineImgUrl}
+                          onChange={(e) => setInlineImgUrl(e.target.value)}
+                          placeholder="https://... or /projects/..."
+                          className="min-h-[38px] w-full border border-neutral-300 bg-white px-3 py-1.5 font-mono text-xs"
+                        />
+                      </div>
+                      <div className="sm:col-span-5">
+                        <label
+                          htmlFor="inline-img-caption"
+                          className="mb-1 block font-mono text-[10px] uppercase text-neutral-600"
+                        >
+                          Caption / Alt Description
+                        </label>
+                        <input
+                          id="inline-img-caption"
+                          type="text"
+                          value={inlineImgCaption}
+                          onChange={(e) => setInlineImgCaption(e.target.value)}
+                          placeholder="Figure 1: System Architecture"
+                          className="min-h-[38px] w-full border border-neutral-300 bg-white px-3 py-1.5 font-mono text-xs"
+                        />
+                      </div>
+                      <div className="flex items-end gap-2 sm:col-span-2">
+                        <button
+                          type="button"
+                          onClick={handleInsertInlineImage}
+                          className="min-h-[38px] w-full cursor-pointer border border-black bg-black px-3 font-mono text-xs uppercase text-white hover:bg-neutral-800"
+                        >
+                          Insert
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {showLinkDialog ? (
+                    <div className="mb-3 grid grid-cols-1 gap-3 border border-black bg-[#FAFAFA] p-4 sm:grid-cols-12">
+                      <div className="sm:col-span-5">
+                        <label
+                          htmlFor="inline-link-text"
+                          className="mb-1 block font-mono text-[10px] uppercase text-neutral-600"
+                        >
+                          Anchor Text
+                        </label>
+                        <input
+                          id="inline-link-text"
+                          type="text"
+                          value={inlineLinkText}
+                          onChange={(e) => setInlineLinkText(e.target.value)}
+                          placeholder="Official Paper"
+                          className="min-h-[38px] w-full border border-neutral-300 bg-white px-3 py-1.5 font-mono text-xs"
+                        />
+                      </div>
+                      <div className="sm:col-span-5">
+                        <label
+                          htmlFor="inline-link-url"
+                          className="mb-1 block font-mono text-[10px] uppercase text-neutral-600"
+                        >
+                          Target URL *
+                        </label>
+                        <input
+                          id="inline-link-url"
+                          type="url"
+                          value={inlineLinkUrl}
+                          onChange={(e) => setInlineLinkUrl(e.target.value)}
+                          placeholder="https://doi.org/..."
+                          className="min-h-[38px] w-full border border-neutral-300 bg-white px-3 py-1.5 font-mono text-xs"
+                        />
+                      </div>
+                      <div className="flex items-end sm:col-span-2">
+                        <button
+                          type="button"
+                          onClick={handleInsertInlineLink}
+                          className="min-h-[38px] w-full cursor-pointer border border-black bg-black px-3 font-mono text-xs uppercase text-white hover:bg-neutral-800"
+                        >
+                          Insert
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+
                   <textarea
+                    ref={contentRef}
                     id="post-content"
                     rows={14}
                     required

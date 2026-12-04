@@ -19,6 +19,7 @@ export default function BlogDetailClient() {
   const [commentSubmitted, setCommentSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [coverBroken, setCoverBroken] = useState(false);
 
   useEffect(() => {
     let resolvedSlug = rawParamSlug;
@@ -46,7 +47,10 @@ export default function BlogDetailClient() {
     blogService
       .fetchPostBySlugFromFirestore(resolvedSlug)
       .then((remote) => {
-        if (remote) setPost(remote);
+        if (remote) {
+          setPost(remote);
+          setCoverBroken(false);
+        }
         setIsLoading(false);
       })
       .catch(() => setIsLoading(false));
@@ -163,7 +167,22 @@ export default function BlogDetailClient() {
       </header>
 
       {/* Pure White Editorial Body */}
-      <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-14">
+      <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+        {post.image && !coverBroken ? (
+          <figure className="mb-10 border border-neutral-200 bg-[#FAFAFA] p-2">
+            <div className="aspect-video w-full overflow-hidden bg-neutral-950">
+              {/* Supports both local assets and external URLs */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={post.image}
+                alt={post.title}
+                onError={() => setCoverBroken(true)}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </figure>
+        ) : null}
+
         <div
           className="editorial-prose"
           dangerouslySetInnerHTML={{ __html: post.content }}

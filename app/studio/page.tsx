@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight, Github } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { VideoShowcaseGrid } from "@/components/VideoShowcaseGrid";
 import { creativeData } from "@/lib/portfolio-data";
 
 export const metadata: Metadata = {
   title: "Creative Studio",
   description:
-    "Travel filmmaking, landscape cinematography, vector branding, and tactical chess outside software engineering — Md. Rifat Hossen.",
+    "Travel filmmaking with real YouTube previews, graphic design artwork gallery, editable vector sources, and chess outside software engineering — Md. Rifat Hossen.",
   alternates: { canonical: "/studio" },
 };
 
@@ -18,22 +20,33 @@ export default function StudioPage() {
       <PageHeader
         eyebrow="05 // BEYOND CODE"
         title="Creative Studio"
-        subtitle="Visual storytelling across wilderness travel films, open-source vector identity work, and tactical chess outside core software engineering."
+        subtitle="Visual storytelling across wilderness travel films, open-source vector identity work, event branding posters, and tactical chess."
         actions={
-          <a
-            href={youtube.channelUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[40px] items-center gap-1.5 border border-white bg-white px-4 py-2 font-mono text-xs font-semibold tracking-wider text-black uppercase transition-colors hover:bg-neutral-200"
-          >
-            <span>YouTube Channel</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap gap-2.5">
+            <a
+              href={youtube.channelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 border border-white bg-white px-4 py-2 font-mono text-xs font-semibold tracking-wider text-black uppercase transition-colors hover:bg-neutral-200"
+            >
+              <span>YouTube Channel</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={design.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 border border-white/25 px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white"
+            >
+              <Github className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Design Repo</span>
+            </a>
+          </div>
         }
       />
 
       <div className="mx-auto max-w-6xl space-y-16 px-5 py-14 sm:px-8 sm:py-16">
-        {/* Travel Filmmaking */}
+        {/* 1. Travel Filmmaking with Real Thumbnails & Inline Player */}
         <section aria-labelledby="films-heading">
           <div className="mb-6 flex flex-col justify-between gap-2 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end">
             <div>
@@ -51,35 +64,7 @@ export default function StudioPage() {
             {youtube.description}
           </p>
 
-          <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
-            {youtube.featuredVideos.map((video, idx) => (
-              <article key={video.id} className="flex flex-col justify-between bg-white p-6 sm:p-8">
-                <div>
-                  <div className="flex items-center justify-between font-mono text-xs text-neutral-500 uppercase">
-                    <span>0{idx + 1} {"//"} {video.duration}</span>
-                    <span>{video.year} &middot; {video.location}</span>
-                  </div>
-                  <h3 className="mt-3 text-lg font-semibold tracking-tight text-black">
-                    {video.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-neutral-700">
-                    {video.description}
-                  </p>
-                </div>
-                <div className="mt-5 border-t border-neutral-200 pt-4">
-                  <a
-                    href={video.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
-                  >
-                    <span>Watch on YouTube</span>
-                    <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
+          <VideoShowcaseGrid videos={youtube.featuredVideos} />
 
           <div className="mt-6 grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 sm:grid-cols-2 lg:grid-cols-4">
             {youtube.skills.map((s) => (
@@ -91,60 +76,137 @@ export default function StudioPage() {
           </div>
         </section>
 
-        {/* Visual & Graphic Design Archive */}
-        <section aria-labelledby="design-heading">
-          <div className="mb-6 flex flex-col justify-between gap-4 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end">
+        {/* 2. Visual & Graphic Design Gallery + GitHub Source Collections */}
+        <section aria-labelledby="design-heading" className="space-y-10">
+          <div className="flex flex-col justify-between gap-4 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-                02 // VECTOR &amp; MOTION ARCHIVE
+                02 // VECTOR ARTWORKS &amp; SOURCE ARCHIVE
               </p>
               <h2 id="design-heading" className="mt-1 text-2xl font-semibold tracking-tight">
                 Visual &amp; Graphic Design
               </h2>
             </div>
-            <a
-              href={design.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
-            >
-              <span>GitHub Archive</span>
-              <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-
-          <p className="mb-8 max-w-3xl text-sm leading-relaxed text-neutral-700">
-            {design.description}
-          </p>
-
-          <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
-            {design.categories.map((cat) => (
+            <div className="flex flex-wrap gap-3">
               <a
-                key={cat.folder}
-                href={cat.url}
+                href={design.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA]"
+                className="group inline-flex min-h-[38px] items-center gap-1.5 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:bg-neutral-800"
               >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-neutral-500 uppercase">
-                      /{cat.folder}
-                    </span>
-                    <ArrowUpRight className="arrow-nudge h-4 w-4 text-neutral-500" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-2 text-lg font-semibold text-black">{cat.name}</h3>
-                  <p className="mt-2 text-sm text-neutral-700">{cat.description}</p>
-                </div>
-                <p className="mt-4 border-t border-neutral-200 pt-3 font-mono text-[11px] text-neutral-600">
-                  {cat.highlights}
-                </p>
+                <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Explore Design Repo</span>
+                <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
               </a>
-            ))}
+              <a
+                href={`${design.githubUrl}/tree/main/Source-Files`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-4 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+              >
+                <span>Raw Sources (.ai/.psd)</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <p className="max-w-2xl text-sm leading-relaxed text-neutral-700">
+              {design.description}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {design.tools.map((tool) => (
+                <span
+                  key={tool}
+                  className="border border-neutral-300 bg-[#FAFAFA] px-2.5 py-1 font-mono text-[11px] text-black"
+                >
+                  {tool}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* 6 Real Design Artwork Previews */}
+          <div>
+            <p className="mb-4 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+              SELECTED VISUAL WORKS (6)
+            </p>
+            <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2 lg:grid-cols-3">
+              {design.featuredWorks.map((work) => (
+                <a
+                  key={work.title}
+                  href={work.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
+                >
+                  <div>
+                    <div className="aspect-[800/520] w-full overflow-hidden border-b border-neutral-200 bg-[#0c0c0c]">
+                      <Image
+                        src={work.image}
+                        alt={work.title}
+                        width={800}
+                        height={520}
+                        className="h-full w-full object-cover transition-opacity group-hover:opacity-90"
+                      />
+                    </div>
+                    <div className="p-5">
+                      <div className="flex items-center justify-between font-mono text-[10px] tracking-wider text-neutral-500 uppercase">
+                        <span>{work.category}</span>
+                        <span>{work.tools}</span>
+                      </div>
+                      <h3 className="mt-2 text-base font-semibold tracking-tight text-black">
+                        {work.title}
+                      </h3>
+                      <p className="mt-1 text-xs text-neutral-600">{work.clientOrContext}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-neutral-700">
+                        {work.description}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-neutral-200 px-5 py-3 font-mono text-[11px] tracking-wider text-black uppercase">
+                    <span>View Artwork on GitHub</span>
+                    <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* All 6 Organized GitHub Folders */}
+          <div>
+            <p className="mb-4 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+              ORGANIZED GITHUB REPOSITORY FOLDERS (6)
+            </p>
+            <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2 lg:grid-cols-3">
+              {design.categories.map((cat) => (
+                <a
+                  key={cat.folder}
+                  href={cat.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs text-neutral-500 uppercase">
+                        /{cat.folder}
+                      </span>
+                      <ArrowUpRight className="arrow-nudge h-4 w-4 text-neutral-500" aria-hidden="true" />
+                    </div>
+                    <h3 className="mt-2 text-lg font-semibold text-black">{cat.name}</h3>
+                    <p className="mt-2 text-sm text-neutral-700">{cat.description}</p>
+                  </div>
+                  <p className="mt-4 border-t border-neutral-200 pt-3 font-mono text-[11px] text-neutral-600">
+                    {cat.highlights}
+                  </p>
+                </a>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* Disciplines Outside Software */}
+        {/* 3. Disciplines Outside Software */}
         <section aria-labelledby="pursuits-heading">
           <div className="mb-6 border-b border-neutral-200 pb-4">
             <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
