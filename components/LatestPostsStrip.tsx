@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Calendar, Clock } from "lucide-react";
-import { INITIAL_BLOG_POSTS, blogService, type BlogPost } from "@/lib/blog-service";
+import {
+  INITIAL_BLOG_POSTS,
+  blogService,
+  getCategoryBadgeEmoji,
+  type BlogPost,
+} from "@/lib/blog-service";
 
 const PREBUILT_SLUGS = new Set(INITIAL_BLOG_POSTS.map((p) => p.slug));
 
@@ -52,6 +57,9 @@ export function LatestPostsStrip() {
             <div className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
                 <span className="border border-neutral-300 px-2 py-0.5 text-black">
+                  <span aria-hidden="true" className="mr-1">
+                    {getCategoryBadgeEmoji(post.category)}
+                  </span>
                   {post.category}
                 </span>
                 <span className="inline-flex items-center gap-1">

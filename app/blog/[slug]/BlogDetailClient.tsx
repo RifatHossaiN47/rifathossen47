@@ -5,7 +5,12 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Calendar, Check, Clock, MessageSquare, Send, Tag } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
-import { blogService, type BlogComment, type BlogPost } from "@/lib/blog-service";
+import {
+  blogService,
+  getCategoryBadgeEmoji,
+  type BlogComment,
+  type BlogPost,
+} from "@/lib/blog-service";
 
 export default function BlogDetailClient() {
   const params = useParams();
@@ -135,6 +140,9 @@ export default function BlogDetailClient() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3 font-mono text-xs tracking-wider uppercase">
             <span className="border border-white bg-white px-2.5 py-0.5 font-semibold text-black">
+              <span aria-hidden="true" className="mr-1.5">
+                {getCategoryBadgeEmoji(post.category)}
+              </span>
               {post.category}
             </span>
             <span className="inline-flex items-center gap-1.5 text-neutral-400">

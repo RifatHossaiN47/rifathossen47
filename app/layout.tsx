@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Noto_Sans_Bengali } from "next/font/google";
 import { Toaster } from "sonner";
 import { SiteShell } from "@/components/SiteShell";
 import { siteConfig } from "@/lib/portfolio-data";
@@ -8,6 +8,13 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const notoSansBengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-bengali",
   display: "swap",
 });
 
@@ -114,7 +121,10 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${notoSansBengali.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="min-h-screen bg-white text-black antialiased selection:bg-black selection:text-white">
         <a href="#main-content" className="skip-link">
           Skip to main content

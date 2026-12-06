@@ -237,6 +237,52 @@ export const CERTIFICATIONS_REPO_URL =
 const CERTS_BLOB_BASE = `${CERTIFICATIONS_REPO_URL}/blob/main`;
 const DESIGN_REPO_URL = "https://github.com/RifatHossaiN47/Graphic-Design";
 
+export interface LifeMilestoneItem {
+  year: string;
+  emoji: string;
+  title: string;
+  place: string;
+  summary: string;
+}
+
+export const lifeMilestones: LifeMilestoneItem[] = [
+  {
+    year: "2018",
+    emoji: "🎓",
+    title: "Golden A+ Foundation",
+    place: "Shamsul Hoque Khan School & College",
+    summary: "SSC Science GPA 5.00/5.00; early grounding in mathematics and disciplined study.",
+  },
+  {
+    year: "2020",
+    emoji: "🏛️",
+    title: "Dhaka College Honour",
+    place: "Dhaka College · HSC Science",
+    summary: "HSC Golden GPA 5.00/5.00 and national engineering admission into CUET CSE.",
+  },
+  {
+    year: "2022–26",
+    emoji: "💻",
+    title: "CUET CSE & Leadership",
+    place: "CUET · First Class (3.60/4.00)",
+    summary: "500+ algorithmic solves, General Secretary of DCAC, and MyCUETBus for 834+ students.",
+  },
+  {
+    year: "2025",
+    emoji: "📄",
+    title: "IEEE & Springer Author",
+    place: "5 International Papers + KREMS",
+    summary: "First-author IEEE vision papers, Bengali NLP frameworks, and CUET ITBI Pitch Grant.",
+  },
+  {
+    year: "2026",
+    emoji: "🚀",
+    title: "Scopus Q2 & REVEKEN",
+    place: "SN Computer Science & Live Systems",
+    summary: "Published Springer Q2 journal paper and architected Shonkolpo, Biddankur & CXR-Sentinel.",
+  },
+];
+
 // ==========================================
 // 1. MASTER SITE CONFIGURATION
 // ==========================================

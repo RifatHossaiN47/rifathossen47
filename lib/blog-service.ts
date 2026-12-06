@@ -26,6 +26,40 @@ export interface BlogComment {
   date: string;
 }
 
+export const BLOG_CATEGORY_PRESETS = [
+  "Life & Reflections",
+  "Travel & Adventures",
+  "Achievements & Milestones",
+  "Web Engineering",
+  "Mobile Engineering",
+  "Machine Learning",
+  "Systems & IoT",
+  "Academic Research",
+] as const;
+
+export function getCategoryBadgeEmoji(category: string): string {
+  const c = category.toLowerCase();
+  if (c.includes("travel") || c.includes("adventure") || c.includes("tour") || c.includes("trip")) {
+    return "✈️";
+  }
+  if (c.includes("achieve") || c.includes("milestone") || c.includes("award") || c.includes("win")) {
+    return "🏆";
+  }
+  if (c.includes("life") || c.includes("reflect") || c.includes("thought") || c.includes("story") || c.includes("personal")) {
+    return "🧠";
+  }
+  if (c.includes("research") || c.includes("paper") || c.includes("machine") || c.includes("ai") || c.includes("ml")) {
+    return "🔬";
+  }
+  if (c.includes("web") || c.includes("mobile") || c.includes("system") || c.includes("iot") || c.includes("tech") || c.includes("code")) {
+    return "💻";
+  }
+  if (c.includes("photo") || c.includes("design") || c.includes("film") || c.includes("studio")) {
+    return "📸";
+  }
+  return "📝";
+}
+
 export const BLOG_COVER_PRESETS = [
   { label: "MyCUETBus IoT", url: "/projects/mycuetbus.webp" },
   { label: "Shonkolpo OS", url: "/projects/shonkolpo.webp" },

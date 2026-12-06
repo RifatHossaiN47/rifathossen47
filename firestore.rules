@@ -22,7 +22,7 @@ rules_version = '2';
 //   - date: string (1-40) - display date, e.g. "Dec 10, 2025"
 //   - readTime: string (0-40)
 //   - author: string (1-100)
-//   - image: string (0-2000) - URL or /public path
+//   - image: string (0-200000) - URL, /public path, or compressed data URL
 //   - published: bool
 //   - content: string (0-500000) - article HTML
 //   - tags: list (<= 30 items)
@@ -107,7 +107,7 @@ service cloud.firestore {
         isStr(data.date, 1, 40) &&
         isStr(data.readTime, 0, 40) &&
         isStr(data.author, 1, 100) &&
-        isStr(data.image, 0, 2000) &&
+        isStr(data.image, 0, 200000) &&
         data.published is bool &&
         isStr(data.content, 0, 500000) &&
         data.tags is list && data.tags.size() <= 30;

@@ -16,9 +16,18 @@ import {
   MapPin,
 } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
+import { Hero3DField } from "@/components/Hero3DField";
 import { LatestPostsStrip } from "@/components/LatestPostsStrip";
 import { ProjectIconTile } from "@/components/PortfolioIcons";
-import { experiences, projects, publications, siteConfig } from "@/lib/portfolio-data";
+import { Reveal } from "@/components/Reveal";
+import { TiltFrame } from "@/components/TiltFrame";
+import {
+  experiences,
+  lifeMilestones,
+  projects,
+  publications,
+  siteConfig,
+} from "@/lib/portfolio-data";
 
 const TELEMETRY_ICONS = [BookOpen, GraduationCap, Layers, Code2] as const;
 
@@ -30,14 +39,19 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Band 1: Compact Jet-Black Executive Hero */}
-      <section className="hero-grid-bg border-b border-white/15 bg-black text-white">
-        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+      {/* Band 1: Jet-Black Executive Hero with Live Interactive 3D Polyhedron Field */}
+      <section className="hero-grid-bg relative overflow-hidden border-b border-white/15 bg-black text-white">
+        <Hero3DField />
+
+        <div className="relative z-10 mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-neutral-400 uppercase">
                 <MapPin className="h-3.5 w-3.5 text-neutral-400" aria-hidden="true" />
-                <span>B.SC. IN CSE &middot; CUET &middot; DHAKA, BANGLADESH</span>
+                <span>
+                  B.SC. IN CSE &middot; CUET &middot; DHAKA, BANGLADESH{" "}
+                  <span aria-hidden="true">🇧🇩</span>
+                </span>
               </p>
 
               <h1 className="hero-display mt-3 font-semibold text-white">
@@ -64,7 +78,7 @@ export default function HomePage() {
 
                 <Link
                   href="/research"
-                  className="inline-flex min-h-[44px] items-center gap-2 border border-white/25 bg-black px-5 py-2.5 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white"
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-white/25 bg-black/80 px-5 py-2.5 font-mono text-xs tracking-wider text-white uppercase backdrop-blur-xs transition-colors hover:border-white"
                 >
                   <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Publications</span>
@@ -74,7 +88,7 @@ export default function HomePage() {
                   href={personal.cvUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 border border-white/25 bg-black px-5 py-2.5 font-mono text-xs tracking-wider text-neutral-200 uppercase transition-colors hover:border-white hover:text-white"
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-white/25 bg-black/80 px-5 py-2.5 font-mono text-xs tracking-wider text-neutral-200 uppercase backdrop-blur-xs transition-colors hover:border-white hover:text-white"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Resume PDF</span>
@@ -126,29 +140,31 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Compact Crisp Portrait Specimen Plate */}
+            {/* Interactive 3D-Tilt Portrait Specimen Plate */}
             <div className="lg:col-span-4 lg:justify-self-end">
-              <div className="w-full max-w-[260px] border border-white/15 bg-neutral-950 p-2.5">
-                <div className="aspect-[10/11] overflow-hidden border border-white/10 bg-neutral-900">
-                  <Image
-                    src="/rifat.jpg"
-                    alt="Portrait of Md. Rifat Hossen"
-                    width={720}
-                    height={783}
-                    priority
-                    className="h-full w-full object-cover object-top"
-                  />
+              <TiltFrame>
+                <div className="w-full max-w-[260px] border border-white/20 bg-neutral-950/95 p-2.5 shadow-2xl">
+                  <div className="aspect-[10/11] overflow-hidden border border-white/10 bg-neutral-900">
+                    <Image
+                      src="/rifat.jpg"
+                      alt="Portrait of Md. Rifat Hossen"
+                      width={720}
+                      height={783}
+                      priority
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between font-mono text-[11px] tracking-wider text-neutral-400 uppercase">
+                    <span>CUET CSE &rsquo;20</span>
+                    <span>DHAKA, BD</span>
+                  </div>
                 </div>
-                <div className="mt-2.5 flex items-center justify-between font-mono text-[11px] tracking-wider text-neutral-400 uppercase">
-                  <span>CUET CSE &rsquo;20</span>
-                  <span>DHAKA, BD</span>
-                </div>
-              </div>
+              </TiltFrame>
             </div>
           </div>
 
-          {/* 4-Column Telemetry Strip with Subtle Monochrome Icons */}
-          <div className="mt-12 grid grid-cols-2 divide-x divide-y divide-white/15 border border-white/15 bg-black lg:grid-cols-4 lg:divide-y-0">
+          {/* 4-Column Telemetry Strip */}
+          <div className="mt-12 grid grid-cols-2 divide-x divide-y divide-white/15 border border-white/15 bg-black/90 backdrop-blur-xs lg:grid-cols-4 lg:divide-y-0">
             {personal.telemetry.map((item, idx) => {
               const Icon = TELEMETRY_ICONS[idx] ?? Code2;
               return (
@@ -170,13 +186,58 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Band 2: Selected Ventures & Experience (White) */}
+      {/* Band 2: Personal Life Journey Timeline (White) */}
       <section className="border-b border-neutral-200 bg-white text-black">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+        <Reveal className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-14">
+          <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-500 uppercase">
+                01 // THE LIFE JOURNEY (2018 – 2026)
+              </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+                Milestones &amp; Trajectory
+              </h2>
+            </div>
+            <Link
+              href="/experience"
+              className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+            >
+              <span>Complete Dossier &amp; Certificates</span>
+              <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <ol className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 sm:grid-cols-2 lg:grid-cols-5">
+            {lifeMilestones.map((m) => (
+              <li key={m.year} className="flex flex-col justify-between bg-[#FAFAFA] p-5">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="border border-black bg-black px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
+                      {m.year}
+                    </span>
+                    <span className="text-lg leading-none" aria-hidden="true">
+                      {m.emoji}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-base font-semibold tracking-tight text-black">
+                    {m.title}
+                  </h3>
+                  <p className="mt-0.5 font-mono text-[11px] text-neutral-600">{m.place}</p>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-neutral-700">{m.summary}</p>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+      </section>
+
+      {/* Band 3: Selected Ventures & Experience (#FAFAFA) */}
+      <section className="border-b border-neutral-200 bg-[#FAFAFA] text-black">
+        <Reveal className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-500 uppercase">
-                01 // VENTURES &amp; LEADERSHIP
+                02 // VENTURES &amp; LEADERSHIP
               </p>
               <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Engineering Experience
@@ -186,7 +247,7 @@ export default function HomePage() {
               href="/experience"
               className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
             >
-              <span>Full Dossier &amp; Certificates</span>
+              <span>Full Dossier</span>
               <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -268,16 +329,16 @@ export default function HomePage() {
               </article>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Band 3: Flagship Production Systems (#FAFAFA) */}
-      <section className="border-b border-neutral-200 bg-[#FAFAFA] text-black">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+      {/* Band 4: Flagship Production Systems with Interactive 3D Tilt (White) */}
+      <section className="border-b border-neutral-200 bg-white text-black">
+        <Reveal className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-500 uppercase">
-                02 // SHIPPED SOFTWARE
+                03 // SHIPPED SOFTWARE
               </p>
               <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Flagship Systems
@@ -292,97 +353,96 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {flagshipProjects.map((proj) => (
-              <article
-                key={proj.id}
-                className="group flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
-              >
-                <div>
-                  <div className="aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
-                    <Image
-                      src={proj.image}
-                      alt={`${proj.title} preview`}
-                      width={960}
-                      height={540}
-                      className="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
-                    />
-                  </div>
-
-                  <div className="p-6 sm:p-8">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
-                        {proj.index} {"//"} {proj.category}
-                      </span>
-                      <span className="border border-black bg-black px-2 py-0.5 font-mono text-[10px] tracking-wider text-white uppercase">
-                        {proj.status}
-                      </span>
+              <TiltFrame key={proj.id}>
+                <article className="group flex h-full flex-col justify-between border border-neutral-200 bg-white transition-colors hover:border-black hover:bg-[#FAFAFA]">
+                  <div>
+                    <div className="aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
+                      <Image
+                        src={proj.image}
+                        alt={`${proj.title} preview`}
+                        width={960}
+                        height={540}
+                        className="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
+                      />
                     </div>
 
-                    <div className="mt-3 flex items-center gap-2.5">
-                      {proj.logo ? (
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] p-0.5">
-                          <Image
-                            src={proj.logo}
-                            alt={`${proj.title} icon`}
-                            width={24}
-                            height={24}
-                            className="h-full w-full object-contain"
-                          />
-                        </div>
-                      ) : proj.iconKey ? (
-                        <ProjectIconTile iconKey={proj.iconKey} size="sm" />
-                      ) : null}
-                      <div>
-                        <h3 className="text-xl font-semibold tracking-tight text-black">
-                          {proj.title}
-                        </h3>
-                        <p className="font-mono text-xs text-neutral-600">{proj.subtitle}</p>
+                    <div className="p-6 sm:p-7">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
+                          {proj.index} {"//"} {proj.category}
+                        </span>
+                        <span className="border border-black bg-black px-2 py-0.5 font-mono text-[10px] tracking-wider text-white uppercase">
+                          {proj.status}
+                        </span>
                       </div>
+
+                      <div className="mt-3 flex items-center gap-2.5">
+                        {proj.logo ? (
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] p-0.5">
+                            <Image
+                              src={proj.logo}
+                              alt={`${proj.title} icon`}
+                              width={24}
+                              height={24}
+                              className="h-full w-full object-contain"
+                            />
+                          </div>
+                        ) : proj.iconKey ? (
+                          <ProjectIconTile iconKey={proj.iconKey} size="sm" />
+                        ) : null}
+                        <div>
+                          <h3 className="text-xl font-semibold tracking-tight text-black">
+                            {proj.title}
+                          </h3>
+                          <p className="font-mono text-xs text-neutral-600">{proj.subtitle}</p>
+                        </div>
+                      </div>
+
+                      <p className="mt-3 text-sm leading-relaxed text-neutral-700">
+                        {proj.description}
+                      </p>
                     </div>
-
-                    <p className="mt-3 text-sm leading-relaxed text-neutral-700">
-                      {proj.description}
-                    </p>
                   </div>
-                </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 px-6 py-4 sm:px-8">
-                  <div className="flex flex-wrap gap-1.5">
-                    {proj.tech.slice(0, 4).map((t) => (
-                      <span
-                        key={t}
-                        className="border border-neutral-200 px-2 py-0.5 font-mono text-[11px] text-neutral-700"
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 px-6 py-4 sm:px-7">
+                    <div className="flex flex-wrap gap-1.5">
+                      {proj.tech.slice(0, 4).map((t) => (
+                        <span
+                          key={t}
+                          className="border border-neutral-200 px-2 py-0.5 font-mono text-[11px] text-neutral-700"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                    {proj.links.live ? (
+                      <a
+                        href={proj.links.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
                       >
-                        {t}
-                      </span>
-                    ))}
+                        <span>Live</span>
+                        <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ) : null}
                   </div>
-                  {proj.links.live ? (
-                    <a
-                      href={proj.links.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
-                    >
-                      <span>Live</span>
-                      <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  ) : null}
-                </div>
-              </article>
+                </article>
+              </TiltFrame>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Band 4: Selected Peer-Reviewed Research (Jet Black) */}
+      {/* Band 5: Selected Peer-Reviewed Research (Jet Black) */}
       <section className="border-b border-white/15 bg-black text-white">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+        <Reveal className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-400 uppercase">
-                03 // SPRINGER NATURE &amp; IEEE
+                04 // SPRINGER NATURE &amp; IEEE
               </p>
               <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                 Selected Research
@@ -436,26 +496,26 @@ export default function HomePage() {
               </article>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Band 5: Latest Technical Writing + Compact Direct CTA (White) */}
+      {/* Band 6: Journal & Life Notes + Compact Direct CTA (White) */}
       <section className="bg-white text-black">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+        <Reveal className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-500 uppercase">
-                04 // JOURNAL &amp; FIELD NOTES
+                05 // JOURNAL &amp; LIFE NOTES
               </p>
               <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
-                Latest Writing
+                Thoughts, Travel, Milestones &amp; Tech
               </h2>
             </div>
             <Link
               href="/blog"
               className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
             >
-              <span>All Articles</span>
+              <span>All Stories</span>
               <ArrowRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -469,10 +529,10 @@ export default function HomePage() {
                 COMMUNICATION
               </p>
               <h2 className="mt-1 text-xl font-semibold tracking-tight text-black">
-                Research collaborations &amp; technical inquiries
+                Research collaborations, engineering &amp; conversations
               </h2>
               <p className="mt-1 text-sm text-neutral-600">
-                Direct line for academic research, systems architecture, or technical writing feedback.
+                Direct line for academic research, systems architecture, or creative discussions.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -491,7 +551,7 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );

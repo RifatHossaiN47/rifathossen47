@@ -20,28 +20,25 @@ import {
   Quote,
   Save,
   Trash2,
+  Upload,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ADMIN_UID } from "@/lib/firebase";
 import {
+  BLOG_CATEGORY_PRESETS,
   BLOG_COVER_PRESETS,
   SLUG_REGEX,
   blogService,
+  getCategoryBadgeEmoji,
   slugifyTitle,
   type BlogComment,
   type BlogPost,
 } from "@/lib/blog-service";
+import { compressImageToDataUrl } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
 
 type DashboardTab = "articles" | "editor" | "comments";
-
-const CATEGORY_PRESETS = [
-  "Web Engineering",
-  "Mobile Engineering",
-  "Machine Learning",
-  "Systems & IoT",
-  "Academic Research",
-];
 
 function emptyForm(): BlogPost {
   return {
@@ -49,13 +46,13 @@ function emptyForm(): BlogPost {
     slug: "",
     title: "",
     excerpt: "",
-    category: "Web Engineering",
+    category: "Life & Reflections",
     date: "",
-    readTime: "6 min read",
+    readTime: "4 min read",
     author: "Md. Rifat Hossen",
-    image: "/projects/shonkolpo.webp",
+    image: "",
     published: true,
-    content: "<h2>Introduction</h2>\n<p>Write article content here...</p>",
+    content: "<h2>Introduction</h2>\n<p>Share your thoughts, story, or technical note here...</p>",
     tags: [],
   };
 }
@@ -75,16 +72,25 @@ export default function LabDashboardPage() {
   const [tagsText, setTagsText] = useState("");
   const [previewMode, setPreviewMode] = useState(false);
   const [coverPreviewError, setCoverPreviewError] = useState(false);
+  const [isCompressingCover, setIsCompressingCover] = useState(false);
+  const [showCoverPresets, setShowCoverPresets] = useState(false);
 
-  // Inline HTML Image / Link insertion drawers
+  // Inline HTML Photo Upload / URL / Link insertion panels
+  const [showUploadPanel, setShowUploadPanel] = useState(false);
+  const [inlineUploadCaption, setInlineUploadCaption] = useState("");
+  const [isCompressingInline, setIsCompressingInline] = useState(false);
+
   const [showImageDialog, setShowImageDialog] = useState(false);
   const [inlineImgUrl, setInlineImgUrl] = useState("");
   const [inlineImgCaption, setInlineImgCaption] = useState("");
+
   const [showLinkDialog, setShowLinkDialog] = useState(false);
   const [inlineLinkText, setInlineLinkText] = useState("");
   const [inlineLinkUrl, setInlineLinkUrl] = useState("");
 
   const contentRef = useRef<HTMLTextAreaElement>(null);
+  const coverFileInputRef = useRef<HTMLInputElement>(null);
+  const inlineFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
@@ -174,10 +180,58 @@ export default function LabDashboardPage() {
     });
   }
 
+  async function handleCoverFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setIsCompressingCover(true);
+    try {
+      const res = await compressImageToDataUrl(file, {
+        maxWidth: 1200,
+        maxChars: 170_000,
+      });
+      setCoverPreviewError(false);
+      setFormData((prev) => ({ ...prev, image: res.dataUrl }));
+      toast.success(`Cover photo ready (${res.kb} KB compressed · ${res.width}×${res.height}).`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not process image file.");
+    } finally {
+      setIsCompressingCover(false);
+    }
+  }
+
+  async function handleInlineFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setIsCompressingInline(true);
+    try {
+      const res = await compressImageToDataUrl(file, {
+        maxWidth: 1100,
+        maxChars: 110_000,
+      });
+      const caption = inlineUploadCaption.trim();
+      const safeAlt = (caption || "Uploaded photo").replace(/"/g, "&quot;");
+      const captionHtml = caption ? `\n  <figcaption>${caption}</figcaption>` : "";
+      insertAtCursor(
+        `\n<figure>\n  <img src="${res.dataUrl}" alt="${safeAlt}" loading="lazy" />${captionHtml}\n</figure>\n`
+      );
+      setInlineUploadCaption("");
+      setShowUploadPanel(false);
+      toast.success(`Photo inserted into article (${res.kb} KB compressed).`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not insert photo.");
+    } finally {
+      setIsCompressingInline(false);
+    }
+  }
+
   function handleInsertInlineImage() {
     const url = inlineImgUrl.trim();
     if (!url) return;
-    const safeAlt = (inlineImgCaption.trim() || "Technical diagram").replace(/"/g, "&quot;");
+    const safeAlt = (inlineImgCaption.trim() || "Article image").replace(/"/g, "&quot;");
     const captionHtml = inlineImgCaption.trim()
       ? `\n  <figcaption>${inlineImgCaption.trim()}</figcaption>`
       : "";
@@ -205,6 +259,16 @@ export default function LabDashboardPage() {
     const resolvedSlug = (formData.slug || slugifyTitle(formData.title)).trim().toLowerCase();
     if (!SLUG_REGEX.test(resolvedSlug)) {
       toast.error("Slug must contain only lowercase letters, numbers, and hyphens.");
+      return;
+    }
+
+    if (formData.image.length > 200_000) {
+      toast.error("Cover image exceeds 200 KB limit. Re-upload or remove cover image.");
+      return;
+    }
+
+    if (formData.content.length > 500_000) {
+      toast.error("Article content + inline photos exceed 500 KB limit. Trim or compress photos.");
       return;
     }
 
@@ -288,6 +352,12 @@ export default function LabDashboardPage() {
     );
   }
 
+  const totalPayloadKb = Math.max(
+    1,
+    Math.round((formData.image.length + formData.content.length + 512) / 1024)
+  );
+  const safeBudgetPct = Math.min(100, Math.round((totalPayloadKb / 650) * 100));
+
   return (
     <div className="min-h-screen bg-white text-black">
       {/* Top CMS Bar */}
@@ -295,10 +365,10 @@ export default function LabDashboardPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <div>
             <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-400 uppercase">
-              RIFAT&apos;S LAB v2.1 // {adminEmail}
+              RIFAT&apos;S LAB v3.0 // {adminEmail}
             </p>
             <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-white">
-              Author &amp; Media Content Dashboard
+              Personal Journal, Life Stories &amp; Media CMS
             </h1>
           </div>
 
@@ -307,7 +377,7 @@ export default function LabDashboardPage() {
               href="/blog"
               className="inline-flex min-h-[38px] items-center gap-1.5 border border-white/25 px-3.5 py-1.5 font-mono text-xs tracking-wider text-white uppercase hover:border-white"
             >
-              <span>Live Blog</span>
+              <span>Live Journal</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <button
@@ -329,7 +399,7 @@ export default function LabDashboardPage() {
             {(
               [
                 { id: "articles", label: `Articles (${posts.length})` },
-                { id: "editor", label: formData.id ? "Edit Article" : "New Article" },
+                { id: "editor", label: formData.id ? "Edit Story" : "New Story" },
                 { id: "comments", label: `Comments (${comments.length})` },
               ] as const
             ).map((tab) => (
@@ -357,7 +427,7 @@ export default function LabDashboardPage() {
             className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase hover:bg-neutral-800"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Write Article</span>
+            <span>Write Anything</span>
           </button>
         </div>
 
@@ -370,7 +440,7 @@ export default function LabDashboardPage() {
           ) : posts.length === 0 ? (
             <div className="border border-neutral-200 bg-[#FAFAFA] p-10 text-center">
               <p className="font-mono text-xs text-neutral-600 uppercase">
-                No articles stored in Firestore yet.
+                No stories stored in Firestore yet.
               </p>
             </div>
           ) : (
@@ -393,6 +463,9 @@ export default function LabDashboardPage() {
                         {post.published ? "Published" : "Draft"}
                       </span>
                       <span className="border border-neutral-300 px-2 py-0.5 text-neutral-700">
+                        <span aria-hidden="true" className="mr-1">
+                          {getCategoryBadgeEmoji(post.category)}
+                        </span>
                         {post.category}
                       </span>
                       <span className="text-neutral-500">
@@ -441,18 +514,18 @@ export default function LabDashboardPage() {
           )
         ) : null}
 
-        {/* Tab 2: Editor + Cover Image + Media Toolbar + Live Preview */}
+        {/* Tab 2: Unrestricted Personal Story & Media Editor */}
         {activeTab === "editor" ? (
           <div className="border border-neutral-200 bg-white p-6 sm:p-8">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 pb-4">
               <div>
                 <h2 className="text-xl font-semibold text-black">
-                  {formData.id ? "Edit Article" : "Compose New Article"}
+                  {formData.id ? "Edit Story" : "Compose Story — Life, Travel, Achievements, or Tech"}
                 </h2>
                 <p className="mt-0.5 font-mono text-xs text-neutral-500">
                   {formData.id
                     ? `Preserving original publish date: ${formData.date}`
-                    : "New article will be assigned today's publication date"}
+                    : "Supports Bangla & English naturally · Upload any device photo with auto-compression"}
                 </p>
               </div>
 
@@ -463,17 +536,20 @@ export default function LabDashboardPage() {
                 className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 border border-neutral-300 px-4 py-1.5 font-mono text-xs uppercase text-black hover:border-black"
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{previewMode ? "Back to HTML Editor" : "Live Preview"}</span>
+                <span>{previewMode ? "Back to Editor" : "Live Preview"}</span>
               </button>
             </div>
 
             {previewMode ? (
               <div className="mx-auto max-w-3xl py-4">
                 <p className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
+                  <span aria-hidden="true" className="mr-1.5">
+                    {getCategoryBadgeEmoji(formData.category)}
+                  </span>
                   {formData.category} &middot; {formData.readTime}
                 </p>
                 <h3 className="mt-2 text-3xl font-semibold tracking-tight text-black">
-                  {formData.title || "Untitled Article"}
+                  {formData.title || "Untitled Story"}
                 </h3>
                 <p className="mt-3 text-sm text-neutral-600">{formData.excerpt}</p>
                 {formData.image && !coverPreviewError ? (
@@ -501,7 +577,7 @@ export default function LabDashboardPage() {
                       htmlFor="post-title"
                       className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
                     >
-                      Article Title *
+                      Story / Article Title *
                     </label>
                     <input
                       id="post-title"
@@ -516,6 +592,7 @@ export default function LabDashboardPage() {
                           slug: prev.id ? prev.slug : slugifyTitle(title),
                         }));
                       }}
+                      placeholder="Write any English or Bangla title..."
                       className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 text-sm focus:border-black focus:outline-none"
                     />
                   </div>
@@ -525,7 +602,7 @@ export default function LabDashboardPage() {
                       htmlFor="post-slug"
                       className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
                     >
-                      URL Slug (lowercase, hyphens) *
+                      URL Slug (lowercase English, hyphens) *
                     </label>
                     <input
                       id="post-slug"
@@ -538,40 +615,180 @@ export default function LabDashboardPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, slug: e.target.value })
                       }
+                      placeholder="my-amiakhum-journey-2026"
                       className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 font-mono text-sm focus:border-black focus:outline-none"
                     />
                   </div>
                 </div>
 
-                {/* Featured / Cover Image URL + Live Preview + Presets */}
+                {/* Open Category & Metadata */}
+                <div className="space-y-3 border border-neutral-200 bg-[#FAFAFA] p-5">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                    <div>
+                      <label
+                        htmlFor="post-category"
+                        className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
+                      >
+                        Topic / Category (Type Any!) *
+                      </label>
+                      <input
+                        id="post-category"
+                        list="cms-category-presets"
+                        required
+                        value={formData.category}
+                        onChange={(e) =>
+                          setFormData({ ...formData, category: e.target.value })
+                        }
+                        placeholder="Life & Reflections, Travel, Achievement, Tech..."
+                        className="min-h-[46px] w-full border border-neutral-300 bg-white px-3.5 py-2 text-sm focus:border-black focus:outline-none"
+                      />
+                      <datalist id="cms-category-presets">
+                        {BLOG_CATEGORY_PRESETS.map((c) => (
+                          <option key={c} value={c} />
+                        ))}
+                      </datalist>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="post-readtime"
+                        className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
+                      >
+                        Read Time
+                      </label>
+                      <input
+                        id="post-readtime"
+                        type="text"
+                        value={formData.readTime}
+                        onChange={(e) =>
+                          setFormData({ ...formData, readTime: e.target.value })
+                        }
+                        className="min-h-[46px] w-full border border-neutral-300 bg-white px-3.5 py-2 text-sm focus:border-black focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="post-tags"
+                        className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
+                      >
+                        Tags (comma separated)
+                      </label>
+                      <input
+                        id="post-tags"
+                        type="text"
+                        value={tagsText}
+                        onChange={(e) => setTagsText(e.target.value)}
+                        placeholder="Life, Bandarban, Milestone, Next.js"
+                        className="min-h-[46px] w-full border border-neutral-300 bg-white px-3.5 py-2 text-sm focus:border-black focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="mb-1.5 font-mono text-[10px] tracking-wider text-neutral-500 uppercase">
+                      Quick Topic Picks (Or Type Any Custom Topic Above):
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {BLOG_CATEGORY_PRESETS.map((cat) => (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setFormData((prev) => ({ ...prev, category: cat }))}
+                          className={cn(
+                            "cursor-pointer border px-2.5 py-1 font-mono text-[11px] transition-colors",
+                            formData.category === cat
+                              ? "border-black bg-black text-white"
+                              : "border-neutral-300 bg-white text-neutral-700 hover:border-black"
+                          )}
+                        >
+                          <span aria-hidden="true" className="mr-1">
+                            {getCategoryBadgeEmoji(cat)}
+                          </span>
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Unrestricted Cover Photo Upload + URL Box */}
                 <div className="border border-neutral-200 bg-[#FAFAFA] p-5">
                   <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                     <div className="space-y-3 lg:col-span-8">
-                      <label
-                        htmlFor="post-image"
-                        className="block font-mono text-xs tracking-wider uppercase"
-                      >
-                        Cover Image URL (Relative /projects/... or External HTTPS)
-                      </label>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label
+                          htmlFor="post-image"
+                          className="font-mono text-xs tracking-wider uppercase"
+                        >
+                          Cover Photo (Optional &mdash; Upload From Device or Paste URL)
+                        </label>
+                        {formData.image ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCoverPreviewError(false);
+                              setFormData((prev) => ({ ...prev, image: "" }));
+                            }}
+                            className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] uppercase text-neutral-600 hover:text-black"
+                          >
+                            <X className="h-3 w-3" aria-hidden="true" />
+                            <span>Remove Cover</span>
+                          </button>
+                        ) : null}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <input
+                          ref={coverFileInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleCoverFileUpload}
+                          className="sr-only"
+                        />
+                        <button
+                          type="button"
+                          disabled={isCompressingCover}
+                          onClick={() => coverFileInputRef.current?.click()}
+                          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase hover:bg-neutral-800 disabled:opacity-60"
+                        >
+                          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {isCompressingCover ? "Compressing..." : "Upload Photo From Device"}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setShowCoverPresets((prev) => !prev)}
+                          aria-expanded={showCoverPresets}
+                          className="inline-flex min-h-[42px] cursor-pointer items-center border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs uppercase text-black hover:border-black"
+                        >
+                          {showCoverPresets ? "Hide Portfolio Presets" : "Portfolio Presets"}
+                        </button>
+                      </div>
+
                       <input
                         id="post-image"
                         type="text"
                         autoCorrect="off"
                         autoCapitalize="none"
                         spellCheck={false}
-                        value={formData.image}
+                        value={formData.image.startsWith("data:") ? "" : formData.image}
                         onChange={(e) => {
                           setCoverPreviewError(false);
                           setFormData({ ...formData, image: e.target.value });
                         }}
-                        placeholder="https://raw.githubusercontent.com/... or /projects/shonkolpo.webp"
-                        className="min-h-[44px] w-full border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs focus:border-black focus:outline-none"
+                        placeholder={
+                          formData.image.startsWith("data:")
+                            ? `Device photo uploaded (${Math.round(formData.image.length / 1024)} KB compressed) — or paste URL to replace`
+                            : "Or paste any image URL (https://...)"
+                        }
+                        className="min-h-[42px] w-full border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs focus:border-black focus:outline-none"
                       />
-                      <div>
-                        <p className="mb-1.5 font-mono text-[10px] tracking-wider text-neutral-500 uppercase">
-                          Quick Portfolio Cover Presets:
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
+
+                      {showCoverPresets ? (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
                           {BLOG_COVER_PRESETS.map((preset) => (
                             <button
                               key={preset.url}
@@ -591,14 +808,14 @@ export default function LabDashboardPage() {
                             </button>
                           ))}
                         </div>
-                      </div>
+                      ) : null}
                     </div>
 
                     <div className="lg:col-span-4">
                       <p className="mb-1.5 font-mono text-[10px] tracking-wider text-neutral-500 uppercase">
                         Live Cover Preview
                       </p>
-                      <div className="aspect-video w-full overflow-hidden border border-neutral-300 bg-neutral-950 flex items-center justify-center">
+                      <div className="flex aspect-video w-full items-center justify-center overflow-hidden border border-neutral-300 bg-neutral-950">
                         {formData.image && !coverPreviewError ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -609,72 +826,11 @@ export default function LabDashboardPage() {
                           />
                         ) : (
                           <span className="font-mono text-[11px] text-neutral-500 uppercase">
-                            {coverPreviewError ? "Invalid Image URL" : "No Cover Image"}
+                            {coverPreviewError ? "Invalid Image URL" : "Text-Only Story (No Cover)"}
                           </span>
                         )}
                       </div>
                     </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                  <div>
-                    <label
-                      htmlFor="post-category"
-                      className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
-                    >
-                      Category *
-                    </label>
-                    <input
-                      id="post-category"
-                      list="cms-category-presets"
-                      required
-                      value={formData.category}
-                      onChange={(e) =>
-                        setFormData({ ...formData, category: e.target.value })
-                      }
-                      className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 text-sm focus:border-black focus:outline-none"
-                    />
-                    <datalist id="cms-category-presets">
-                      {CATEGORY_PRESETS.map((c) => (
-                        <option key={c} value={c} />
-                      ))}
-                    </datalist>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="post-readtime"
-                      className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
-                    >
-                      Read Time
-                    </label>
-                    <input
-                      id="post-readtime"
-                      type="text"
-                      value={formData.readTime}
-                      onChange={(e) =>
-                        setFormData({ ...formData, readTime: e.target.value })
-                      }
-                      className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 text-sm focus:border-black focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="post-tags"
-                      className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
-                    >
-                      Tags (comma separated)
-                    </label>
-                    <input
-                      id="post-tags"
-                      type="text"
-                      value={tagsText}
-                      onChange={(e) => setTagsText(e.target.value)}
-                      placeholder="Next.js, Firebase, NLP"
-                      className="min-h-[46px] w-full border border-neutral-300 px-3.5 py-2 text-sm focus:border-black focus:outline-none"
-                    />
                   </div>
                 </div>
 
@@ -683,7 +839,7 @@ export default function LabDashboardPage() {
                     htmlFor="post-excerpt"
                     className="mb-1.5 block font-mono text-xs tracking-wider uppercase"
                   >
-                    Excerpt / Summary *
+                    Short Summary / Excerpt *
                   </label>
                   <textarea
                     id="post-excerpt"
@@ -693,18 +849,19 @@ export default function LabDashboardPage() {
                     onChange={(e) =>
                       setFormData({ ...formData, excerpt: e.target.value })
                     }
+                    placeholder="1-2 sentence summary shown on the Journal card..."
                     className="w-full border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-black focus:outline-none"
                   />
                 </div>
 
-                {/* HTML Body + Formatting & Inline Media Toolbar */}
+                {/* Story HTML Body + Direct Photo Upload + Formatting Toolbar */}
                 <div>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <label
                       htmlFor="post-content"
                       className="font-mono text-xs tracking-wider uppercase"
                     >
-                      HTML Body *
+                      Story Body (HTML + Inline Photos) *
                     </label>
                     <div className="flex flex-wrap gap-1.5">
                       <button
@@ -735,7 +892,7 @@ export default function LabDashboardPage() {
                         type="button"
                         onClick={() =>
                           insertAtCursor(
-                            "\n<ul>\n  <li><strong>Item:</strong> Details here</li>\n</ul>\n"
+                            "\n<ul>\n  <li><strong>Point:</strong> Write here</li>\n</ul>\n"
                           )
                         }
                         className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-neutral-300 px-2.5 font-mono text-[11px] uppercase hover:border-black"
@@ -746,7 +903,7 @@ export default function LabDashboardPage() {
                       <button
                         type="button"
                         onClick={() =>
-                          insertAtCursor("\n<blockquote>Key highlight or quote</blockquote>\n")
+                          insertAtCursor("\n<blockquote>Highlight or reflection quote</blockquote>\n")
                         }
                         className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-neutral-300 px-2.5 font-mono text-[11px] uppercase hover:border-black"
                       >
@@ -768,18 +925,33 @@ export default function LabDashboardPage() {
                       <button
                         type="button"
                         onClick={() => {
+                          setShowImageDialog(false);
                           setShowLinkDialog(false);
-                          setShowImageDialog((prev) => !prev);
+                          setShowUploadPanel((prev) => !prev);
                         }}
-                        aria-expanded={showImageDialog}
+                        aria-expanded={showUploadPanel}
                         className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-black bg-black px-2.5 font-mono text-[11px] text-white uppercase hover:bg-neutral-800"
                       >
-                        <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>+ Insert Image</span>
+                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>+ Upload Photo</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => {
+                          setShowUploadPanel(false);
+                          setShowLinkDialog(false);
+                          setShowImageDialog((prev) => !prev);
+                        }}
+                        aria-expanded={showImageDialog}
+                        className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 border border-neutral-300 px-2.5 font-mono text-[11px] uppercase hover:border-black"
+                      >
+                        <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>+ Image URL</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowUploadPanel(false);
                           setShowImageDialog(false);
                           setShowLinkDialog((prev) => !prev);
                         }}
@@ -791,6 +963,45 @@ export default function LabDashboardPage() {
                       </button>
                     </div>
                   </div>
+
+                  {/* Direct Device Photo Upload Drawer */}
+                  {showUploadPanel ? (
+                    <div className="mb-3 grid grid-cols-1 gap-3 border border-black bg-[#FAFAFA] p-4 sm:grid-cols-12">
+                      <div className="sm:col-span-7">
+                        <label
+                          htmlFor="inline-upload-caption"
+                          className="mb-1 block font-mono text-[10px] uppercase text-neutral-600"
+                        >
+                          Photo Caption / Story Context (Optional)
+                        </label>
+                        <input
+                          id="inline-upload-caption"
+                          type="text"
+                          value={inlineUploadCaption}
+                          onChange={(e) => setInlineUploadCaption(e.target.value)}
+                          placeholder="Example: Amiakhum trail morning mist, Bandarban"
+                          className="min-h-[40px] w-full border border-neutral-300 bg-white px-3 py-1.5 font-mono text-xs"
+                        />
+                      </div>
+                      <div className="flex items-end gap-2 sm:col-span-5">
+                        <input
+                          ref={inlineFileInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleInlineFileUpload}
+                          className="sr-only"
+                        />
+                        <button
+                          type="button"
+                          disabled={isCompressingInline}
+                          onClick={() => inlineFileInputRef.current?.click()}
+                          className="min-h-[40px] w-full cursor-pointer border border-black bg-black px-3 font-mono text-xs uppercase text-white hover:bg-neutral-800 disabled:opacity-60"
+                        >
+                          {isCompressingInline ? "Compressing Photo..." : "Choose Photo & Insert"}
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
 
                   {showImageDialog ? (
                     <div className="mb-3 grid grid-cols-1 gap-3 border border-black bg-[#FAFAFA] p-4 sm:grid-cols-12">
@@ -852,7 +1063,7 @@ export default function LabDashboardPage() {
                           type="text"
                           value={inlineLinkText}
                           onChange={(e) => setInlineLinkText(e.target.value)}
-                          placeholder="Official Paper"
+                          placeholder="Read Paper"
                           className="min-h-[38px] w-full border border-neutral-300 bg-white px-3 py-1.5 font-mono text-xs"
                         />
                       </div>
@@ -868,7 +1079,7 @@ export default function LabDashboardPage() {
                           type="url"
                           value={inlineLinkUrl}
                           onChange={(e) => setInlineLinkUrl(e.target.value)}
-                          placeholder="https://doi.org/..."
+                          placeholder="https://..."
                           className="min-h-[38px] w-full border border-neutral-300 bg-white px-3 py-1.5 font-mono text-xs"
                         />
                       </div>
@@ -895,6 +1106,19 @@ export default function LabDashboardPage() {
                     }
                     className="w-full border border-neutral-300 px-3.5 py-3 font-mono text-xs leading-relaxed focus:border-black focus:outline-none"
                   />
+
+                  {/* Firestore Payload Budget Meter */}
+                  <div className="mt-2.5 flex items-center justify-between gap-4 font-mono text-[11px] text-neutral-600">
+                    <span>
+                      Document Size: {totalPayloadKb} KB / 650 KB Safe Spark Budget (up to ~4–5 inline photos per post)
+                    </span>
+                    <div className="h-1.5 w-32 bg-neutral-200">
+                      <div
+                        className="h-full bg-black transition-all"
+                        style={{ width: `${safeBudgetPct}%` }}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 pt-5">
@@ -930,7 +1154,7 @@ export default function LabDashboardPage() {
                       className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 border border-black bg-black px-6 py-2 font-mono text-xs font-semibold uppercase text-white hover:bg-neutral-800 disabled:opacity-60"
                     >
                       <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{isSaving ? "Saving..." : "Save to Firestore"}</span>
+                      <span>{isSaving ? "Saving..." : "Publish / Save Story"}</span>
                     </button>
                   </div>
                 </div>

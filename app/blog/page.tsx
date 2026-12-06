@@ -4,7 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock, Search } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { INITIAL_BLOG_POSTS, blogService, type BlogPost } from "@/lib/blog-service";
+import {
+  INITIAL_BLOG_POSTS,
+  blogService,
+  getCategoryBadgeEmoji,
+  type BlogPost,
+} from "@/lib/blog-service";
 import { cn } from "@/lib/utils";
 
 const PREBUILT_SLUGS = new Set(INITIAL_BLOG_POSTS.map((p) => p.slug));
@@ -62,9 +67,9 @@ export default function BlogPage() {
   return (
     <>
       <PageHeader
-        eyebrow="04 // TECHNICAL WRITING"
-        title="Journal & Field Notes"
-        subtitle="Architectural write-ups on distributed IoT telemetry, low-resource Bengali NLP, full-stack systems engineering, and academic publishing."
+        eyebrow="04 // JOURNAL & LIFE NOTES"
+        title="Journal, Travel & Tech"
+        subtitle="Personal reflections, travel stories, life milestones, engineering architecture write-ups, and research notes."
       />
 
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
@@ -94,6 +99,11 @@ export default function BlogPage() {
                       : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
                   )}
                 >
+                  {cat === "All" ? null : (
+                    <span aria-hidden="true" className="mr-1.5">
+                      {getCategoryBadgeEmoji(cat)}
+                    </span>
+                  )}
                   {cat} ({count})
                 </button>
               );
@@ -169,6 +179,9 @@ export default function BlogPage() {
                     <div className="p-6 sm:p-8">
                       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-wider uppercase">
                         <span className="border border-black bg-black px-2 py-0.5 text-white">
+                          <span aria-hidden="true" className="mr-1">
+                            {getCategoryBadgeEmoji(post.category)}
+                          </span>
                           {post.category}
                         </span>
                         <span className="inline-flex items-center gap-2 text-neutral-500">

@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { ArrowUpRight, Download, Figma, Github, Server } from "lucide-react";
 import { ProjectIconTile } from "@/components/PortfolioIcons";
+import { Reveal } from "@/components/Reveal";
+import { TiltFrame } from "@/components/TiltFrame";
 import { projects, type ProjectCategory, type ProjectItem } from "@/lib/portfolio-data";
 import { cn } from "@/lib/utils";
 
@@ -132,9 +134,10 @@ export function ProjectsExplorer() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {flagship.map((project) => (
-            <article key={project.id} className="group flex flex-col justify-between bg-white">
+            <TiltFrame key={project.id}>
+              <article className="group flex h-full flex-col justify-between border border-neutral-200 bg-white transition-colors hover:border-black">
               <div>
                 {/* Crisp 16:9 Live UI Preview */}
                 <div className="relative aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
@@ -218,12 +221,14 @@ export function ProjectsExplorer() {
                 </div>
                 <ProjectLinksRow project={project} />
               </div>
-            </article>
+              </article>
+            </TiltFrame>
           ))}
         </div>
       </section>
 
       {/* Tier 2: Selected Engineering & ML Archive */}
+      <Reveal>
       <section aria-labelledby="archive-heading">
         <div className="mb-8 flex flex-col justify-between gap-4 border-b border-neutral-200 pb-5 sm:flex-row sm:items-end">
           <div>
@@ -341,6 +346,7 @@ export function ProjectsExplorer() {
           ))}
         </div>
       </section>
+      </Reveal>
     </div>
   );
 }
