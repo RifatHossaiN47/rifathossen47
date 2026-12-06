@@ -55,6 +55,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch={false}
                     className="text-neutral-300 transition-colors hover:text-white"
                   >
                     {item.label}
@@ -64,6 +65,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/lab/login"
+                  prefetch={false}
                   className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-neutral-500 uppercase transition-colors hover:text-white"
                 >
                   <Lock className="h-3 w-3" aria-hidden="true" />

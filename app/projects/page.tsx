@@ -21,6 +21,7 @@ export default function ProjectsPage() {
         actions={
           <Link
             href="/research"
+            prefetch={false}
             className="inline-flex min-h-[40px] items-center gap-2 border border-white/25 px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-black"
           >
             <span>View Papers</span>

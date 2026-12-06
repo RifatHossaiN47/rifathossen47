@@ -81,7 +81,7 @@ export default function StudioPage() {
         </section>
 
         {/* 2. Visual & Graphic Design Gallery with Interactive Native Lightbox */}
-        <Reveal>
+        <Reveal variant="left">
           <section aria-labelledby="design-heading" className="space-y-10">
             <div className="flex flex-col justify-between gap-4 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end">
               <div>
@@ -177,7 +177,7 @@ export default function StudioPage() {
         </Reveal>
 
         {/* 3. Disciplines Outside Software */}
-        <Reveal>
+        <Reveal variant="up">
           <section aria-labelledby="pursuits-heading">
             <div className="mb-6 border-b border-neutral-200 pb-4">
               <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">

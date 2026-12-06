@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Award, BookOpen, FileCheck2, Sparkles } from "lucide-react";
+import { AnimatedMetric } from "@/components/AnimatedMetric";
 import { PageHeader } from "@/components/PageHeader";
 import { ResearchExplorer } from "@/components/ResearchExplorer";
 import { siteConfig } from "@/lib/portfolio-data";
@@ -68,7 +69,9 @@ export default function ResearchPage() {
             return (
               <div key={item.label} className="p-5 sm:p-6">
                 <div className="flex items-center justify-between">
-                  <p className="font-mono text-2xl font-semibold text-black">{item.value}</p>
+                  <p className="font-mono text-2xl font-semibold text-black">
+                    <AnimatedMetric value={item.value} />
+                  </p>
                   <Icon className="h-4 w-4 text-neutral-500" strokeWidth={1.6} aria-hidden="true" />
                 </div>
                 <p className="mt-1 font-mono text-[11px] tracking-wider text-black uppercase">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowUpRight, Play } from "lucide-react";
+import { Reveal } from "@/components/Reveal";
 import type { YouTubeVideoItem } from "@/lib/portfolio-data";
 
 export function VideoShowcaseGrid({ videos }: { videos: YouTubeVideoItem[] }) {
@@ -12,7 +13,13 @@ export function VideoShowcaseGrid({ videos }: { videos: YouTubeVideoItem[] }) {
       {videos.map((video, idx) => {
         const isPlaying = playingId === video.id;
         return (
-          <article key={video.id} className="flex flex-col justify-between bg-white">
+          <Reveal
+            key={video.id}
+            variant="scale"
+            delay={(idx % 2) * 80}
+            className="flex flex-col justify-between bg-white"
+          >
+          <article className="group flex h-full flex-col justify-between bg-white">
             {/* 16:9 YouTube Thumbnail / Inline Player */}
             <div className="relative aspect-video w-full overflow-hidden border-b border-neutral-200 bg-black">
               {isPlaying ? (
@@ -31,7 +38,7 @@ export function VideoShowcaseGrid({ videos }: { videos: YouTubeVideoItem[] }) {
                     src={`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`}
                     alt={video.title}
                     loading="lazy"
-                    className="h-full w-full object-cover opacity-90 transition-opacity hover:opacity-100"
+                    className="h-full w-full object-cover opacity-90 transition-opacity hover:opacity-100 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
                   />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/85 via-black/40 to-transparent px-4 py-3 font-mono text-[11px] tracking-wider text-white uppercase">
                     <span>
@@ -87,6 +94,7 @@ export function VideoShowcaseGrid({ videos }: { videos: YouTubeVideoItem[] }) {
               </div>
             </div>
           </article>
+          </Reveal>
         );
       })}
     </div>

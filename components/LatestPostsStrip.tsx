@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Calendar, Clock } from "lucide-react";
+import { Reveal } from "@/components/Reveal";
 import {
   INITIAL_BLOG_POSTS,
   blogService,
@@ -35,10 +36,15 @@ export function LatestPostsStrip() {
 
   return (
     <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
-      {posts.map((post) => (
-        <article
+      {posts.map((post, idx) => (
+        <Reveal
           key={post.id}
-          className="flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
+          variant="up"
+          delay={(idx % 2) * 75}
+          className="flex flex-col justify-between bg-white"
+        >
+        <article
+          className="group flex h-full flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
         >
           <div>
             {post.image ? (
@@ -49,7 +55,7 @@ export function LatestPostsStrip() {
                   src={post.image}
                   alt={post.title}
                   loading="lazy"
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
                 />
               </div>
             ) : null}
@@ -73,7 +79,11 @@ export function LatestPostsStrip() {
               </div>
               <h3 className="mt-4 text-lg font-semibold tracking-tight text-black sm:text-xl">
                 {PREBUILT_SLUGS.has(post.slug) ? (
-                  <Link href={`/blog/${post.slug}`} className="hover:underline underline-offset-4">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    prefetch={false}
+                    className="hover:underline underline-offset-4"
+                  >
                     {post.title}
                   </Link>
                 ) : (
@@ -91,6 +101,7 @@ export function LatestPostsStrip() {
             {PREBUILT_SLUGS.has(post.slug) ? (
               <Link
                 href={`/blog/${post.slug}`}
+                prefetch={false}
                 className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
               >
                 <span>Read Article</span>
@@ -107,6 +118,7 @@ export function LatestPostsStrip() {
             )}
           </div>
         </article>
+        </Reveal>
       ))}
     </div>
   );

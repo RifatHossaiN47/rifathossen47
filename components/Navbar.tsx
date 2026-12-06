@@ -31,6 +31,7 @@ export function Navbar() {
       <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5 py-2 sm:px-8">
         <Link
           href="/"
+          prefetch={false}
           aria-label="Md. Rifat Hossen Home"
           onClick={() => setMenuOpen(false)}
           className="inline-flex shrink-0 items-center gap-3 py-1 text-white transition-opacity hover:opacity-80"
@@ -78,13 +79,14 @@ export function Navbar() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch={false}
                     aria-current={isCurrent ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
                     className={cn(
                       "relative flex items-center justify-between py-3.5 font-mono text-xs tracking-[0.14em] uppercase transition-colors lg:inline-block lg:py-1",
                       isCurrent
                         ? "font-semibold text-white underline underline-offset-8 lg:no-underline lg:after:absolute lg:after:inset-x-0 lg:after:-bottom-1 lg:after:h-[2px] lg:after:bg-white"
-                        : "text-neutral-300 hover:text-white"
+                        : "text-neutral-300 hover:text-white lg:nav-slide-link"
                     )}
                   >
                     <span>{item.label}</span>

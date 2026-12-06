@@ -6,31 +6,41 @@ import { cn } from "@/lib/utils";
 export function TiltFrame({
   children,
   className,
+  tone = "light",
 }: {
   children: React.ReactNode;
   className?: string;
+  tone?: "light" | "dark";
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
+  const glareColor = tone === "dark" ? "rgba(255, 255, 255, 0.11)" : "rgba(0, 0, 0, 0.045)";
+
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    if (!ref.current) return;
+    const el = ref.current;
+    if (!el) return;
     if (
       !window.matchMedia("(pointer: fine)").matches ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return;
     }
-    const rect = ref.current.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
     const px = (e.clientX - rect.left) / Math.max(1, rect.width);
     const py = (e.clientY - rect.top) / Math.max(1, rect.height);
     const rotateY = (px - 0.5) * 6;
     const rotateX = (0.5 - py) * 6;
-    ref.current.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    el.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    el.dataset.hovering = "true";
   }
 
   function handleMouseLeave() {
-    if (!ref.current) return;
-    ref.current.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+    const el = ref.current;
+    if (!el) return;
+    el.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+    el.dataset.hovering = "false";
   }
 
   return (
@@ -38,12 +48,15 @@ export function TiltFrame({
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      data-hovering="false"
+      style={{ "--glare-color": glareColor } as React.CSSProperties}
       className={cn(
-        "motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out will-change-transform",
+        "tilt-spotlight motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out will-change-transform",
         className
       )}
     >
       {children}
+      <div className="tilt-glare" aria-hidden="true" />
     </div>
   );
 }

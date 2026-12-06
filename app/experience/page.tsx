@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { CertificationsPanel } from "@/components/CertificationsPanel";
 import { PageHeader } from "@/components/PageHeader";
+import { Reveal } from "@/components/Reveal";
 import {
   competitiveProgrammingPlatforms,
   educationList,
@@ -62,16 +63,16 @@ export default function ExperiencePage() {
       <nav aria-label="Dossier sections" className="border-b border-neutral-200 bg-[#FAFAFA]">
         <div className="mx-auto flex max-w-6xl flex-wrap gap-6 px-5 py-3 font-mono text-xs tracking-wider uppercase sm:px-8">
           <a href="#experience" className="text-neutral-600 hover:text-black">
-            01. Experience
+            <span aria-hidden="true" className="mr-1.5">💼</span>01. Experience
           </a>
           <a href="#education" className="text-neutral-600 hover:text-black">
-            02. Education
+            <span aria-hidden="true" className="mr-1.5">🎓</span>02. Education
           </a>
           <a href="#skills" className="text-neutral-600 hover:text-black">
-            03. Skills &amp; Algorithms
+            <span aria-hidden="true" className="mr-1.5">⚡</span>03. Skills &amp; Algorithms
           </a>
           <a href="#credentials" className="text-neutral-600 hover:text-black">
-            04. Leadership &amp; Certificates
+            <span aria-hidden="true" className="mr-1.5">🏅</span>04. Leadership &amp; Certificates
           </a>
         </div>
       </nav>
@@ -79,18 +80,21 @@ export default function ExperiencePage() {
       <div className="mx-auto max-w-6xl space-y-16 px-5 py-14 sm:px-8 sm:py-16">
         {/* 1. Ventures & Engineering Experience */}
         <section id="experience" aria-labelledby="exp-heading">
-          <div className="mb-6 border-b border-neutral-200 pb-4">
-            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-              01 // VENTURES &amp; ENGINEERING ROLES
-            </p>
-            <h2 id="exp-heading" className="mt-1 text-2xl font-semibold tracking-tight">
-              Work &amp; Founding History
-            </h2>
-          </div>
+          <Reveal variant="up">
+            <div className="mb-6 border-b border-neutral-200 pb-4">
+              <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+                01 // VENTURES &amp; ENGINEERING ROLES
+              </p>
+              <h2 id="exp-heading" className="mt-1 text-2xl font-semibold tracking-tight">
+                Work &amp; Founding History
+              </h2>
+            </div>
+          </Reveal>
 
           <div className="divide-y divide-neutral-200 border-t border-b border-neutral-200">
-            {experiences.map((exp) => (
-              <article key={exp.id} className="py-8">
+            {experiences.map((exp, idx) => (
+              <Reveal key={exp.id} variant="left" delay={idx * 70}>
+                <article className="py-8">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   <div className="lg:col-span-4">
                     <span className="border border-black bg-black px-2 py-0.5 font-mono text-[11px] tracking-wider text-white uppercase">
@@ -170,13 +174,15 @@ export default function ExperiencePage() {
                     </div>
                   </div>
                 </div>
-              </article>
+                </article>
+              </Reveal>
             ))}
           </div>
         </section>
 
         {/* 2. Education */}
-        <section id="education" aria-labelledby="edu-heading">
+        <Reveal variant="up">
+          <section id="education" aria-labelledby="edu-heading">
           <div className="mb-6 border-b border-neutral-200 pb-4">
             <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
               02 // ACADEMIC RECORD
@@ -217,54 +223,59 @@ export default function ExperiencePage() {
               </div>
             ))}
           </div>
-        </section>
+          </section>
+        </Reveal>
 
         {/* 3. Technical Stack & Competitive Programming */}
         <section id="skills" aria-labelledby="skills-heading" className="space-y-10">
-          <div className="border-b border-neutral-200 pb-4">
-            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-              03 // ENGINEERING STACK &amp; ALGORITHMS
-            </p>
-            <h2 id="skills-heading" className="mt-1 text-2xl font-semibold tracking-tight">
-              Technical Capabilities &amp; 500+ Problems Solved
-            </h2>
-            <p className="mt-1.5 font-mono text-xs text-neutral-600">
-              Verified across Codeforces (180+), LeetCode (150+), CodeChef 3-Star (120+), and additional online judges (50+).
-            </p>
-          </div>
+          <Reveal variant="up">
+            <div className="border-b border-neutral-200 pb-4">
+              <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+                03 // ENGINEERING STACK &amp; ALGORITHMS
+              </p>
+              <h2 id="skills-heading" className="mt-1 text-2xl font-semibold tracking-tight">
+                Technical Capabilities &amp; 500+ Problems Solved
+              </h2>
+              <p className="mt-1.5 font-mono text-xs text-neutral-600">
+                Verified across Codeforces (180+), LeetCode (150+), CodeChef 3-Star (120+), and additional online judges (50+).
+              </p>
+            </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 sm:grid-cols-2 lg:grid-cols-4">
-            {skillCategories.map((cat, idx) => {
-              const Icon = SKILL_ICONS[idx] ?? Terminal;
-              return (
-                <div key={cat.title} className="bg-white p-6">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-mono text-xs font-semibold tracking-wider text-black uppercase">
-                      {cat.title}
-                    </h3>
-                    <Icon className="h-4 w-4 text-neutral-500" strokeWidth={1.6} aria-hidden="true" />
+          <Reveal variant="up" delay={60}>
+            <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 sm:grid-cols-2 lg:grid-cols-4">
+              {skillCategories.map((cat, idx) => {
+                const Icon = SKILL_ICONS[idx] ?? Terminal;
+                return (
+                  <div key={cat.title} className="bg-white p-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-mono text-xs font-semibold tracking-wider text-black uppercase">
+                        {cat.title}
+                      </h3>
+                      <Icon className="h-4 w-4 text-neutral-500" strokeWidth={1.6} aria-hidden="true" />
+                    </div>
+                    <ul className="mt-4 space-y-2 text-sm text-neutral-700">
+                      {cat.skills.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="mt-4 space-y-2 text-sm text-neutral-700">
-                    {cat.skills.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-3">
             {competitiveProgrammingPlatforms.map((plat, idx) => {
               const Icon = CP_ICONS[idx] ?? Code2;
               return (
-                <a
-                  key={plat.name}
-                  href={plat.profileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA]"
-                >
+                <Reveal key={plat.name} variant="scale" delay={idx * 70} className="bg-white">
+                  <a
+                    href={plat.profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex h-full flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA]"
+                  >
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-2">
@@ -288,30 +299,34 @@ export default function ExperiencePage() {
                       </div>
                     ))}
                   </div>
-                </a>
+                    </a>
+                </Reveal>
               );
             })}
           </div>
 
-          <div className="border border-neutral-200 bg-[#FAFAFA] p-5">
-            <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
-              Core Algorithmic Domains
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {problemSolvingTopics.map((topic) => (
-                <span
-                  key={topic}
-                  className="border border-neutral-300 bg-white px-3 py-1 font-mono text-xs text-black"
-                >
-                  {topic}
-                </span>
-              ))}
+          <Reveal variant="up">
+            <div className="border border-neutral-200 bg-[#FAFAFA] p-5">
+              <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+                Core Algorithmic Domains
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {problemSolvingTopics.map((topic) => (
+                  <span
+                    key={topic}
+                    className="border border-neutral-300 bg-white px-3 py-1 font-mono text-xs text-black"
+                  >
+                    {topic}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          </Reveal>
         </section>
 
         {/* 4. Leadership & Certifications */}
-        <section id="credentials" aria-labelledby="cred-heading" className="space-y-10">
+        <Reveal variant="up">
+          <section id="credentials" aria-labelledby="cred-heading" className="space-y-10">
           <div className="border-b border-neutral-200 pb-4">
             <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
               04 // LEADERSHIP &amp; VERIFIED CREDENTIALS
@@ -366,7 +381,8 @@ export default function ExperiencePage() {
             </h3>
             <CertificationsPanel />
           </div>
-        </section>
+          </section>
+        </Reveal>
       </div>
     </>
   );

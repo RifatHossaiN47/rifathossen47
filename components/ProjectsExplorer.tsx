@@ -11,6 +11,13 @@ import { cn } from "@/lib/utils";
 
 const ARCHIVE_FILTERS: Array<"All" | ProjectCategory> = ["All", "Full-Stack", "AI & ML"];
 
+const FILTER_EMOJIS: Record<"All" | ProjectCategory, string> = {
+  All: "✨",
+  "Full-Stack": "🌐",
+  "AI & ML": "🤖",
+  "Mobile & IoT": "📱",
+};
+
 function ProjectLinksRow({ project }: { project: ProjectItem }) {
   const { links, title } = project;
 
@@ -135,10 +142,11 @@ export function ProjectsExplorer() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {flagship.map((project) => (
-            <TiltFrame key={project.id}>
-              <article className="group flex h-full flex-col justify-between border border-neutral-200 bg-white transition-colors hover:border-black">
-              <div>
+          {flagship.map((project, idx) => (
+            <Reveal key={project.id} variant="scale" delay={idx * 85} className="h-full">
+              <TiltFrame tone="light" className="h-full">
+                <article className="group flex h-full flex-col justify-between border border-neutral-200 bg-white transition-colors hover:border-black">
+                <div>
                 {/* Crisp 16:9 Live UI Preview */}
                 <div className="relative aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
                   <Image
@@ -222,64 +230,72 @@ export function ProjectsExplorer() {
                 <ProjectLinksRow project={project} />
               </div>
               </article>
-            </TiltFrame>
+              </TiltFrame>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* Tier 2: Selected Engineering & ML Archive */}
-      <Reveal>
       <section aria-labelledby="archive-heading">
-        <div className="mb-8 flex flex-col justify-between gap-4 border-b border-neutral-200 pb-5 sm:flex-row sm:items-end">
-          <div>
-            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-              02 // TIER 2 · SELECTED ARCHIVE
-            </p>
-            <h2
-              id="archive-heading"
-              className="mt-1.5 text-2xl font-semibold tracking-tight text-black sm:text-3xl"
-            >
-              Engineering &amp; ML Systems
-            </h2>
-          </div>
+        <Reveal variant="up">
+          <div className="mb-8 flex flex-col justify-between gap-4 border-b border-neutral-200 pb-5 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
+                02 // TIER 2 · SELECTED ARCHIVE
+              </p>
+              <h2
+                id="archive-heading"
+                className="mt-1.5 text-2xl font-semibold tracking-tight text-black sm:text-3xl"
+              >
+                Engineering &amp; ML Systems
+              </h2>
+            </div>
 
-          <div
-            role="group"
-            aria-label="Filter archive projects by category"
-            className="flex flex-wrap gap-2"
-          >
-            {ARCHIVE_FILTERS.map((cat) => {
-              const count =
-                cat === "All"
-                  ? archiveAll.length
-                  : archiveAll.filter((p) => p.category === cat).length;
-              const selected = filter === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setFilter(cat)}
-                  aria-pressed={selected}
-                  className={cn(
-                    "min-h-[38px] cursor-pointer border px-4 py-1.5 font-mono text-xs tracking-wider uppercase transition-colors",
-                    selected
-                      ? "border-black bg-black text-white"
-                      : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
-                  )}
-                >
-                  {cat} ({count})
-                </button>
-              );
-            })}
+            <div
+              role="group"
+              aria-label="Filter archive projects by category"
+              className="flex flex-wrap gap-2"
+            >
+              {ARCHIVE_FILTERS.map((cat) => {
+                const count =
+                  cat === "All"
+                    ? archiveAll.length
+                    : archiveAll.filter((p) => p.category === cat).length;
+                const selected = filter === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setFilter(cat)}
+                    aria-pressed={selected}
+                    className={cn(
+                      "min-h-[38px] cursor-pointer border px-4 py-1.5 font-mono text-xs tracking-wider uppercase transition-colors",
+                      selected
+                        ? "border-black bg-black text-white"
+                        : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
+                    )}
+                  >
+                    <span aria-hidden="true" className="mr-1.5">
+                      {FILTER_EMOJIS[cat]}
+                    </span>
+                    {cat} ({count})
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
-          {archive.map((project) => (
-            <article
+          {archive.map((project, idx) => (
+            <Reveal
               key={project.id}
-              className="group flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
+              variant="up"
+              delay={(idx % 2) * 80}
+              className="flex flex-col justify-between bg-white"
             >
+              <article className="group flex h-full flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]">
               <div>
                 <div className="relative aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
                   <Image
@@ -342,11 +358,11 @@ export function ProjectsExplorer() {
                 </div>
                 <ProjectLinksRow project={project} />
               </div>
-            </article>
+              </article>
+            </Reveal>
           ))}
         </div>
       </section>
-      </Reveal>
     </div>
   );
 }

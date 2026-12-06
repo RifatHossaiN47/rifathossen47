@@ -28,6 +28,7 @@ import { ADMIN_UID } from "@/lib/firebase";
 import {
   BLOG_CATEGORY_PRESETS,
   BLOG_COVER_PRESETS,
+  INITIAL_BLOG_POSTS,
   SLUG_REGEX,
   blogService,
   getCategoryBadgeEmoji,
@@ -37,6 +38,8 @@ import {
 } from "@/lib/blog-service";
 import { compressImageToDataUrl } from "@/lib/image-compress";
 import { cn } from "@/lib/utils";
+
+const PREBUILT_SLUGS = new Set(INITIAL_BLOG_POSTS.map((p) => p.slug));
 
 type DashboardTab = "articles" | "editor" | "comments";
 
@@ -375,6 +378,7 @@ export default function LabDashboardPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/blog"
+              prefetch={false}
               className="inline-flex min-h-[38px] items-center gap-1.5 border border-white/25 px-3.5 py-1.5 font-mono text-xs tracking-wider text-white uppercase hover:border-white"
             >
               <span>Live Journal</span>
@@ -477,13 +481,24 @@ export default function LabDashboardPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 border border-neutral-300 px-3 py-1.5 font-mono text-xs uppercase text-black hover:border-black"
-                    >
-                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>View</span>
-                    </Link>
+                    {PREBUILT_SLUGS.has(post.slug) ? (
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        prefetch={false}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 border border-neutral-300 px-3 py-1.5 font-mono text-xs uppercase text-black hover:border-black"
+                      >
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>View</span>
+                      </Link>
+                    ) : (
+                      <a
+                        href={`/blog/${post.slug}`}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 border border-neutral-300 px-3 py-1.5 font-mono text-xs uppercase text-black hover:border-black"
+                      >
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>View</span>
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleTogglePublish(post)}

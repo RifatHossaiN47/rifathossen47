@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Pause, Play } from "lucide-react";
 
 type Vec3 = [number, number, number];
 
@@ -31,8 +32,34 @@ for (let i = 0; i < VERTS.length; i++) {
   }
 }
 
+function subscribeReducedMotion(callback: () => void) {
+  const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function getReducedMotionServerSnapshot() {
+  return false;
+}
+
 export function Hero3DField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
+  const [manualPlaying, setManualPlaying] = useState<boolean | null>(null);
+  const isAnimating = manualPlaying !== null ? manualPlaying : !prefersReducedMotion;
+  const isAnimatingRef = useRef(isAnimating);
+
+  useEffect(() => {
+    isAnimatingRef.current = isAnimating;
+  }, [isAnimating]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -40,8 +67,6 @@ export function Hero3DField() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let reduceMotion = motionQuery.matches;
     let rafId = 0;
     let angleY = 0.45;
     let angleX = 0.35;
@@ -133,54 +158,65 @@ export function Hero3DField() {
     }
 
     function tick() {
-      if (!reduceMotion && !document.hidden) {
+      if (isAnimatingRef.current && !document.hidden) {
         angleY += 0.0028;
         angleX += 0.0011;
       }
       drawFrame();
-      if (!reduceMotion) {
+      if (isAnimatingRef.current) {
         rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
       }
     }
 
     function onPointerMove(e: MouseEvent) {
+      if (!isAnimatingRef.current) return;
       pointerX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
       pointerY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
     }
 
-    function onMotionChange(e: MediaQueryListEvent) {
-      reduceMotion = e.matches;
-      window.cancelAnimationFrame(rafId);
-      if (reduceMotion) {
-        drawFrame();
-      } else {
-        rafId = window.requestAnimationFrame(tick);
-      }
+    function onResize() {
+      resize();
+      drawFrame();
     }
 
     resize();
     drawFrame();
-    if (!reduceMotion) {
+    if (isAnimatingRef.current) {
       rafId = window.requestAnimationFrame(tick);
     }
 
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", onResize);
     window.addEventListener("mousemove", onPointerMove, { passive: true });
-    motionQuery.addEventListener("change", onMotionChange);
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("mousemove", onPointerMove);
-      motionQuery.removeEventListener("change", onMotionChange);
     };
-  }, []);
+  }, [isAnimating]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
+      />
+      <button
+        type="button"
+        onClick={() => setManualPlaying(!isAnimating)}
+        aria-label={isAnimating ? "Pause 3D wireframe animation" : "Play 3D wireframe animation"}
+        className="absolute right-5 bottom-3.5 z-20 inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 border border-white/20 bg-black/85 px-2.5 py-1 font-mono text-[10px] tracking-wider text-neutral-300 uppercase backdrop-blur-xs transition-colors hover:border-white hover:text-white"
+      >
+        {isAnimating ? (
+          <Pause className="h-3 w-3" aria-hidden="true" />
+        ) : (
+          <Play className="h-3 w-3" aria-hidden="true" />
+        )}
+        <span>{isAnimating ? "Pause 3D" : "Play 3D"}</span>
+      </button>
+    </>
   );
 }

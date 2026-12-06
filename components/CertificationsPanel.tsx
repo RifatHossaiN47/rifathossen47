@@ -17,6 +17,14 @@ const CATEGORIES: Array<"All" | CertificationItem["category"]> = [
   "Programming",
 ];
 
+const CERT_EMOJIS: Record<"All" | CertificationItem["category"], string> = {
+  All: "🏅",
+  Conferences: "🎤",
+  "Data & AI": "🤖",
+  Development: "💻",
+  Programming: "⚡",
+};
+
 export function CertificationsPanel() {
   const [category, setCategory] = useState<"All" | CertificationItem["category"]>("All");
 
@@ -75,6 +83,9 @@ export function CertificationsPanel() {
                   : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
               )}
             >
+              <span aria-hidden="true" className="mr-1.5">
+                {CERT_EMOJIS[cat]}
+              </span>
               {cat} ({count})
             </button>
           );

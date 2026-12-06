@@ -3,12 +3,18 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
+export type RevealVariant = "up" | "left" | "right" | "scale" | "clip";
+
 export function Reveal({
   children,
   className,
+  variant = "up",
+  delay = 0,
 }: {
   children: React.ReactNode;
   className?: string;
+  variant?: RevealVariant;
+  delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -16,7 +22,10 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      el.getBoundingClientRect().top < window.innerHeight * 0.96
+    ) {
       el.dataset.revealed = "true";
       return;
     }
@@ -31,7 +40,7 @@ export function Reveal({
           }
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.04, rootMargin: "0px 0px -20px 0px" }
     );
 
     observer.observe(el);
@@ -39,7 +48,13 @@ export function Reveal({
   }, []);
 
   return (
-    <div ref={ref} data-revealed="false" className={cn("reveal-item", className)}>
+    <div
+      ref={ref}
+      data-variant={variant}
+      data-revealed="false"
+      style={delay > 0 ? ({ "--reveal-delay": `${delay}ms` } as React.CSSProperties) : undefined}
+      className={cn("reveal-item", className)}
+    >
       {children}
     </div>
   );

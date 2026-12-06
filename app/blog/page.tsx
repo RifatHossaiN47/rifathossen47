@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock, Search } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { Reveal } from "@/components/Reveal";
 import {
   INITIAL_BLOG_POSTS,
   blogService,
@@ -99,7 +100,11 @@ export default function BlogPage() {
                       : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
                   )}
                 >
-                  {cat === "All" ? null : (
+                  {cat === "All" ? (
+                    <span aria-hidden="true" className="mr-1.5">
+                      ✨
+                    </span>
+                  ) : (
                     <span aria-hidden="true" className="mr-1.5">
                       {getCategoryBadgeEmoji(cat)}
                     </span>
@@ -155,9 +160,14 @@ export default function BlogPage() {
             {filteredPosts.map((post, idx) => {
               const showCover = Boolean(post.image) && !brokenImages[post.id];
               return (
-                <article
+                <Reveal
                   key={post.id}
-                  className="flex flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
+                  variant="up"
+                  delay={(idx % 2) * 75}
+                  className="flex flex-col justify-between bg-white"
+                >
+                <article
+                  className="group flex h-full flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]"
                 >
                   <div>
                     {showCover ? (
@@ -171,7 +181,7 @@ export default function BlogPage() {
                           onError={() =>
                             setBrokenImages((prev) => ({ ...prev, [post.id]: true }))
                           }
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
                         />
                       </div>
                     ) : null}
@@ -201,6 +211,7 @@ export default function BlogPage() {
                         {PREBUILT_SLUGS.has(post.slug) ? (
                           <Link
                             href={`/blog/${post.slug}`}
+                            prefetch={false}
                             className="hover:underline underline-offset-4"
                           >
                             {post.title}
@@ -238,6 +249,7 @@ export default function BlogPage() {
                     {PREBUILT_SLUGS.has(post.slug) ? (
                       <Link
                         href={`/blog/${post.slug}`}
+                        prefetch={false}
                         className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
                       >
                         <span>Read Full Article</span>
@@ -254,6 +266,7 @@ export default function BlogPage() {
                     )}
                   </div>
                 </article>
+                </Reveal>
               );
             })}
           </div>

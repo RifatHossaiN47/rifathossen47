@@ -46,6 +46,7 @@ export default function LabLoginPage() {
       <div className="mx-auto w-full max-w-5xl px-5 pt-6 sm:px-8">
         <Link
           href="/"
+          prefetch={false}
           className="inline-flex min-h-[40px] items-center gap-2 font-mono text-xs tracking-wider text-neutral-400 uppercase transition-colors hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -122,7 +123,6 @@ export default function LabLoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  aria-pressed={showPassword}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center text-neutral-400 hover:text-white"
                 >

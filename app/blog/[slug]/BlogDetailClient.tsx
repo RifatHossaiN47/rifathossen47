@@ -115,6 +115,7 @@ export default function BlogDetailClient() {
           </p>
           <Link
             href="/blog"
+            prefetch={false}
             className="mt-6 inline-flex min-h-[40px] items-center gap-2 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase hover:bg-neutral-800"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -132,6 +133,7 @@ export default function BlogDetailClient() {
         <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
           <Link
             href="/blog"
+            prefetch={false}
             className="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-neutral-400 uppercase transition-colors hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

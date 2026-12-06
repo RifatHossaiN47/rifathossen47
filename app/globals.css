@@ -72,6 +72,82 @@ select {
   outline-offset: 3px;
 }
 
+/* Scroll reading progress bar (scroll-progress-indicator guide) */
+.scroll-progress-bar {
+  position: fixed;
+  top: 4rem;
+  left: 0;
+  z-index: 45;
+  width: 100%;
+  height: 2px;
+  pointer-events: none;
+  background-color: #ffffff;
+  mix-blend-mode: difference;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-scroll-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress-bar {
+      animation: grow-scroll-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* Smooth page-enter route transition (compositor-safe, motion-gated) */
+.page-enter {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes page-enter-fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .page-enter {
+    animation: page-enter-fade 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Desktop nav hairline underline slide */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-slide-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -4px;
+    height: 1px;
+    background-color: currentColor;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-slide-link:hover::after,
+  .nav-slide-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
 /* Restrained architectural hover cue */
 .arrow-nudge {
   transition: color 180ms ease;
@@ -255,33 +331,137 @@ select {
   text-align: center;
 }
 
-/* Native top-layer modal dialog styling + scroll containment (modern-web-guidance) */
+/* Native top-layer modal dialog styling, scroll containment & entry/exit motion */
 dialog:modal {
   overscroll-behavior: contain;
 }
 
-dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(4px);
-  overflow: hidden;
-  overscroll-behavior: contain;
+dialog.studio-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
 }
 
-/* Smooth architectural scroll reveal gated cleanly behind prefers-reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.studio-dialog {
+    transform: scale(0.95) translateY(8px);
+  }
+}
+
+dialog.studio-dialog::backdrop {
+  background-color: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+:is(dialog.studio-dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1) translateY(0);
+
+    @starting-style {
+      transform: scale(0.95) translateY(8px);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 0.82);
+    backdrop-filter: blur(4px);
+
+    @starting-style {
+      background-color: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.studio-dialog,
+  dialog.studio-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+/* Interactive monochrome cursor spotlight for TiltFrame */
+.tilt-spotlight {
+  position: relative;
+}
+
+.tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .tilt-glare {
+    background: radial-gradient(
+      280px circle at var(--mx, 50%) var(--my, 50%),
+      var(--glare-color, rgba(0, 0, 0, 0.045)),
+      transparent 72%
+    );
+  }
+
+  .tilt-spotlight[data-hovering="true"] .tilt-glare {
+    opacity: 1;
+  }
+}
+
+/* Varied multi-style scroll-reveal choreography gated cleanly behind prefers-reduced-motion */
 .reveal-item {
   opacity: 1;
   transform: none;
+  clip-path: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .reveal-item {
     opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-property: opacity, transform, clip-path;
+    transition-duration: 540ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
   }
+
+  .reveal-item[data-variant="up"] {
+    transform: translateY(18px);
+  }
+
+  .reveal-item[data-variant="left"] {
+    transform: translateX(-22px);
+  }
+
+  .reveal-item[data-variant="right"] {
+    transform: translateX(22px);
+  }
+
+  .reveal-item[data-variant="scale"] {
+    transform: scale(0.96);
+  }
+
+  .reveal-item[data-variant="clip"] {
+    clip-path: inset(0 0 18% 0);
+    transform: translateY(10px);
+  }
+
   .reveal-item[data-revealed="true"] {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+    clip-path: inset(0 0 0 0);
   }
 }

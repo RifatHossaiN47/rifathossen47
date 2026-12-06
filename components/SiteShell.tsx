@@ -1,8 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { BackToTop } from "@/components/BackToTop";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { ScrollProgress } from "@/components/ScrollProgress";
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -15,10 +17,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Navbar />
+      <ScrollProgress />
       <main id="main-content" className="min-h-[calc(100vh-4rem)] bg-white text-black">
-        {children}
+        <div key={pathname} className="page-enter">
+          {children}
+        </div>
       </main>
       <Footer />
+      <BackToTop />
     </>
   );
 }
