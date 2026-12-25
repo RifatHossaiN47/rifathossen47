@@ -29,14 +29,14 @@ export function BackToTop() {
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
       className={cn(
-        "fixed right-5 bottom-5 z-40 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 border border-black bg-black px-3 py-1.5 font-mono text-[11px] font-medium tracking-wider text-white uppercase shadow-lg transition-all duration-200 hover:bg-neutral-800 focus-visible:outline-black",
+        "fixed right-4 bottom-4 z-40 inline-flex h-10 w-10 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-slate-800 bg-[#090B10]/90 text-xs font-medium text-white shadow-lg backdrop-blur-xs transition-all duration-200 hover:border-blue-500 hover:bg-blue-600 sm:h-auto sm:w-auto sm:px-3.5 sm:py-2",
         visible
           ? "pointer-events-auto translate-y-0 opacity-100"
           : "pointer-events-none translate-y-2 opacity-0"
       )}
     >
-      <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-      <span>Top</span>
+      <ArrowUp className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+      <span className="hidden sm:inline">Top</span>
     </button>
   );
 }

@@ -116,7 +116,7 @@ export function Hero3DField() {
       const ax = angleX + pointerY * 0.25;
       const ay = angleY + pointerX * 0.35;
 
-      // Outer geodesic icosahedron
+      // Outer geodesic icosahedron — subtle Cobalt-tinted architectural wireframe
       const pts = VERTS.map((v) => project(v, ax, ay, cx, cy, radius));
 
       ctx.lineWidth = 1;
@@ -124,8 +124,8 @@ export function Hero3DField() {
         const pA = pts[a];
         const pB = pts[b];
         const avgZ = (pA.z + pB.z) * 0.5;
-        const alpha = Math.max(0.05, Math.min(0.26, 0.16 - avgZ * 0.08));
-        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+        const alpha = Math.max(0.03, Math.min(0.16, 0.1 - avgZ * 0.05));
+        ctx.strokeStyle = `rgba(96, 165, 250, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(pA.x, pA.y);
         ctx.lineTo(pB.x, pB.y);
@@ -138,7 +138,7 @@ export function Hero3DField() {
         [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
       ];
       const innerPts = innerRaw.map((v) => project(v, -ax * 1.1, -ay * 1.2, cx, cy, innerScale));
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.11)";
       for (let i = 0; i < innerPts.length; i++) {
         for (let j = i + 1; j < innerPts.length; j++) {
           if (Math.floor(i / 2) === Math.floor(j / 2)) continue;
@@ -149,11 +149,13 @@ export function Hero3DField() {
         }
       }
 
-      // Glowing monochrome vertex nodes
+      // Restrained Cobalt-white vertex nodes
       for (const p of pts) {
-        const alpha = Math.max(0.15, Math.min(0.7, 0.42 - p.z * 0.22));
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-        ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+        const alpha = Math.max(0.1, Math.min(0.45, 0.28 - p.z * 0.14));
+        ctx.fillStyle = `rgba(147, 197, 253, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.75, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 
@@ -208,7 +210,7 @@ export function Hero3DField() {
         type="button"
         onClick={() => setManualPlaying(!isAnimating)}
         aria-label={isAnimating ? "Pause 3D wireframe animation" : "Play 3D wireframe animation"}
-        className="absolute right-5 bottom-3.5 z-20 inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 border border-white/20 bg-black/85 px-2.5 py-1 font-mono text-[10px] tracking-wider text-neutral-300 uppercase backdrop-blur-xs transition-colors hover:border-white hover:text-white"
+        className="absolute right-5 bottom-3.5 z-20 inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#090B10]/85 px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur-xs transition-colors hover:border-blue-400/50 hover:text-white"
       >
         {isAnimating ? (
           <Pause className="h-3 w-3" aria-hidden="true" />

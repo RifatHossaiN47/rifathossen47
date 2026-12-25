@@ -49,7 +49,7 @@ export function AnimatedMetric({
     const runCount = () => {
       if (started || !el) return;
       started = true;
-      const duration = 680;
+      const duration = 450;
       const start = performance.now();
 
       const step = (now: number) => {

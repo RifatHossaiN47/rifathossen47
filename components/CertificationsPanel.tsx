@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, FileCheck2, Github, ShieldCheck } from "lucide-react";
+import {
+  ArrowUpRight,
+  Award,
+  Brain,
+  Code2,
+  FileCheck2,
+  Github,
+  Laptop,
+  Mic,
+  ShieldCheck,
+} from "lucide-react";
 import {
   CERTIFICATIONS_REPO_URL,
   certificationsList,
@@ -17,12 +27,19 @@ const CATEGORIES: Array<"All" | CertificationItem["category"]> = [
   "Programming",
 ];
 
-const CERT_EMOJIS: Record<"All" | CertificationItem["category"], string> = {
-  All: "🏅",
-  Conferences: "🎤",
-  "Data & AI": "🤖",
-  Development: "💻",
-  Programming: "⚡",
+const CERT_ICONS = {
+  All: Award,
+  Conferences: Mic,
+  "Data & AI": Brain,
+  Development: Laptop,
+  Programming: Code2,
+} as const;
+
+const CERT_BADGE_TONE: Record<CertificationItem["category"], string> = {
+  Conferences: "border-amber-200 bg-amber-50 text-amber-800",
+  "Data & AI": "border-violet-200 bg-violet-50 text-violet-700",
+  Development: "border-blue-200 bg-blue-50 text-blue-700",
+  Programming: "border-teal-200 bg-teal-50 text-teal-800",
 };
 
 export function CertificationsPanel() {
@@ -36,22 +53,22 @@ export function CertificationsPanel() {
   return (
     <div className="space-y-6">
       {/* Top Verification Repository Banner */}
-      <div className="flex flex-col items-start justify-between gap-4 border border-black bg-[#FAFAFA] p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-5 sm:flex-row sm:items-center">
         <div>
-          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-600 uppercase">
-            <ShieldCheck className="h-3.5 w-3.5 text-black" aria-hidden="true" />
-            <span>VERIFIABLE CREDENTIAL REPOSITORY</span>
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-emerald-800 uppercase">
+            <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <span>Verifiable Credential Repository</span>
           </p>
-          <p className="mt-1 text-sm text-neutral-800">
+          <p className="mt-1 text-sm text-slate-700">
             Every certificate PDF, IEEE/Springer presentation proof, and leadership appointment
-            letter is publicly hosted for third-party verification.
+            letter is publicly hosted on GitHub for instant third-party verification.
           </p>
         </div>
         <a
           href={CERTIFICATIONS_REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-2 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:bg-neutral-800"
+          className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-600"
         >
           <Github className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Verify All on GitHub</span>
@@ -70,6 +87,7 @@ export function CertificationsPanel() {
               ? certificationsList.length
               : certificationsList.filter((c) => c.category === cat).length;
           const selected = category === cat;
+          const Icon = CERT_ICONS[cat];
           return (
             <button
               key={cat}
@@ -77,55 +95,57 @@ export function CertificationsPanel() {
               onClick={() => setCategory(cat)}
               aria-pressed={selected}
               className={cn(
-                "min-h-[36px] cursor-pointer border px-3.5 py-1.5 font-mono text-xs tracking-wider uppercase transition-colors",
+                "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
                 selected
-                  ? "border-black bg-black text-white"
-                  : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
+                  ? "border-blue-600 bg-blue-600 text-white shadow-xs"
+                  : "border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-700"
               )}
             >
-              <span aria-hidden="true" className="mr-1.5">
-                {CERT_EMOJIS[cat]}
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {cat} ({count})
               </span>
-              {cat} ({count})
             </button>
           );
         })}
       </div>
 
-      <div className="divide-y divide-neutral-200 border border-neutral-200 bg-white">
+      <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
         {items.map((cert) => (
           <div
             key={`${cert.name}-${cert.year}`}
-            className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:px-6"
+            className="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:px-6"
           >
             <div>
-              <p className="text-sm font-medium text-black">{cert.name}</p>
-              <p className="mt-0.5 font-mono text-xs text-neutral-600">{cert.issuer}</p>
+              <p className="text-sm font-semibold text-slate-900">{cert.name}</p>
+              <p className="mt-0.5 text-xs text-slate-600">{cert.issuer}</p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               {cert.score ? (
-                <span className="border border-neutral-300 px-2 py-0.5 text-black">
+                <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-900">
                   Score: {cert.score}
                 </span>
               ) : null}
               {cert.verifyId ? (
-                <span className="border border-neutral-300 px-2 py-0.5 text-neutral-600">
+                <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-600">
                   ID: {cert.verifyId}
                 </span>
               ) : null}
-              <span className="border border-neutral-300 bg-[#FAFAFA] px-2 py-0.5 text-neutral-700">
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${CERT_BADGE_TONE[cert.category]}`}
+              >
                 {cert.category}
               </span>
-              <span className="border border-black bg-black px-2 py-0.5 text-white">
+              <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-800">
                 {cert.year}
               </span>
               <a
                 href={cert.verifyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex min-h-[30px] items-center gap-1.5 border border-black bg-white px-2.5 py-0.5 text-[11px] font-medium text-black transition-colors hover:bg-black hover:text-white"
+                className="group inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-100"
               >
-                <FileCheck2 className="h-3 w-3" aria-hidden="true" />
+                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Verify PDF</span>
                 <span className="sr-only"> for {cert.name}</span>
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

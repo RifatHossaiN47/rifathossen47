@@ -13,10 +13,34 @@ export const metadata: Metadata = {
 };
 
 const RESEARCH_HIGHLIGHTS = [
-  { value: "06", label: "Peer-Reviewed Papers", detail: "Springer Nature & IEEE", Icon: BookOpen },
-  { value: "01", label: "Scopus Q2 Journal", detail: "SN Computer Science (2026)", Icon: Sparkles },
-  { value: "02", label: "First-Author IEEE", detail: "ECCE 2025 & ICCIT 2025", Icon: Award },
-  { value: "01", label: "Corresponding Author", detail: "IEEE SPICSCON 2025", Icon: FileCheck2 },
+  {
+    value: "06",
+    label: "Peer-Reviewed Papers",
+    detail: "Springer Nature & IEEE",
+    Icon: BookOpen,
+    iconBox: "border-blue-200 bg-blue-50 text-blue-700",
+  },
+  {
+    value: "01",
+    label: "Scopus Q2 Journal",
+    detail: "SN Computer Science (2026)",
+    Icon: Sparkles,
+    iconBox: "border-amber-200 bg-amber-50 text-amber-800",
+  },
+  {
+    value: "02",
+    label: "First-Author IEEE",
+    detail: "ECCE 2025 & ICCIT 2025",
+    Icon: Award,
+    iconBox: "border-sky-200 bg-sky-50 text-sky-800",
+  },
+  {
+    value: "01",
+    label: "Corresponding Author",
+    detail: "IEEE SPICSCON 2025",
+    Icon: FileCheck2,
+    iconBox: "border-teal-200 bg-teal-50 text-teal-800",
+  },
 ] as const;
 
 export default function ResearchPage() {
@@ -25,16 +49,16 @@ export default function ResearchPage() {
   return (
     <>
       <PageHeader
-        eyebrow="02 // PEER-REVIEWED RESEARCH"
+        eyebrow="Peer-Reviewed Research"
         title="Publications & Citations"
-        subtitle="Six peer-reviewed papers in Springer Nature and IEEE alongside foundational work in low-resource Bengali NLP, explainable computer vision (Grad-CAM / SHAP), and multimodal deep learning."
+        subtitle="Six peer-reviewed papers in Springer Nature and IEEE plus one DOI-indexed academic research poster across Bengali NLP, explainable computer vision (Grad-CAM / SHAP), and multimodal deep learning."
         actions={
           <div className="flex flex-wrap gap-2.5">
             <a
               href={social.scholar}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-white bg-white px-4 py-2 font-mono text-xs font-semibold tracking-wider text-black uppercase transition-colors hover:bg-neutral-200"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-500"
             >
               <span>Google Scholar</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -43,7 +67,7 @@ export default function ResearchPage() {
               href={social.researchgate}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-white/25 px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/20 bg-white/8 px-4 py-2 text-xs font-medium text-white transition-colors hover:border-blue-400 hover:bg-white/15"
             >
               <span>ResearchGate</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -52,7 +76,7 @@ export default function ResearchPage() {
               href={social.orcid}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-white/25 px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/20 bg-white/8 px-4 py-2 text-xs font-medium text-white transition-colors hover:border-blue-400 hover:bg-white/15"
             >
               <span>ORCID</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -61,23 +85,31 @@ export default function ResearchPage() {
         }
       />
 
-      {/* 4-Column Research Impact Telemetry Strip */}
-      <section aria-label="Research output summary" className="border-b border-neutral-200 bg-[#FAFAFA]">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-y divide-neutral-200 border-x border-neutral-200 lg:grid-cols-4 lg:divide-y-0">
+      {/* 4-Column Research Impact Summary */}
+      <section aria-label="Research output summary" className="border-b border-slate-200 bg-[#F8FAFC]">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-5 py-8 sm:px-8 lg:grid-cols-4">
           {RESEARCH_HIGHLIGHTS.map((item) => {
             const Icon = item.Icon;
             return (
-              <div key={item.label} className="p-5 sm:p-6">
-                <div className="flex items-center justify-between">
-                  <p className="font-mono text-2xl font-semibold text-black">
+              <div
+                key={item.label}
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-mono text-2xl font-semibold text-slate-900">
                     <AnimatedMetric value={item.value} />
                   </p>
-                  <Icon className="h-4 w-4 text-neutral-500" strokeWidth={1.6} aria-hidden="true" />
+                  <span
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border ${item.iconBox}`}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-4 w-4" strokeWidth={1.75} />
+                  </span>
                 </div>
-                <p className="mt-1 font-mono text-[11px] tracking-wider text-black uppercase">
+                <p className="mt-2 text-xs font-semibold text-slate-900 sm:text-sm">
                   {item.label}
                 </p>
-                <p className="mt-0.5 text-xs text-neutral-600">{item.detail}</p>
+                <p className="mt-0.5 text-xs text-slate-600">{item.detail}</p>
               </div>
             );
           })}

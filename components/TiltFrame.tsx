@@ -14,7 +14,8 @@ export function TiltFrame({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  const glareColor = tone === "dark" ? "rgba(255, 255, 255, 0.11)" : "rgba(0, 0, 0, 0.045)";
+  const glareColor =
+    tone === "dark" ? "rgba(96, 165, 250, 0.14)" : "rgba(37, 99, 235, 0.055)";
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const el = ref.current;

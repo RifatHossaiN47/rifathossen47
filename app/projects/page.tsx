@@ -15,17 +15,17 @@ export default function ProjectsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="01 // SYSTEMS & ENGINEERING"
-        title="Projects & Platforms"
+        eyebrow="Systems & Engineering"
+        title="Projects & Live Platforms"
         subtitle="Ten curated production systems and research prototypes spanning local-first EdTech operating systems, edge PDF security, real-time IoT telemetry, and clinical multimodal AI."
         actions={
           <Link
             href="/research"
             prefetch={false}
-            className="inline-flex min-h-[40px] items-center gap-2 border border-white/25 px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-black"
+            className="group inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-blue-400 hover:bg-blue-600"
           >
-            <span>View Papers</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>View Research Papers</span>
+            <ArrowRight className="arrow-nudge h-4 w-4" aria-hidden="true" />
           </Link>
         }
       />

@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
-import { Check, Send } from "lucide-react";
+import { AlertCircle, CheckCircle2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { siteConfig } from "@/lib/portfolio-data";
+import { cn } from "@/lib/utils";
 
 interface FormFields {
   name: string;
@@ -46,6 +47,7 @@ export function ContactForm() {
   }
 
   function handleBlur(key: keyof FormFields) {
+    if (!fields[key].trim() && !errors[key]) return;
     const msg = validateField(key, fields[key]);
     setErrors((prev) => ({ ...prev, [key]: msg }));
   }
@@ -122,41 +124,58 @@ export function ContactForm() {
     }
   }
 
+  const inputBaseClass =
+    "min-h-[48px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none";
+
   return (
-    <div className="border border-neutral-200 bg-white p-6 sm:p-8">
-      <div className="border-b border-neutral-200 pb-4">
-        <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-          DIRECT DISPATCH
+    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+      <div className="border-b border-slate-200 pb-4">
+        <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
+          Direct Dispatch
         </p>
-        <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-black">
+        <h2
+          id="contact-form-heading"
+          className="mt-1 text-xl font-semibold tracking-tight text-slate-900"
+        >
           Send a Message
         </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Messages arrive straight in my inbox. Typical response time is within 24 hours.
+        </p>
       </div>
 
       {sent ? (
         <div
           role="status"
           aria-live="polite"
-          className="mt-6 flex items-start gap-3 border border-black bg-[#FAFAFA] p-4 font-mono text-xs text-black"
+          className="mt-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
         >
-          <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <CheckCircle2
+            className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+            aria-hidden="true"
+          />
           <div>
-            <p className="font-semibold uppercase tracking-wider">Message Sent</p>
-            <p className="mt-1 text-neutral-600">
+            <p className="font-semibold">Message Sent</p>
+            <p className="mt-0.5 text-xs text-emerald-800">
               Thank you for writing. Your note has been delivered to {siteConfig.personal.email}.
             </p>
           </div>
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+      <form
+        onSubmit={handleSubmit}
+        aria-labelledby="contact-form-heading"
+        noValidate
+        className="mt-6 space-y-5"
+      >
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label
               htmlFor="contact-name"
-              className="mb-1.5 block font-mono text-xs tracking-wider text-black uppercase"
+              className="mb-1.5 block text-xs font-semibold text-slate-800"
             >
-              Full Name <span aria-hidden="true">*</span>
+              Full Name <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
               ref={nameRef}
@@ -164,6 +183,7 @@ export function ContactForm() {
               name="name"
               type="text"
               autoComplete="name"
+              enterKeyHint="next"
               required
               value={fields.name}
               onChange={(e) => handleChange("name", e.target.value)}
@@ -171,11 +191,20 @@ export function ContactForm() {
               aria-invalid={errors.name ? "true" : undefined}
               aria-describedby={errors.name ? "contact-name-error" : undefined}
               placeholder="Your name"
-              className="min-h-[48px] w-full border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-black placeholder:text-neutral-400 focus:border-black focus:outline-none"
+              className={cn(
+                inputBaseClass,
+                errors.name
+                  ? "border-red-500 focus:border-red-600"
+                  : "border-slate-300 focus:border-blue-600"
+              )}
             />
             {errors.name ? (
-              <p id="contact-name-error" className="mt-1.5 font-mono text-xs text-black">
-                {errors.name}
+              <p
+                id="contact-name-error"
+                className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-700"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{errors.name}</span>
               </p>
             ) : null}
           </div>
@@ -183,9 +212,9 @@ export function ContactForm() {
           <div>
             <label
               htmlFor="contact-email"
-              className="mb-1.5 block font-mono text-xs tracking-wider text-black uppercase"
+              className="mb-1.5 block text-xs font-semibold text-slate-800"
             >
-              Email Address <span aria-hidden="true">*</span>
+              Email Address <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <input
               ref={emailRef}
@@ -196,6 +225,7 @@ export function ContactForm() {
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
+              enterKeyHint="next"
               required
               value={fields.email}
               onChange={(e) => handleChange("email", e.target.value)}
@@ -203,11 +233,20 @@ export function ContactForm() {
               aria-invalid={errors.email ? "true" : undefined}
               aria-describedby={errors.email ? "contact-email-error" : undefined}
               placeholder="you@domain.com"
-              className="min-h-[48px] w-full border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-black placeholder:text-neutral-400 focus:border-black focus:outline-none"
+              className={cn(
+                inputBaseClass,
+                errors.email
+                  ? "border-red-500 focus:border-red-600"
+                  : "border-slate-300 focus:border-blue-600"
+              )}
             />
             {errors.email ? (
-              <p id="contact-email-error" className="mt-1.5 font-mono text-xs text-black">
-                {errors.email}
+              <p
+                id="contact-email-error"
+                className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-700"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{errors.email}</span>
               </p>
             ) : null}
           </div>
@@ -216,15 +255,16 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-subject"
-            className="mb-1.5 block font-mono text-xs tracking-wider text-black uppercase"
+            className="mb-1.5 block text-xs font-semibold text-slate-800"
           >
-            Subject <span aria-hidden="true">*</span>
+            Subject <span className="text-red-600" aria-hidden="true">*</span>
           </label>
           <input
             ref={subjectRef}
             id="contact-subject"
             name="subject"
             type="text"
+            enterKeyHint="next"
             required
             value={fields.subject}
             onChange={(e) => handleChange("subject", e.target.value)}
@@ -232,11 +272,20 @@ export function ContactForm() {
             aria-invalid={errors.subject ? "true" : undefined}
             aria-describedby={errors.subject ? "contact-subject-error" : undefined}
             placeholder="Research collaboration, engineering inquiry, or advisory"
-            className="min-h-[48px] w-full border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-black placeholder:text-neutral-400 focus:border-black focus:outline-none"
+            className={cn(
+              inputBaseClass,
+              errors.subject
+                ? "border-red-500 focus:border-red-600"
+                : "border-slate-300 focus:border-blue-600"
+            )}
           />
           {errors.subject ? (
-            <p id="contact-subject-error" className="mt-1.5 font-mono text-xs text-black">
-              {errors.subject}
+            <p
+              id="contact-subject-error"
+              className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-700"
+            >
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{errors.subject}</span>
             </p>
           ) : null}
         </div>
@@ -244,15 +293,15 @@ export function ContactForm() {
         <div>
           <label
             htmlFor="contact-message"
-            className="mb-1.5 block font-mono text-xs tracking-wider text-black uppercase"
+            className="mb-1.5 block text-xs font-semibold text-slate-800"
           >
-            Message <span aria-hidden="true">*</span>
+            Message <span className="text-red-600" aria-hidden="true">*</span>
           </label>
           <textarea
             ref={messageRef}
             id="contact-message"
             name="message"
-            rows={5}
+            rows={4}
             required
             minLength={10}
             value={fields.message}
@@ -261,11 +310,20 @@ export function ContactForm() {
             aria-invalid={errors.message ? "true" : undefined}
             aria-describedby={errors.message ? "contact-message-error" : undefined}
             placeholder="Write your message clearly..."
-            className="w-full border border-neutral-300 bg-white px-3.5 py-3 text-sm leading-relaxed text-black placeholder:text-neutral-400 focus:border-black focus:outline-none"
+            className={cn(
+              "w-full rounded-lg border bg-white px-3.5 py-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none",
+              errors.message
+                ? "border-red-500 focus:border-red-600"
+                : "border-slate-300 focus:border-blue-600"
+            )}
           />
           {errors.message ? (
-            <p id="contact-message-error" className="mt-1.5 font-mono text-xs text-black">
-              {errors.message}
+            <p
+              id="contact-message-error"
+              className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-700"
+            >
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{errors.message}</span>
             </p>
           ) : null}
         </div>
@@ -274,9 +332,9 @@ export function ContactForm() {
           <button
             type="submit"
             disabled={isSending}
-            className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 border border-black bg-black px-6 py-2.5 font-mono text-xs font-medium tracking-wider text-white uppercase transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            <Send className="h-4 w-4" aria-hidden="true" />
             <span>{isSending ? "Sending..." : "Send Message"}</span>
           </button>
         </div>

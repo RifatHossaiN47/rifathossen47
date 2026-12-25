@@ -2,33 +2,48 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowUpRight, Download, Figma, Github, Server } from "lucide-react";
+import {
+  ArrowUpRight,
+  Brain,
+  Download,
+  Figma,
+  Github,
+  Globe,
+  Layers,
+  Server,
+  Smartphone,
+} from "lucide-react";
 import { ProjectIconTile } from "@/components/PortfolioIcons";
 import { Reveal } from "@/components/Reveal";
 import { TiltFrame } from "@/components/TiltFrame";
 import { projects, type ProjectCategory, type ProjectItem } from "@/lib/portfolio-data";
+import {
+  getProjectCategoryBadgeClass,
+  getProjectStatusBadgeClass,
+  isLiveStatus,
+} from "@/lib/ui-tones";
 import { cn } from "@/lib/utils";
 
 const ARCHIVE_FILTERS: Array<"All" | ProjectCategory> = ["All", "Full-Stack", "AI & ML"];
 
-const FILTER_EMOJIS: Record<"All" | ProjectCategory, string> = {
-  All: "✨",
-  "Full-Stack": "🌐",
-  "AI & ML": "🤖",
-  "Mobile & IoT": "📱",
-};
+const FILTER_ICONS = {
+  All: Layers,
+  "Full-Stack": Globe,
+  "AI & ML": Brain,
+  "Mobile & IoT": Smartphone,
+} as const;
 
 function ProjectLinksRow({ project }: { project: ProjectItem }) {
   const { links, title } = project;
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-2.5">
+    <div className="mt-5 flex flex-wrap items-center gap-2">
       {links.live ? (
         <a
           href={links.live}
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex min-h-[38px] items-center gap-1.5 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:bg-neutral-800"
+          className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
         >
           <span>Launch System</span>
           <span className="sr-only"> ({title})</span>
@@ -41,7 +56,7 @@ function ProjectLinksRow({ project }: { project: ProjectItem }) {
           href={links.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:border-blue-500 hover:bg-blue-50/50 hover:text-blue-700"
         >
           <Github className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Source</span>
@@ -54,10 +69,11 @@ function ProjectLinksRow({ project }: { project: ProjectItem }) {
           href={links.githubFrontend}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:border-blue-500 hover:bg-blue-50/50 hover:text-blue-700"
         >
           <Github className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Client</span>
+          <span className="sr-only"> ({title})</span>
         </a>
       ) : null}
 
@@ -66,10 +82,11 @@ function ProjectLinksRow({ project }: { project: ProjectItem }) {
           href={links.githubBackend}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:border-blue-500 hover:bg-blue-50/50 hover:text-blue-700"
         >
           <Github className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Backend</span>
+          <span className="sr-only"> ({title})</span>
         </a>
       ) : null}
 
@@ -78,10 +95,11 @@ function ProjectLinksRow({ project }: { project: ProjectItem }) {
           href={links.api}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:border-blue-500 hover:bg-blue-50/50 hover:text-blue-700"
         >
           <Server className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Live API</span>
+          <span className="sr-only"> ({title})</span>
         </a>
       ) : null}
 
@@ -90,10 +108,11 @@ function ProjectLinksRow({ project }: { project: ProjectItem }) {
           href={links.figma}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 transition-colors hover:border-blue-500 hover:bg-blue-50/50 hover:text-blue-700"
         >
           <Figma className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Figma</span>
+          <span className="sr-only"> ({title})</span>
         </a>
       ) : null}
 
@@ -102,10 +121,11 @@ function ProjectLinksRow({ project }: { project: ProjectItem }) {
           href={links.download}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-3.5 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-100"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           <span>APK v5.0</span>
+          <span className="sr-only"> ({title})</span>
         </a>
       ) : null}
     </div>
@@ -124,129 +144,143 @@ export function ProjectsExplorer() {
     <div className="space-y-16">
       {/* Tier 1: Flagship Production Systems */}
       <section aria-labelledby="flagship-heading">
-        <div className="mb-8 flex flex-col justify-between gap-2 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-2 border-b border-slate-200 pb-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-              01 // TIER 1 · LIVE PRODUCTION SYSTEMS
+            <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
+              Tier 1 &middot; Live Production Systems
             </p>
             <h2
               id="flagship-heading"
-              className="mt-1.5 text-2xl font-semibold tracking-tight text-black sm:text-3xl"
+              className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
             >
               Flagship Platforms
             </h2>
           </div>
-          <p className="font-mono text-xs text-neutral-600">
-            {flagship.length} Active Edge &amp; Applied AI Systems
-          </p>
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span>{flagship.length} Active Live Systems</span>
+          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {flagship.map((project, idx) => (
-            <Reveal key={project.id} variant="scale" delay={idx * 85} className="h-full">
-              <TiltFrame tone="light" className="h-full">
-                <article className="group flex h-full flex-col justify-between border border-neutral-200 bg-white transition-colors hover:border-black">
-                <div>
-                {/* Crisp 16:9 Live UI Preview */}
-                <div className="relative aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
-                  <Image
-                    src={project.image}
-                    alt={`${project.title} interface preview`}
-                    width={960}
-                    height={540}
-                    className="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
-                  />
-                </div>
-
-                <div className="p-6 sm:p-8">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
-                      {project.index} {"//"} {project.category}
-                    </span>
-                    <span className="border border-black bg-black px-2.5 py-0.5 font-mono text-[11px] tracking-wider text-white uppercase">
-                      {project.status}
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex items-center gap-3">
-                    {project.logo ? (
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] p-1">
+          {flagship.map((project, idx) => {
+            const live = isLiveStatus(project.status);
+            return (
+              <Reveal key={project.id} variant="scale" delay={idx * 75} className="h-full">
+                <TiltFrame tone="light" className="h-full rounded-xl">
+                  <article className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:border-blue-300 hover:shadow-md">
+                    <div>
+                      <div className="relative aspect-video w-full overflow-hidden border-b border-slate-200 bg-slate-950">
                         <Image
-                          src={project.logo}
-                          alt={`${project.title} icon`}
-                          width={32}
-                          height={32}
-                          className="h-full w-full object-contain"
+                          src={project.image}
+                          alt={`${project.title} interface preview`}
+                          width={960}
+                          height={540}
+                          className="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
                         />
                       </div>
-                    ) : project.iconKey ? (
-                      <ProjectIconTile iconKey={project.iconKey} size="md" />
-                    ) : null}
-                    <div>
-                      <h3 className="text-2xl font-semibold tracking-tight text-black">
-                        {project.title}
-                      </h3>
-                      <p className="font-mono text-xs text-neutral-600">{project.subtitle}</p>
-                    </div>
-                  </div>
 
-                  <p className="mt-4 text-sm leading-relaxed text-neutral-700">
-                    {project.description}
-                  </p>
+                      <div className="p-6 sm:p-7">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${getProjectCategoryBadgeClass(project.category)}`}
+                          >
+                            {project.category}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getProjectStatusBadgeClass(project.status)}`}
+                          >
+                            {live ? (
+                              <span
+                                className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                                aria-hidden="true"
+                              />
+                            ) : null}
+                            <span>{project.status}</span>
+                          </span>
+                        </div>
 
-                  <ul className="mt-4 space-y-2 border-l border-neutral-300 pl-4 text-sm text-neutral-700">
-                    {project.highlights.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+                        <div className="mt-4 flex items-center gap-3">
+                          {project.logo ? (
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-1">
+                              <Image
+                                src={project.logo}
+                                alt={`${project.title} icon`}
+                                width={32}
+                                height={32}
+                                className="h-full w-full object-contain"
+                              />
+                            </div>
+                          ) : project.iconKey ? (
+                            <ProjectIconTile iconKey={project.iconKey} size="md" />
+                          ) : null}
+                          <div>
+                            <h3 className="text-2xl font-semibold tracking-tight text-slate-900">
+                              {project.title}
+                            </h3>
+                            <p className="text-xs font-medium text-slate-600">{project.subtitle}</p>
+                          </div>
+                        </div>
 
-                  {/* Metrics Strip */}
-                  <div className="mt-6 grid grid-cols-3 divide-x divide-neutral-200 border border-neutral-200 bg-[#FAFAFA]">
-                    {project.metrics.map((m) => (
-                      <div key={m.label} className="p-3">
-                        <p className="font-mono text-[10px] tracking-wider text-neutral-500 uppercase">
-                          {m.label}
+                        <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                          {project.description}
                         </p>
-                        <p className="mt-1 font-mono text-xs font-semibold text-black sm:text-sm">
-                          {m.value}
-                        </p>
+
+                        <ul className="mt-4 space-y-2 border-l-2 border-blue-200 pl-4 text-sm text-slate-700">
+                          {project.highlights.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+
+                        {/* Metrics Strip — responsive single-row on mobile to prevent mid-word breaks */}
+                        <div className="mt-6 grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-[#F8FAFC] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                          {project.metrics.map((m) => (
+                            <div
+                              key={m.label}
+                              className="flex items-center justify-between gap-2 px-3.5 py-2.5 sm:block sm:p-3"
+                            >
+                              <p className="text-[11px] font-medium text-slate-500">{m.label}</p>
+                              <p className="font-mono text-xs font-semibold text-slate-900 sm:mt-0.5 sm:text-sm">
+                                {m.value}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                    </div>
 
-              <div className="px-6 pb-6 sm:px-8 sm:pb-8">
-                <div className="flex flex-wrap gap-1.5">
-                  {project.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="border border-neutral-200 bg-white px-2.5 py-1 font-mono text-[11px] text-neutral-700"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <ProjectLinksRow project={project} />
-              </div>
-              </article>
-              </TiltFrame>
-            </Reveal>
-          ))}
+                    <div className="border-t border-slate-100 bg-slate-50/50 px-6 py-5 sm:px-7">
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.tech.map((t) => (
+                          <span
+                            key={t}
+                            className="rounded-md border border-slate-200 bg-white px-2.5 py-0.5 font-mono text-[11px] text-slate-700"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      <ProjectLinksRow project={project} />
+                    </div>
+                  </article>
+                </TiltFrame>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
       {/* Tier 2: Selected Engineering & ML Archive */}
       <section aria-labelledby="archive-heading">
         <Reveal variant="up">
-          <div className="mb-8 flex flex-col justify-between gap-4 border-b border-neutral-200 pb-5 sm:flex-row sm:items-end">
+          <div className="mb-8 flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-                02 // TIER 2 · SELECTED ARCHIVE
+              <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
+                Tier 2 &middot; Selected Archive
               </p>
               <h2
                 id="archive-heading"
-                className="mt-1.5 text-2xl font-semibold tracking-tight text-black sm:text-3xl"
+                className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
               >
                 Engineering &amp; ML Systems
               </h2>
@@ -263,6 +297,7 @@ export function ProjectsExplorer() {
                     ? archiveAll.length
                     : archiveAll.filter((p) => p.category === cat).length;
                 const selected = filter === cat;
+                const Icon = FILTER_ICONS[cat];
                 return (
                   <button
                     key={cat}
@@ -270,16 +305,16 @@ export function ProjectsExplorer() {
                     onClick={() => setFilter(cat)}
                     aria-pressed={selected}
                     className={cn(
-                      "min-h-[38px] cursor-pointer border px-4 py-1.5 font-mono text-xs tracking-wider uppercase transition-colors",
+                      "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors",
                       selected
-                        ? "border-black bg-black text-white"
-                        : "border-neutral-300 bg-white text-neutral-700 hover:border-black hover:text-black"
+                        ? "border-blue-600 bg-blue-600 text-white shadow-xs"
+                        : "border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-700"
                     )}
                   >
-                    <span aria-hidden="true" className="mr-1.5">
-                      {FILTER_EMOJIS[cat]}
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {cat} ({count})
                     </span>
-                    {cat} ({count})
                   </button>
                 );
               })}
@@ -287,80 +322,88 @@ export function ProjectsExplorer() {
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
-          {archive.map((project, idx) => (
-            <Reveal
-              key={project.id}
-              variant="up"
-              delay={(idx % 2) * 80}
-              className="flex flex-col justify-between bg-white"
-            >
-              <article className="group flex h-full flex-col justify-between bg-white transition-colors hover:bg-[#FAFAFA]">
-              <div>
-                <div className="relative aspect-video w-full overflow-hidden border-b border-neutral-200 bg-neutral-950">
-                  <Image
-                    src={project.image}
-                    alt={`${project.title} preview`}
-                    width={960}
-                    height={540}
-                    className="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
-                  />
-                </div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {archive.map((project, idx) => {
+            const live = isLiveStatus(project.status);
+            return (
+              <Reveal key={project.id} variant="up" delay={(idx % 2) * 75} className="h-full">
+                <article className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:border-blue-300 hover:shadow-md">
+                  <div>
+                    <div className="relative aspect-video w-full overflow-hidden border-b border-slate-200 bg-slate-950">
+                      <Image
+                        src={project.image}
+                        alt={`${project.title} preview`}
+                        width={960}
+                        height={540}
+                        className="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
+                      />
+                    </div>
 
-                <div className="p-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
-                      {project.index} {"//"} {project.category}
-                    </span>
-                    <span className="border border-neutral-300 px-2 py-0.5 font-mono text-[11px] tracking-wider text-neutral-700 uppercase">
-                      {project.status}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex items-center gap-2.5">
-                    {project.logo ? (
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] p-0.5">
-                        <Image
-                          src={project.logo}
-                          alt={`${project.title} logo`}
-                          width={24}
-                          height={24}
-                          className="h-full w-full object-contain"
-                        />
+                    <div className="p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${getProjectCategoryBadgeClass(project.category)}`}
+                        >
+                          {project.category}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getProjectStatusBadgeClass(project.status)}`}
+                        >
+                          {live ? (
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                          <span>{project.status}</span>
+                        </span>
                       </div>
-                    ) : project.iconKey ? (
-                      <ProjectIconTile iconKey={project.iconKey} size="sm" />
-                    ) : null}
-                    <div>
-                      <h3 className="text-xl font-semibold tracking-tight text-black">
-                        {project.title}
-                      </h3>
-                      <p className="font-mono text-xs text-neutral-600">{project.subtitle}</p>
+
+                      <div className="mt-3.5 flex items-center gap-2.5">
+                        {project.logo ? (
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                            <Image
+                              src={project.logo}
+                              alt={`${project.title} logo`}
+                              width={24}
+                              height={24}
+                              className="h-full w-full object-contain"
+                            />
+                          </div>
+                        ) : project.iconKey ? (
+                          <ProjectIconTile iconKey={project.iconKey} size="sm" />
+                        ) : null}
+                        <div>
+                          <h3 className="text-xl font-semibold tracking-tight text-slate-900">
+                            {project.title}
+                          </h3>
+                          <p className="text-xs font-medium text-slate-600">{project.subtitle}</p>
+                        </div>
+                      </div>
+
+                      <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                        {project.description}
+                      </p>
                     </div>
                   </div>
 
-                  <p className="mt-3 text-sm leading-relaxed text-neutral-700">
-                    {project.description}
-                  </p>
-                </div>
-              </div>
-
-              <div className="px-6 pb-6">
-                <div className="flex flex-wrap gap-1.5">
-                  {project.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="border border-neutral-200 bg-[#FAFAFA] px-2 py-0.5 font-mono text-[11px] text-neutral-700"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <ProjectLinksRow project={project} />
-              </div>
-              </article>
-            </Reveal>
-          ))}
+                  <div className="border-t border-slate-100 bg-slate-50/50 px-6 py-5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] text-slate-700"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                    <ProjectLinksRow project={project} />
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
     </div>

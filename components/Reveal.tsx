@@ -22,29 +22,49 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
 
+    const revealNow = (immediate = false) => {
+      if (immediate) {
+        el.style.setProperty("--reveal-delay", "0ms");
+      }
+      el.dataset.revealed = "true";
+    };
+
     if (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      el.getBoundingClientRect().top < window.innerHeight * 0.96
+      el.getBoundingClientRect().top < window.innerHeight * 1.15
     ) {
-      el.dataset.revealed = "true";
+      revealNow(true);
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            el.dataset.revealed = "true";
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+            revealNow(false);
             observer.disconnect();
             break;
           }
         }
       },
-      { threshold: 0.04, rootMargin: "0px 0px -20px 0px" }
+      { threshold: 0.01, rootMargin: "240px 0px 80px 0px" }
     );
 
+    // Fallback ensures fast programmatic or wheel jumps never leave passed elements hidden
+    const onScroll = () => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 1.1) {
+        revealNow(false);
+        observer.disconnect();
+        window.removeEventListener("scroll", onScroll);
+      }
+    };
+
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (

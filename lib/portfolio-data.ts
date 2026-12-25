@@ -30,6 +30,7 @@ export interface SiteConfig {
     romanizedName: string;
     headline: string;
     titles: string[];
+    shortPitch: string;
     bio: string;
     summary: string;
     email: string;
@@ -237,6 +238,45 @@ export const CERTIFICATIONS_REPO_URL =
 const CERTS_BLOB_BASE = `${CERTIFICATIONS_REPO_URL}/blob/main`;
 const DESIGN_REPO_URL = "https://github.com/RifatHossaiN47/Graphic-Design";
 
+export interface CorePillarItem {
+  id: string;
+  title: string;
+  accent: "blue" | "violet" | "teal";
+  metric: string;
+  description: string;
+  skills: string[];
+}
+
+export const corePillars: CorePillarItem[] = [
+  {
+    id: "systems",
+    title: "Full-Stack & Edge Systems",
+    accent: "blue",
+    metric: "4 Live Products",
+    description:
+      "Designing fast, local-first web applications, zero-bloat edge proxies, and full-stack platforms built for real daily users.",
+    skills: ["Next.js 16", "TypeScript", "React 19", "Firebase", "Cloudflare Workers"],
+  },
+  {
+    id: "research",
+    title: "Applied AI & Research",
+    accent: "violet",
+    metric: "6 Springer & IEEE Papers",
+    description:
+      "Publishing explainable deep learning and low-resource Bengali NLP frameworks across Scopus Q2 journals and IEEE venues.",
+    skills: ["PyTorch", "BanglaBERT", "Grad-CAM XAI", "SHAP", "Gemini API"],
+  },
+  {
+    id: "iot-dsa",
+    title: "Mobile, IoT & Algorithms",
+    accent: "teal",
+    metric: "834+ Users · 500+ DSA",
+    description:
+      "Bridging ESP32/MQTT GPS hardware with native Android apps and strong algorithmic foundations across competitive judges.",
+    skills: ["React Native", "Expo", "ESP32 / MQTT", "C++ & DSA", "PostgreSQL"],
+  },
+];
+
 export interface LifeMilestoneItem {
   year: string;
   emoji: string;
@@ -315,6 +355,8 @@ export const siteConfig: SiteConfig = {
       "AI Researcher (Springer Nature & IEEE)",
       "Founding Architect @ REVEKEN",
     ],
+    shortPitch:
+      "CUET CSE graduate (CGPA 3.60), Founding Architect at REVEKEN, and published AI researcher building real-world web, mobile IoT, and explainable clinical AI systems.",
     bio: "Computer Science & Engineering graduate from CUET (CGPA 3.60/4.00) building resilient local-first web systems, mobile IoT telemetry platforms, and explainable deep learning pipelines.",
     summary:
       "Author of 6 peer-reviewed research publications across Springer Nature (Scopus Q2 Journal) and IEEE, uniting production software discipline with empirical research in Bengali NLP, multimodal fusion, and industrial computer vision.",

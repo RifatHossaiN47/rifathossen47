@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import { ADMIN_UID } from "@/lib/firebase";
 
 export default function LabLoginPage() {
@@ -42,12 +42,12 @@ export default function LabLoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-black text-white">
+    <div className="hero-grid-bg flex min-h-screen flex-col justify-between text-white">
       <div className="mx-auto w-full max-w-5xl px-5 pt-6 sm:px-8">
         <Link
           href="/"
           prefetch={false}
-          className="inline-flex min-h-[40px] items-center gap-2 font-mono text-xs tracking-wider text-neutral-400 uppercase transition-colors hover:text-white"
+          className="inline-flex min-h-[40px] items-center gap-2 text-xs font-medium text-slate-300 transition-colors hover:text-blue-300"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Return to Portfolio</span>
@@ -55,15 +55,15 @@ export default function LabLoginPage() {
       </div>
 
       <main id="main-content" className="mx-auto my-auto w-full max-w-md px-5 py-12">
-        <div className="border border-white/20 bg-[#0A0A0A] p-7 sm:p-9">
-          <div className="border-b border-white/15 pb-5">
-            <div className="inline-flex h-10 w-10 items-center justify-center border border-white bg-white text-black">
+        <div className="rounded-2xl border border-white/15 bg-[#111520]/95 p-7 shadow-2xl sm:p-9">
+          <div className="border-b border-white/10 pb-5">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-500/15 text-blue-300">
               <Lock className="h-4 w-4" aria-hidden="true" />
             </div>
             <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">
               Rifat&apos;s Lab CMS
             </h1>
-            <p className="mt-1 font-mono text-xs tracking-wider text-neutral-400 uppercase">
+            <p className="mt-1 text-xs font-medium text-slate-400">
               Firebase Author Administration
             </p>
           </div>
@@ -71,9 +71,10 @@ export default function LabLoginPage() {
           {error ? (
             <div
               role="alert"
-              className="mt-5 border border-white bg-white/10 p-3 font-mono text-xs text-white"
+              className="mt-5 flex items-start gap-2.5 rounded-lg border border-red-400/40 bg-red-500/15 p-3 text-xs font-medium text-red-200"
             >
-              {error}
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
+              <span>{error}</span>
             </div>
           ) : null}
 
@@ -81,7 +82,7 @@ export default function LabLoginPage() {
             <div>
               <label
                 htmlFor="lab-email"
-                className="mb-1.5 block font-mono text-xs tracking-wider text-neutral-300 uppercase"
+                className="mb-1.5 block text-xs font-semibold text-slate-200"
               >
                 Admin Email
               </label>
@@ -93,18 +94,19 @@ export default function LabLoginPage() {
                 autoCorrect="off"
                 autoCapitalize="none"
                 spellCheck={false}
+                enterKeyHint="next"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="rifat8851@gmail.com"
-                className="min-h-[46px] w-full border border-white/25 bg-black px-3.5 py-2 text-sm text-white placeholder:text-neutral-600 focus:border-white focus:outline-none"
+                className="min-h-[48px] w-full rounded-lg border border-white/20 bg-[#090B10] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-blue-400 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="lab-password"
-                className="mb-1.5 block font-mono text-xs tracking-wider text-neutral-300 uppercase"
+                className="mb-1.5 block text-xs font-semibold text-slate-200"
               >
                 Password
               </label>
@@ -114,17 +116,19 @@ export default function LabLoginPage() {
                   name="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
+                  enterKeyHint="done"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="min-h-[46px] w-full border border-white/25 bg-black py-2 pr-12 pl-3.5 text-sm text-white placeholder:text-neutral-600 focus:border-white focus:outline-none"
+                  className="min-h-[48px] w-full rounded-lg border border-white/20 bg-[#090B10] py-2 pr-12 pl-3.5 text-sm text-white placeholder:text-slate-500 focus:border-blue-400 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
+                  aria-pressed={showPassword}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center text-neutral-400 hover:text-white"
+                  className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center text-slate-400 hover:text-white"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -138,7 +142,7 @@ export default function LabLoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="min-h-[46px] w-full cursor-pointer border border-white bg-white px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-black uppercase transition-colors hover:bg-neutral-200 disabled:opacity-60"
+              className="min-h-[48px] w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-500 disabled:opacity-60"
             >
               {isLoading ? "Authenticating..." : "Sign In"}
             </button>
@@ -146,7 +150,7 @@ export default function LabLoginPage() {
         </div>
       </main>
 
-      <div className="mx-auto w-full max-w-5xl px-5 pb-6 text-center font-mono text-[11px] text-neutral-500">
+      <div className="mx-auto w-full max-w-5xl px-5 pb-6 text-center text-xs text-slate-400">
         Firebase Auth &middot; Protected CMS Workspace
       </div>
     </div>

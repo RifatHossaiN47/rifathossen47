@@ -20,7 +20,7 @@ export default function StudioPage() {
   return (
     <>
       <PageHeader
-        eyebrow="05 // BEYOND CODE"
+        eyebrow="Beyond Code"
         title="Creative Studio"
         subtitle="Visual storytelling across wilderness travel films, open-source vector identity work, event branding posters, and tactical chess."
         actions={
@@ -29,7 +29,7 @@ export default function StudioPage() {
               href={youtube.channelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-white bg-white px-4 py-2 font-mono text-xs font-semibold tracking-wider text-black uppercase transition-colors hover:bg-neutral-200"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-500"
             >
               <Film className="h-3.5 w-3.5" aria-hidden="true" />
               <span>YouTube Channel</span>
@@ -38,7 +38,7 @@ export default function StudioPage() {
               href={design.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-white/25 px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:border-white"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/20 bg-white/8 px-4 py-2 text-xs font-medium text-white transition-colors hover:border-blue-400 hover:bg-white/15"
             >
               <Github className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Design Repo</span>
@@ -48,58 +48,59 @@ export default function StudioPage() {
       />
 
       <div className="mx-auto max-w-6xl space-y-16 px-5 py-14 sm:px-8 sm:py-16">
-        {/* 1. Travel Filmmaking with Real Thumbnails & Inline Player */}
+        {/* 1. Travel Filmmaking */}
         <section aria-labelledby="films-heading">
-          <div className="mb-6 flex flex-col justify-between gap-2 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end">
+          <div className="mb-6 flex flex-col justify-between gap-2 border-b border-slate-200 pb-4 sm:flex-row sm:items-end">
             <div>
-              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-                <Film className="h-3.5 w-3.5 text-black" aria-hidden="true" />
-                <span>01 // CINEMATOGRAPHY &amp; FIELD EXPEDITIONS</span>
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-blue-700 uppercase">
+                <Film className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Cinematography &amp; Field Expeditions</span>
               </p>
-              <h2 id="films-heading" className="mt-1 text-2xl font-semibold tracking-tight">
-                <span aria-hidden="true">🎬 </span>
+              <h2 id="films-heading" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
                 {youtube.channelName} ({youtube.channelHandle})
               </h2>
             </div>
-            <p className="font-mono text-xs text-neutral-600">{youtube.focus}</p>
+            <p className="text-xs font-medium text-slate-600">{youtube.focus}</p>
           </div>
 
-          <p className="mb-8 max-w-3xl text-sm leading-relaxed text-neutral-700">
+          <p className="mb-8 max-w-3xl text-sm leading-relaxed text-slate-600">
             {youtube.description}
           </p>
 
           <VideoShowcaseGrid videos={youtube.featuredVideos} />
 
-          <div className="mt-6 grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {youtube.skills.map((s) => (
-              <div key={s.name} className="bg-[#FAFAFA] p-4">
-                <p className="font-mono text-xs font-semibold text-black uppercase">{s.name}</p>
-                <p className="mt-1 text-xs text-neutral-600">{s.tools}</p>
+              <div
+                key={s.name}
+                className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4"
+              >
+                <p className="text-xs font-semibold text-slate-900">{s.name}</p>
+                <p className="mt-1 text-xs text-slate-600">{s.tools}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* 2. Visual & Graphic Design Gallery with Interactive Native Lightbox */}
+        {/* 2. Visual & Graphic Design Gallery */}
         <Reveal variant="left">
-          <section aria-labelledby="design-heading" className="space-y-10">
-            <div className="flex flex-col justify-between gap-4 border-b border-neutral-200 pb-4 sm:flex-row sm:items-end">
+          <section aria-labelledby="design-heading" className="space-y-8">
+            <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-end">
               <div>
-                <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-                  <Palette className="h-3.5 w-3.5 text-black" aria-hidden="true" />
-                  <span>02 // VECTOR ARTWORKS &amp; SOURCE ARCHIVE</span>
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-violet-700 uppercase">
+                  <Palette className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Vector Artworks &amp; Source Archive</span>
                 </p>
-                <h2 id="design-heading" className="mt-1 text-2xl font-semibold tracking-tight">
-                  <span aria-hidden="true">🎨 </span>
+                <h2 id="design-heading" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
                   Visual &amp; Graphic Design
                 </h2>
               </div>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2.5">
                 <a
                   href={design.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex min-h-[38px] items-center gap-1.5 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase transition-colors hover:bg-neutral-800"
+                  className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
                 >
                   <Github className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Explore Design Repo</span>
@@ -109,23 +110,23 @@ export default function StudioPage() {
                   href={`${design.githubUrl}/tree/main/Source-Files`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 border border-neutral-300 bg-white px-4 py-2 font-mono text-xs tracking-wider text-black uppercase transition-colors hover:border-black"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-800 transition-colors hover:border-blue-500 hover:bg-blue-50/50 hover:text-blue-700"
                 >
-                  <span>Raw Sources (.ai/.psd)</span>
+                  <span>Raw Sources (.ai / .psd)</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             </div>
 
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <p className="max-w-2xl text-sm leading-relaxed text-neutral-700">
+              <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
                 {design.description}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {design.tools.map((tool) => (
                   <span
                     key={tool}
-                    className="border border-neutral-300 bg-[#FAFAFA] px-2.5 py-1 font-mono text-[11px] text-black"
+                    className="rounded-md border border-slate-200 bg-[#F8FAFC] px-2.5 py-1 font-mono text-[11px] font-medium text-slate-800"
                   >
                     {tool}
                   </span>
@@ -134,39 +135,42 @@ export default function StudioPage() {
             </div>
 
             <div>
-              <p className="mb-4 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-                <Sparkles className="h-3.5 w-3.5 text-black" aria-hidden="true" />
-                <span>SELECTED VISUAL WORKS (6) &mdash; CLICK TO INSPECT FULLSCREEN</span>
+              <p className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <Sparkles className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+                <span>Selected Visual Works (6) &mdash; Click any card to inspect fullscreen</span>
               </p>
               <StudioDesignGallery works={design.featuredWorks} />
             </div>
 
             <div>
-              <p className="mb-4 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-                <FolderOpen className="h-3.5 w-3.5 text-black" aria-hidden="true" />
-                <span>ORGANIZED GITHUB REPOSITORY FOLDERS (6)</span>
+              <p className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                <FolderOpen className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+                <span>Organized GitHub Repository Folders (6)</span>
               </p>
-              <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {design.categories.map((cat) => (
                   <a
                     key={cat.folder}
                     href={cat.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col justify-between bg-white p-6 transition-colors hover:bg-[#FAFAFA]"
+                    className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-blue-300 hover:shadow-md"
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-neutral-500 uppercase">
-                          <FolderOpen className="h-3.5 w-3.5 text-neutral-500" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-[11px] font-medium text-blue-700">
+                          <FolderOpen className="h-3 w-3" aria-hidden="true" />
                           <span>/{cat.folder}</span>
                         </span>
-                        <ArrowUpRight className="arrow-nudge h-4 w-4 text-neutral-500" aria-hidden="true" />
+                        <ArrowUpRight
+                          className="arrow-nudge h-4 w-4 text-slate-400 group-hover:text-blue-600"
+                          aria-hidden="true"
+                        />
                       </div>
-                      <h3 className="mt-2 text-lg font-semibold text-black">{cat.name}</h3>
-                      <p className="mt-2 text-sm text-neutral-700">{cat.description}</p>
+                      <h3 className="mt-3 text-lg font-semibold text-slate-900">{cat.name}</h3>
+                      <p className="mt-2 text-sm text-slate-600">{cat.description}</p>
                     </div>
-                    <p className="mt-4 border-t border-neutral-200 pt-3 font-mono text-[11px] text-neutral-600">
+                    <p className="mt-4 border-t border-slate-100 pt-3 font-mono text-[11px] text-slate-500">
                       {cat.highlights}
                     </p>
                   </a>
@@ -179,43 +183,41 @@ export default function StudioPage() {
         {/* 3. Disciplines Outside Software */}
         <Reveal variant="up">
           <section aria-labelledby="pursuits-heading">
-            <div className="mb-6 border-b border-neutral-200 pb-4">
-              <p className="font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-                03 // STRATEGY &amp; EXPLORATION
+            <div className="mb-6 border-b border-slate-200 pb-4">
+              <p className="text-xs font-semibold tracking-wider text-teal-700 uppercase">
+                Strategy &amp; Exploration
               </p>
-              <h2 id="pursuits-heading" className="mt-1 text-2xl font-semibold tracking-tight">
+              <h2 id="pursuits-heading" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
                 Ongoing Pursuits
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 gap-px border border-neutral-200 bg-neutral-200 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {hobbies.map((hobby) => (
-                <article key={hobby.title} className="flex flex-col justify-between bg-white p-6 sm:p-8">
+                <article
+                  key={hobby.title}
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-blue-300 hover:shadow-md sm:p-7"
+                >
                   <div>
                     <div className="flex items-center gap-4">
                       <HobbyIconTile iconKey={hobby.iconKey} />
                       <div>
-                        <p className="font-mono text-[11px] tracking-wider text-neutral-500 uppercase">
+                        <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
                           {hobby.subtitle}
                         </p>
-                        <h3 className="mt-0.5 text-xl font-semibold text-black">
-                          <span aria-hidden="true">
-                            {hobby.iconKey === "chess" ? "♟️ " : "🏔️ "}
-                          </span>
+                        <h3 className="mt-0.5 text-xl font-semibold text-slate-900">
                           {hobby.title}
                         </h3>
                       </div>
                     </div>
-                    <p className="mt-4 text-sm leading-relaxed text-neutral-700">
+                    <p className="mt-4 text-sm leading-relaxed text-slate-600">
                       {hobby.description}
                     </p>
-                    <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-neutral-200 pt-4">
+                    <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-3">
                       {hobby.highlights.map((h) => (
                         <div key={h.label}>
-                          <dt className="font-mono text-[10px] tracking-wider text-neutral-500 uppercase">
-                            {h.label}
-                          </dt>
-                          <dd className="mt-1 font-mono text-xs font-medium text-black">
+                          <dt className="text-[11px] font-medium text-slate-500">{h.label}</dt>
+                          <dd className="mt-0.5 font-mono text-xs font-semibold text-slate-900">
                             {h.value}
                           </dd>
                         </div>
@@ -227,7 +229,7 @@ export default function StudioPage() {
                       href={hobby.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 font-mono text-xs tracking-wider text-black uppercase hover:underline underline-offset-4"
+                      className="group inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 transition-colors hover:text-blue-800"
                     >
                       <span>{hobby.linkText}</span>
                       <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />

@@ -181,7 +181,7 @@ export const INITIAL_BLOG_POSTS: BlogPost[] = [
     content: `
       <h2>Beyond Document-Level Sentiment</h2>
       <p>Coarse sentiment classification labels an entire review positive or negative, missing conflicting feedback inside a single sentence:</p>
-      <blockquote><em>"ফোনের ব্যাটারি ব্যাকআপ অসাধারণ কিন্তু ক্যামেরা কোয়ালিটি মোটামুটি"</em><br/>(Translation: The battery backup is awesome, but the camera quality is mediocre)</blockquote>
+      <blockquote><em lang="bn">"ফোনের ব্যাটারি ব্যাকআপ অসাধারণ কিন্তু ক্যামেরা কোয়ালিটি মোটামুটি"</em><br/>(Translation: The battery backup is awesome, but the camera quality is mediocre)</blockquote>
 
       <h2>The BanglaASTE Pipeline</h2>
       <p>Published in IEEE SPICSCON 2025, our BanglaASTE pipeline extracts structured <code>(Aspect, Opinion, Sentiment)</code> triplets across four stages:</p>
@@ -206,10 +206,14 @@ const INITIAL_COVER_BY_ID = new Map(INITIAL_BLOG_POSTS.map((p) => [p.id, p.image
 
 function hydratePostCover(post: BlogPost): BlogPost {
   const defaultCover = INITIAL_COVER_BY_ID.get(post.id);
-  if (defaultCover && (!post.image || post.image.includes("images.unsplash.com"))) {
-    return { ...post, image: defaultCover };
-  }
-  return post;
+  const normalizedAuthor = post.author
+    ? post.author.replace(/^Md\s+Rifat\b/i, "Md. Rifat")
+    : "Md. Rifat Hossen";
+  const normalizedImage =
+    defaultCover && (!post.image || post.image.includes("images.unsplash.com"))
+      ? defaultCover
+      : post.image;
+  return { ...post, author: normalizedAuthor, image: normalizedImage };
 }
 
 function sortPostsByDateDesc(posts: BlogPost[]): BlogPost[] {
@@ -244,7 +248,7 @@ export const blogService = {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_BLOG_POSTS));
         return INITIAL_BLOG_POSTS;
       }
-      return sortPostsByDateDesc(JSON.parse(stored) as BlogPost[]);
+      return sortPostsByDateDesc((JSON.parse(stored) as BlogPost[]).map(hydratePostCover));
     } catch {
       return INITIAL_BLOG_POSTS;
     }

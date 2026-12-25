@@ -11,7 +11,7 @@ import {
 export type ProjectIconKey = "bus" | "food" | "fruit" | "monitor" | "mail" | "film";
 export type HobbyIconKey = "chess" | "compass";
 
-/** Crisp architectural monochrome Chess Knight emblem for strategy & chess cards */
+/** Crisp architectural Chess Knight emblem for strategy & chess cards */
 export function ChessKnightIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg
@@ -31,6 +31,15 @@ export function ChessKnightIcon({ className = "h-5 w-5" }: { className?: string 
     </svg>
   );
 }
+
+const ICON_TONES: Record<ProjectIconKey, string> = {
+  bus: "border-teal-200 bg-teal-50 text-teal-700",
+  food: "border-blue-200 bg-blue-50 text-blue-700",
+  fruit: "border-violet-200 bg-violet-50 text-violet-700",
+  monitor: "border-blue-200 bg-blue-50 text-blue-700",
+  mail: "border-violet-200 bg-violet-50 text-violet-700",
+  film: "border-amber-200 bg-amber-50 text-amber-800",
+};
 
 export function ProjectIconTile({
   iconKey,
@@ -52,23 +61,28 @@ export function ProjectIconTile({
               ? MailCheck
               : Film;
 
-  const wrapperClass =
-    size === "sm"
-      ? "flex h-7 w-7 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] text-black"
-      : "flex h-9 w-9 shrink-0 items-center justify-center border border-neutral-200 bg-[#FAFAFA] text-black";
-  const iconClass = size === "sm" ? "h-4 w-4" : "h-4.5 w-4.5";
+  const sizeClass = size === "sm" ? "h-8 w-8 rounded-lg" : "h-10 w-10 rounded-lg";
+  const iconClass = size === "sm" ? "h-4 w-4" : "h-5 w-5";
 
   return (
-    <div className={wrapperClass} aria-hidden="true">
+    <div
+      className={`flex shrink-0 items-center justify-center border ${sizeClass} ${ICON_TONES[iconKey]}`}
+      aria-hidden="true"
+    >
       <Icon className={iconClass} strokeWidth={1.75} />
     </div>
   );
 }
 
 export function HobbyIconTile({ iconKey }: { iconKey: HobbyIconKey }) {
+  const tone =
+    iconKey === "chess"
+      ? "border-blue-200 bg-blue-50 text-blue-700"
+      : "border-teal-200 bg-teal-50 text-teal-700";
+
   return (
     <div
-      className="flex h-12 w-12 shrink-0 items-center justify-center border border-black bg-black text-white"
+      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${tone}`}
       aria-hidden="true"
     >
       {iconKey === "chess" ? (

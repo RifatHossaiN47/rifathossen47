@@ -29,7 +29,7 @@ const BASE_URL = "https://rifathossen47.web.app";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#000000",
+  themeColor: "#090B10",
 };
 
 export const metadata: Metadata = {
@@ -60,8 +60,8 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   icons: {
-    icon: [{ url: "/favicon.svg?v=2", type: "image/svg+xml" }],
-    shortcut: [{ url: "/favicon.svg?v=2", type: "image/svg+xml" }],
+    icon: [{ url: "/favicon.svg?v=3", type: "image/svg+xml" }],
+    shortcut: [{ url: "/favicon.svg?v=3", type: "image/svg+xml" }],
   },
   openGraph: {
     type: "website",
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
       "Production web & IoT systems, peer-reviewed Springer Nature & IEEE research, and REVEKEN engineering architecture.",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image.png?v=4",
         width: 1200,
         height: 630,
         alt: "Md. Rifat Hossen — Systems Engineer & AI Researcher",
@@ -85,7 +85,7 @@ export const metadata: Metadata = {
     title: "Md. Rifat Hossen — Systems Engineer, AI Researcher & Founding Architect",
     description:
       "B.Sc. in CSE (CUET), Founding Architect at REVEKEN, and Springer Nature / IEEE AI Researcher.",
-    images: ["/og-image.png"],
+    images: ["/og-image.png?v=4"],
   },
 };
 
@@ -125,7 +125,7 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${notoSansBengali.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-white text-black antialiased selection:bg-black selection:text-white">
+      <body className="min-h-screen bg-white text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
@@ -141,12 +141,12 @@ export default function RootLayout({
           position="bottom-right"
           toastOptions={{
             style: {
-              background: "#000000",
+              background: "#090B10",
               color: "#ffffff",
-              border: "1px solid rgba(255,255,255,0.2)",
-              borderRadius: "0px",
-              fontFamily: "var(--font-jetbrains-mono), monospace",
-              fontSize: "12px",
+              border: "1px solid rgba(96, 165, 250, 0.35)",
+              borderRadius: "0.625rem",
+              fontFamily: "var(--font-inter), sans-serif",
+              fontSize: "13px",
             },
           }}
         />

@@ -18,7 +18,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     <>
       <Navbar />
       <ScrollProgress />
-      <main id="main-content" className="min-h-[calc(100vh-4rem)] bg-white text-black">
+      <main id="main-content" className="min-h-[calc(100vh-4rem)] bg-white text-slate-900">
         <div key={pathname} className="page-enter">
           {children}
         </div>

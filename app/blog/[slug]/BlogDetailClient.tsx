@@ -3,14 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Calendar, Check, Clock, MessageSquare, Send, Tag } from "lucide-react";
-import { CopyButton } from "@/components/CopyButton";
 import {
-  blogService,
-  getCategoryBadgeEmoji,
-  type BlogComment,
-  type BlogPost,
-} from "@/lib/blog-service";
+  ArrowLeft,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  MessageSquare,
+  Send,
+  Tag,
+} from "lucide-react";
+import { CopyButton } from "@/components/CopyButton";
+import { blogService, type BlogComment, type BlogPost } from "@/lib/blog-service";
+import { getBlogCategoryBadgeClass } from "@/lib/ui-tones";
 
 export default function BlogDetailClient() {
   const params = useParams();
@@ -93,9 +97,7 @@ export default function BlogDetailClient() {
   if (isLoading && !post) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center px-6">
-        <p className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
-          Loading article...
-        </p>
+        <p className="text-sm font-medium text-slate-500">Loading article...</p>
       </div>
     );
   }
@@ -103,20 +105,20 @@ export default function BlogDetailClient() {
   if (!post) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center px-6 py-20">
-        <div className="w-full max-w-md border border-black p-8">
-          <p className="font-mono text-xs tracking-wider text-neutral-500 uppercase">
-            ARTICLE UNAVAILABLE
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+          <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
+            Article Unavailable
           </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-black">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             Post Not Found
           </h1>
-          <p className="mt-2 text-sm text-neutral-600">
+          <p className="mt-2 text-sm text-slate-600">
             The requested article could not be located or has been unpublished.
           </p>
           <Link
             href="/blog"
             prefetch={false}
-            className="mt-6 inline-flex min-h-[40px] items-center gap-2 border border-black bg-black px-4 py-2 font-mono text-xs tracking-wider text-white uppercase hover:bg-neutral-800"
+            className="mt-6 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Journal</span>
@@ -128,31 +130,30 @@ export default function BlogDetailClient() {
 
   return (
     <article>
-      {/* Jet-Black Editorial Header */}
-      <header className="hero-grid-bg border-b border-white/15 bg-black text-white">
+      {/* Obsidian Editorial Header */}
+      <header className="hero-grid-bg border-b border-white/10 text-white">
         <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
           <Link
             href="/blog"
             prefetch={false}
-            className="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-neutral-400 uppercase transition-colors hover:text-white"
+            className="inline-flex items-center gap-2 text-xs font-medium text-slate-300 transition-colors hover:text-blue-300"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Journal</span>
           </Link>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3 font-mono text-xs tracking-wider uppercase">
-            <span className="border border-white bg-white px-2.5 py-0.5 font-semibold text-black">
-              <span aria-hidden="true" className="mr-1.5">
-                {getCategoryBadgeEmoji(post.category)}
-              </span>
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-xs">
+            <span
+              className={`rounded-full border px-3 py-0.5 text-xs font-semibold ${getBlogCategoryBadgeClass(post.category, "dark")}`}
+            >
               {post.category}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-neutral-400">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 font-mono text-slate-300">
+              <Calendar className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
               <span>{post.date}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 text-neutral-400">
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 font-mono text-slate-300">
+              <Clock className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
               <span>{post.readTime}</span>
             </span>
           </div>
@@ -161,13 +162,13 @@ export default function BlogDetailClient() {
             {post.title}
           </h1>
 
-          <p className="mt-4 text-sm leading-relaxed text-neutral-300 sm:text-base">
+          <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
             {post.excerpt}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
-            <p className="font-mono text-xs text-neutral-300">
-              Written by <span className="text-white">{post.author}</span>
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+            <p className="text-xs text-slate-300">
+              Written by <span className="font-semibold text-white">{post.author}</span>
             </p>
             {shareUrl ? (
               <CopyButton
@@ -184,8 +185,8 @@ export default function BlogDetailClient() {
       {/* Pure White Editorial Body */}
       <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
         {post.image && !coverBroken ? (
-          <figure className="mb-10 border border-neutral-200 bg-[#FAFAFA] p-2">
-            <div className="aspect-video w-full overflow-hidden bg-neutral-950">
+          <figure className="mb-10 overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC] p-2">
+            <div className="aspect-video w-full overflow-hidden rounded-lg bg-slate-950">
               {/* Supports both local assets and external URLs */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -204,16 +205,16 @@ export default function BlogDetailClient() {
         />
 
         {post.tags.length > 0 ? (
-          <div className="mt-10 border-t border-neutral-200 pt-6">
-            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-              <Tag className="h-3 w-3" aria-hidden="true" />
-              <span>TOPICS</span>
+          <div className="mt-10 border-t border-slate-200 pt-6">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+              <Tag className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+              <span>Topics</span>
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {post.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="border border-neutral-300 bg-[#FAFAFA] px-2.5 py-1 font-mono text-xs text-black"
+                  className="rounded-md border border-slate-200 bg-[#F8FAFC] px-2.5 py-1 font-mono text-xs text-slate-700"
                 >
                   {tag}
                 </span>
@@ -225,62 +226,68 @@ export default function BlogDetailClient() {
         {/* Reader Discussion */}
         <section
           aria-labelledby="discussion-heading"
-          className="mt-12 border-t border-black pt-10"
+          className="mt-12 border-t border-slate-200 pt-10"
         >
           <div className="mb-6 flex items-center justify-between">
             <h2
               id="discussion-heading"
-              className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight text-black"
+              className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight text-slate-900"
             >
-              <MessageSquare className="h-5 w-5" aria-hidden="true" />
+              <MessageSquare className="h-5 w-5 text-blue-600" aria-hidden="true" />
               <span>Reader Discussion ({comments.length})</span>
             </h2>
-            <span className="font-mono text-xs text-neutral-500 uppercase">
-              Firestore Synced
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span>Live Sync</span>
             </span>
           </div>
 
-          <div className="border border-neutral-200 bg-[#FAFAFA] p-6">
+          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
             {commentSubmitted ? (
               <div
                 role="status"
                 aria-live="polite"
-                className="mb-4 flex items-center gap-2 border border-black bg-white p-3 font-mono text-xs text-black"
+                className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900"
               >
-                <Check className="h-4 w-4" aria-hidden="true" />
-                <span>Comment posted.</span>
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <span>Comment posted successfully.</span>
               </div>
             ) : null}
 
-            <form onSubmit={handleSubmitComment} className="space-y-4">
+            <form
+              onSubmit={handleSubmitComment}
+              aria-labelledby="discussion-heading"
+              className="space-y-4"
+            >
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="comment-name"
-                    className="mb-1 block font-mono text-xs tracking-wider text-black uppercase"
+                    className="mb-1.5 block text-xs font-semibold text-slate-800"
                   >
-                    Name <span aria-hidden="true">*</span>
+                    Name <span className="text-red-600" aria-hidden="true">*</span>
                   </label>
                   <input
                     id="comment-name"
                     name="name"
                     type="text"
                     autoComplete="name"
+                    enterKeyHint="next"
                     required
                     value={commentForm.name}
                     onChange={(e) =>
                       setCommentForm({ ...commentForm, name: e.target.value })
                     }
                     placeholder="Your name"
-                    className="min-h-[44px] w-full border border-neutral-300 bg-white px-3 py-2 text-sm text-black focus:border-black focus:outline-none"
+                    className="min-h-[46px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="comment-email"
-                    className="mb-1 block font-mono text-xs tracking-wider text-black uppercase"
+                    className="mb-1.5 block text-xs font-semibold text-slate-800"
                   >
-                    Email (Private, Optional)
+                    Email <span className="font-normal text-slate-500">(Private, Optional)</span>
                   </label>
                   <input
                     id="comment-email"
@@ -290,12 +297,13 @@ export default function BlogDetailClient() {
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
+                    enterKeyHint="next"
                     value={commentForm.email}
                     onChange={(e) =>
                       setCommentForm({ ...commentForm, email: e.target.value })
                     }
                     placeholder="you@domain.com"
-                    className="min-h-[44px] w-full border border-neutral-300 bg-white px-3 py-2 text-sm text-black focus:border-black focus:outline-none"
+                    className="min-h-[46px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
                   />
                 </div>
               </div>
@@ -303,9 +311,9 @@ export default function BlogDetailClient() {
               <div>
                 <label
                   htmlFor="comment-text"
-                  className="mb-1 block font-mono text-xs tracking-wider text-black uppercase"
+                  className="mb-1.5 block text-xs font-semibold text-slate-800"
                 >
-                  Comment <span aria-hidden="true">*</span>
+                  Comment <span className="text-red-600" aria-hidden="true">*</span>
                 </label>
                 <textarea
                   id="comment-text"
@@ -317,14 +325,14 @@ export default function BlogDetailClient() {
                     setCommentForm({ ...commentForm, text: e.target.value })
                   }
                   placeholder="Technical note, feedback, or question..."
-                  className="w-full border border-neutral-300 bg-white px-3 py-2.5 text-sm leading-relaxed text-black focus:border-black focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 border border-black bg-black px-5 py-2 font-mono text-xs tracking-wider text-white uppercase hover:bg-neutral-800 disabled:opacity-60"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 disabled:opacity-60"
               >
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isSubmitting ? "Posting..." : "Post Comment"}</span>
@@ -334,20 +342,20 @@ export default function BlogDetailClient() {
 
           <div className="mt-6 space-y-4">
             {comments.length === 0 ? (
-              <p className="py-6 text-center font-mono text-xs text-neutral-500">
-                No comments yet.
+              <p className="py-6 text-center text-sm text-slate-500">
+                No comments yet. Be the first to share a note.
               </p>
             ) : (
               comments.map((c) => (
                 <div
                   key={c.id}
-                  className="border border-neutral-200 bg-white p-5"
+                  className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
                 >
-                  <div className="flex items-center justify-between font-mono text-xs">
-                    <span className="font-semibold text-black">{c.name}</span>
-                    <span className="text-neutral-500">{c.date}</span>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-900">{c.name}</span>
+                    <span className="font-mono text-slate-500">{c.date}</span>
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-neutral-700">
+                  <p className="mt-2 text-sm leading-relaxed text-slate-700">
                     {c.text}
                   </p>
                 </div>
