@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -91,11 +92,17 @@ export function ResearchExplorer() {
         {filtered.map((paper, idx) => {
           const bibtexOpen = openBibtexId === paper.id;
           const isJournal = paper.venueType === "Q2 Journal";
+          const pubLogo =
+            paper.publisher === "Springer Nature"
+              ? "/logos/springer-nature-logo.svg"
+              : paper.publisher === "IEEE"
+                ? "/logos/ieee-logo.svg"
+                : null;
           return (
             <Reveal key={paper.id} variant="left" delay={Math.min(idx * 55, 220)}>
               <article
                 className={cn(
-                  "rounded-xl border bg-white p-6 shadow-xs transition-all hover:shadow-md sm:p-8",
+                  "card-interactive rounded-xl border bg-white p-6 shadow-xs hover:shadow-md sm:p-8",
                   isJournal
                     ? "border-amber-300/80 ring-1 ring-amber-200/50 hover:border-amber-400"
                     : "border-slate-200 hover:border-blue-300"
@@ -104,6 +111,22 @@ export function ResearchExplorer() {
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   {/* Left Metadata Rail */}
                   <div className="space-y-3 lg:col-span-3 lg:border-r lg:border-slate-100 lg:pr-5">
+                    {pubLogo ? (
+                      <div className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-1.5">
+                        <Image
+                          src={pubLogo}
+                          alt={paper.publisher}
+                          width={108}
+                          height={24}
+                          className={
+                            paper.publisher === "Springer Nature"
+                              ? "h-3.5 w-auto object-contain"
+                              : "h-5 w-auto object-contain"
+                          }
+                        />
+                      </div>
+                    ) : null}
+
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`inline-block rounded-md border px-2.5 py-0.5 font-mono text-xs font-semibold ${getPaperCodeBadgeClass(paper.code)}`}

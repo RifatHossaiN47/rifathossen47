@@ -122,7 +122,7 @@ export default function ExperiencePage() {
           <div className="space-y-5">
             {experiences.map((exp, idx) => (
               <Reveal key={exp.id} variant="left" delay={idx * 65}>
-                <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-blue-300 hover:shadow-md sm:p-7">
+                <article className="card-interactive group rounded-xl border border-slate-200 bg-white p-6 shadow-xs hover:border-blue-300 hover:shadow-md sm:p-7">
                   <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                     <div className="lg:col-span-4 lg:border-r lg:border-slate-100 lg:pr-5">
                       <span
@@ -139,7 +139,7 @@ export default function ExperiencePage() {
 
                       <div className="mt-4 flex items-center gap-3.5">
                         {exp.logo ? (
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+                          <div className="crest-tile flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-2 shadow-2xs">
                             <Image
                               src={exp.logo}
                               alt={exp.logoAlt || exp.company}
@@ -149,7 +149,7 @@ export default function ExperiencePage() {
                             />
                           </div>
                         ) : (
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-900 bg-slate-900 font-mono text-xs font-semibold text-white">
+                          <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-slate-900 bg-slate-900 font-mono text-xs font-semibold text-white">
                             W3
                           </div>
                         )}
@@ -229,23 +229,28 @@ export default function ExperiencePage() {
           </div>
 
           <div className="space-y-4">
-            {educationList.map((edu, idx) => (
+            {educationList.map((edu) => (
               <div
                 key={edu.index}
-                className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-blue-300 lg:grid-cols-12"
+                className="card-interactive group grid grid-cols-1 gap-5 rounded-xl border border-slate-200 bg-white p-6 shadow-xs hover:border-blue-300 hover:shadow-md lg:grid-cols-12"
               >
-                <div className="flex items-start gap-3.5 lg:col-span-4">
-                  <div
-                    className={`flex h-11 w-14 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold tracking-wider ${
-                      idx === 0
-                        ? "border-blue-200 bg-blue-600 text-white"
-                        : "border-slate-200 bg-slate-900 text-white"
-                    }`}
-                  >
-                    {edu.monogram}
+                <div className="flex items-center gap-4 lg:col-span-4 lg:items-start">
+                  <div className="crest-tile flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-2 shadow-2xs">
+                    <Image
+                      src={edu.logo}
+                      alt={edu.logoAlt}
+                      width={52}
+                      height={52}
+                      className="h-full w-full object-contain"
+                    />
                   </div>
                   <div>
-                    <p className="font-mono text-xs font-semibold text-slate-800">{edu.duration}</p>
+                    <span className="inline-block rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                      {edu.monogram}
+                    </span>
+                    <p className="mt-1.5 font-mono text-xs font-semibold text-slate-800">
+                      {edu.duration}
+                    </p>
                     <p className="mt-0.5 text-xs text-slate-600">{edu.location}</p>
                   </div>
                 </div>
@@ -404,14 +409,26 @@ export default function ExperiencePage() {
             {leadershipList.map((item) => (
               <article
                 key={item.organization}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-blue-300"
+                className="card-interactive group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs hover:border-blue-300 hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-blue-700">
                       {item.period}
                     </span>
-                    <Users className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    {item.logo ? (
+                      <div className="crest-tile flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5">
+                        <Image
+                          src={item.logo}
+                          alt={item.logoAlt || item.organization}
+                          width={32}
+                          height={32}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <Users className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    )}
                   </div>
                   <h3 className="mt-3.5 text-lg font-semibold text-slate-900">{item.role}</h3>
                   <p className="mt-0.5 text-xs font-medium text-slate-600">{item.organization}</p>

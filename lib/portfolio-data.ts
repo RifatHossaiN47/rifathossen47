@@ -108,6 +108,7 @@ export interface ProjectItem {
   status: string;
   category: ProjectCategory;
   image: string;
+  imageBg?: "light" | "dark";
   logo?: string;
   iconKey?: "bus" | "food" | "fruit" | "monitor" | "mail" | "film";
   description: string;
@@ -143,6 +144,8 @@ export interface CompetitiveProgrammingPlatform {
 export interface EducationItem {
   index: string;
   monogram: string;
+  logo: string;
+  logoAlt: string;
   degree: string;
   institution: string;
   duration: string;
@@ -167,6 +170,8 @@ export interface LeadershipItem {
   organization: string;
   period: string;
   badge: string;
+  logo?: string;
+  logoAlt?: string;
   description: string;
   highlights: string[];
   verifyUrl?: string;
@@ -277,9 +282,82 @@ export const corePillars: CorePillarItem[] = [
   },
 ];
 
+export interface InstitutionBadgeItem {
+  id: string;
+  name: string;
+  role: string;
+  logo: string;
+  logoAlt: string;
+  logoClass?: string;
+  href?: string;
+}
+
+export const institutionStrip: InstitutionBadgeItem[] = [
+  {
+    id: "cuet",
+    name: "CUET",
+    role: "B.Sc. CSE · 3.60",
+    logo: "/logos/cuet-logo.svg",
+    logoAlt: "CUET Official Crest",
+    href: "/experience#education",
+  },
+  {
+    id: "dhaka-college",
+    name: "Dhaka College",
+    role: "HSC · GPA 5.00",
+    logo: "/logos/dhaka-college-logo.svg",
+    logoAlt: "Dhaka College Official Seal",
+    href: "/experience#education",
+  },
+  {
+    id: "shksc",
+    name: "SHKSC",
+    role: "SSC · GPA 5.00",
+    logo: "/logos/shksc-logo.webp",
+    logoAlt: "Shamsul Hoque Khan School & College Official Crest",
+    href: "/experience#education",
+  },
+  {
+    id: "springer",
+    name: "Springer Nature",
+    role: "Scopus Q2 Author",
+    logo: "/logos/springer-nature-logo.svg",
+    logoAlt: "Springer Nature Logo",
+    logoClass: "w-16 h-6",
+    href: "/research",
+  },
+  {
+    id: "ieee",
+    name: "IEEE",
+    role: "4× Conference Author",
+    logo: "/logos/ieee-logo.svg",
+    logoAlt: "IEEE Official Logo",
+    logoClass: "w-12 h-7",
+    href: "/research",
+  },
+  {
+    id: "reveken",
+    name: "REVEKEN",
+    role: "Founding Architect",
+    logo: "/logos/reveken-crest-black.svg",
+    logoAlt: "The REVEKEN Crest",
+    href: "/experience#experience",
+  },
+  {
+    id: "krems",
+    name: "KREMS · ITBI",
+    role: "Co-Founder & Lead",
+    logo: "/logos/krems-logo.webp",
+    logoAlt: "KREMS Technologies Logo",
+    href: "/experience#experience",
+  },
+];
+
 export interface LifeMilestoneItem {
   year: string;
   emoji: string;
+  logo: string;
+  logoAlt: string;
   title: string;
   place: string;
   summary: string;
@@ -289,6 +367,8 @@ export const lifeMilestones: LifeMilestoneItem[] = [
   {
     year: "2018",
     emoji: "🎓",
+    logo: "/logos/shksc-logo.webp",
+    logoAlt: "SHKSC Official Crest",
     title: "Golden A+ Foundation",
     place: "Shamsul Hoque Khan School & College",
     summary: "SSC Science GPA 5.00/5.00; early grounding in mathematics and disciplined study.",
@@ -296,6 +376,8 @@ export const lifeMilestones: LifeMilestoneItem[] = [
   {
     year: "2020",
     emoji: "🏛️",
+    logo: "/logos/dhaka-college-logo.svg",
+    logoAlt: "Dhaka College Official Seal",
     title: "Dhaka College Honour",
     place: "Dhaka College · HSC Science",
     summary: "HSC Golden GPA 5.00/5.00 and national engineering admission into CUET CSE.",
@@ -303,6 +385,8 @@ export const lifeMilestones: LifeMilestoneItem[] = [
   {
     year: "2022–26",
     emoji: "💻",
+    logo: "/logos/cuet-logo.svg",
+    logoAlt: "CUET Official Crest",
     title: "CUET CSE & Leadership",
     place: "CUET · First Class (3.60/4.00)",
     summary: "500+ algorithmic solves, General Secretary of DCAC, and MyCUETBus for 834+ students.",
@@ -310,6 +394,8 @@ export const lifeMilestones: LifeMilestoneItem[] = [
   {
     year: "2025",
     emoji: "📄",
+    logo: "/logos/ieee-logo.svg",
+    logoAlt: "IEEE Official Logo",
     title: "IEEE & Springer Author",
     place: "5 International Papers + KREMS",
     summary: "First-author IEEE vision papers, Bengali NLP frameworks, and CUET ITBI Pitch Grant.",
@@ -317,6 +403,8 @@ export const lifeMilestones: LifeMilestoneItem[] = [
   {
     year: "2026",
     emoji: "🚀",
+    logo: "/logos/reveken-crest-black.svg",
+    logoAlt: "The REVEKEN Crest",
     title: "Scopus Q2 & REVEKEN",
     place: "SN Computer Science & Live Systems",
     summary: "Published Springer Q2 journal paper and architected Shonkolpo, Biddankur & CXR-Sentinel.",
@@ -442,6 +530,8 @@ export const experiences: ExperienceItem[] = [
     location: "Chattogram, Bangladesh",
     type: "Industrial Attachment",
     period: "2024 · Intensive",
+    logo: "/logos/w3eden-logo.webp",
+    logoAlt: "W3 Eden Official Logo",
     description:
       "Completed an intensive production engineering attachment building MERN-stack applications with role-based JWT security and payment integration.",
     highlights: [
@@ -743,6 +833,7 @@ export const projects: ProjectItem[] = [
     status: "LIVE · 834+ USERS",
     category: "Mobile & IoT",
     image: "/projects/mycuetbus.webp",
+    imageBg: "light",
     iconKey: "bus",
     description:
       "End-to-end campus transit tracking system uniting ESP32/NEO-6M GPS hardware telemetry, a Node.js MQTT ingestion pipeline, and a native Android client with persistent foreground location streaming.",
@@ -1032,6 +1123,8 @@ export const educationList: EducationItem[] = [
   {
     index: "01",
     monogram: "CUET",
+    logo: "/logos/cuet-logo.svg",
+    logoAlt: "Chittagong University of Engineering & Technology Official Crest",
     degree: "B.Sc. in Computer Science & Engineering",
     institution: "Chittagong University of Engineering & Technology (CUET)",
     duration: "2022 – Aug 2026",
@@ -1043,6 +1136,8 @@ export const educationList: EducationItem[] = [
   {
     index: "02",
     monogram: "DC",
+    logo: "/logos/dhaka-college-logo.svg",
+    logoAlt: "Dhaka College Official Seal (ESTD 1841)",
     degree: "Higher Secondary Certificate (HSC) — Science",
     institution: "Dhaka College",
     duration: "2018 – 2020",
@@ -1054,6 +1149,8 @@ export const educationList: EducationItem[] = [
   {
     index: "03",
     monogram: "SHKSC",
+    logo: "/logos/shksc-logo.webp",
+    logoAlt: "Shamsul Hoque Khan School & College Official Crest",
     degree: "Secondary School Certificate (SSC) — Science",
     institution: "Shamsul Hoque Khan School & College",
     duration: "2013 – 2018",
@@ -1191,6 +1288,8 @@ export const leadershipList: LeadershipItem[] = [
     organization: "Dhaka College Association of CUET (DCAC)",
     period: "2024 – 2025",
     badge: "Executive Committee",
+    logo: "/logos/dcac-logo.webp",
+    logoAlt: "Dhaka College Association of CUET Crest",
     description:
       "Directed executive operations, CKRUET admission helpline campaigns, and digital branding for Dhaka College alumni at CUET.",
     highlights: [

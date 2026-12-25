@@ -43,78 +43,92 @@ export function Navbar() {
         </Link>
 
         {/* Single semantic navigation landmark & single list across desktop and mobile */}
-        <nav aria-label="Primary" className="flex items-center gap-3">
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-controls="primary-nav-list"
-            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-sm font-medium text-white transition-colors hover:border-blue-400/50 hover:bg-white/10 lg:hidden"
+        <div className="flex items-center gap-2.5">
+          {/* One-tap Resume download visible on phone & tablet without opening the drawer */}
+          <a
+            href={siteConfig.personal.cvUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-blue-400/40 bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-500 lg:hidden"
           >
-            {menuOpen ? (
-              <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Menu className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            )}
-            <span>{menuOpen ? "Close" : "Menu"}</span>
-          </button>
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>CV</span>
+            <span className="sr-only"> (Download Resume PDF)</span>
+          </a>
 
-          <ul
-            id="primary-nav-list"
-            className={cn(
-              menuOpen
-                ? "absolute inset-x-0 top-full flex flex-col divide-y divide-white/10 border-t border-b border-white/15 bg-[#090B10] px-5 py-3 shadow-2xl sm:px-8"
-                : "hidden",
-              "lg:static lg:flex lg:flex-row lg:items-center lg:gap-6 lg:divide-y-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
-            )}
-          >
-            {siteConfig.navItems.map((item) => {
-              const isCurrent =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          <nav aria-label="Primary" className="flex items-center gap-3">
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-expanded={menuOpen}
+              aria-controls="primary-nav-list"
+              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-sm font-medium text-white transition-colors hover:border-blue-400/50 hover:bg-white/10 lg:hidden"
+            >
+              {menuOpen ? (
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>{menuOpen ? "Close" : "Menu"}</span>
+            </button>
 
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    prefetch={false}
-                    aria-current={isCurrent ? "page" : undefined}
-                    onClick={() => setMenuOpen(false)}
-                    className={cn(
-                      "relative flex items-center justify-between py-3 text-sm transition-colors lg:inline-block lg:py-1",
-                      isCurrent
-                        ? "font-semibold text-white underline decoration-blue-400 decoration-2 underline-offset-8 lg:no-underline lg:after:absolute lg:after:inset-x-0 lg:after:-bottom-1 lg:after:h-[2px] lg:after:rounded-full lg:after:bg-blue-400"
-                        : "font-medium text-slate-300 hover:text-white lg:nav-slide-link"
-                    )}
-                  >
-                    <span>{item.label}</span>
-                    {isCurrent ? (
-                      <span
-                        className="h-1.5 w-1.5 rounded-full bg-blue-400 lg:hidden"
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
+            <ul
+              id="primary-nav-list"
+              className={cn(
+                menuOpen
+                  ? "absolute inset-x-0 top-full flex flex-col divide-y divide-white/10 border-t border-b border-white/15 bg-[#090B10] px-5 py-3 shadow-2xl sm:px-8"
+                  : "hidden",
+                "lg:static lg:flex lg:flex-row lg:items-center lg:gap-6 lg:divide-y-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              )}
+            >
+              {siteConfig.navItems.map((item) => {
+                const isCurrent =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
-            <li className="pt-3 lg:pt-0 lg:pl-2">
-              <a
-                href={siteConfig.personal.cvUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMenuOpen(false)}
-                className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-blue-400/40 bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-blue-500 lg:w-auto"
-              >
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Resume</span>
-              </a>
-            </li>
-          </ul>
-        </nav>
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      prefetch={false}
+                      aria-current={isCurrent ? "page" : undefined}
+                      onClick={() => setMenuOpen(false)}
+                      className={cn(
+                        "relative flex items-center justify-between py-3 text-sm transition-colors lg:inline-block lg:py-1",
+                        isCurrent
+                          ? "font-semibold text-white underline decoration-blue-400 decoration-2 underline-offset-8 lg:no-underline lg:after:absolute lg:after:inset-x-0 lg:after:-bottom-1 lg:after:h-[2px] lg:after:rounded-full lg:after:bg-blue-400"
+                          : "font-medium text-slate-300 hover:text-white lg:nav-slide-link"
+                      )}
+                    >
+                      <span>{item.label}</span>
+                      {isCurrent ? (
+                        <span
+                          className="h-1.5 w-1.5 rounded-full bg-blue-400 lg:hidden"
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+
+              <li className="hidden lg:block lg:pl-2">
+                <a
+                  href={siteConfig.personal.cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-blue-400/40 bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-blue-500"
+                >
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Resume</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
       </div>
     </header>
   );

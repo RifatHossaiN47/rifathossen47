@@ -34,7 +34,7 @@ export function LatestPostsStrip() {
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       {posts.map((post, idx) => (
         <Reveal key={post.id} variant="up" delay={(idx % 2) * 75} className="h-full">
-          <article className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:border-blue-300 hover:shadow-md">
+          <article className="card-interactive group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs hover:border-blue-300 hover:shadow-md">
             <div>
               {post.image ? (
                 <div className="aspect-video w-full overflow-hidden border-b border-slate-200 bg-slate-950">

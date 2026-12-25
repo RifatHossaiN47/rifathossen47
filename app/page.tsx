@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,8 +19,6 @@ import {
   Linkedin,
   Mail,
   MapPin,
-  Rocket,
-  School,
   Sparkles,
 } from "lucide-react";
 import { AnimatedMetric } from "@/components/AnimatedMetric";
@@ -32,6 +31,7 @@ import { TiltFrame } from "@/components/TiltFrame";
 import {
   corePillars,
   experiences,
+  institutionStrip,
   lifeMilestones,
   projects,
   publications,
@@ -87,31 +87,30 @@ const PILLAR_STYLES = {
 
 const MILESTONE_STYLES = [
   {
-    Icon: School,
-    yearBadge: "border-slate-200 bg-slate-100 text-slate-800",
-    dot: "bg-slate-400",
+    yearBadge: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    dot: "bg-emerald-500",
   },
   {
-    Icon: GraduationCap,
+    yearBadge: "border-sky-200 bg-sky-50 text-sky-800",
+    dot: "bg-sky-500",
+  },
+  {
     yearBadge: "border-blue-200 bg-blue-50 text-blue-800",
-    dot: "bg-blue-500",
+    dot: "bg-blue-600",
   },
   {
-    Icon: Code2,
-    yearBadge: "border-teal-200 bg-teal-50 text-teal-800",
-    dot: "bg-teal-500",
-  },
-  {
-    Icon: Award,
     yearBadge: "border-violet-200 bg-violet-50 text-violet-800",
     dot: "bg-violet-500",
   },
   {
-    Icon: Rocket,
     yearBadge: "border-amber-200 bg-amber-50 text-amber-900",
     dot: "bg-amber-500",
   },
 ] as const;
+
+function staggerStyle(ms: number): CSSProperties {
+  return { "--hero-delay": `${ms}ms` } as CSSProperties;
+}
 
 export default function HomePage() {
   const { personal } = siteConfig;
@@ -124,11 +123,18 @@ export default function HomePage() {
       {/* Band 1: Obsidian & Cobalt Executive Hero */}
       <section className="hero-grid-bg relative overflow-hidden border-b border-white/10 text-white">
         <Hero3DField />
+        <div
+          className="hero-ambient-orb -top-20 right-[8%] h-80 w-80 sm:h-96 sm:w-96"
+          aria-hidden="true"
+        />
 
-        <div className="relative z-10 mx-auto max-w-6xl px-5 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative z-10 mx-auto max-w-6xl px-5 pt-11 pb-14 sm:px-8 sm:pt-16 sm:pb-18 lg:pt-20 lg:pb-22">
+          <div className="grid grid-cols-1 items-center gap-9 md:grid-cols-12 md:gap-8 lg:gap-10">
+            <div className="md:col-span-8">
+              <div
+                className="hero-stagger flex flex-wrap items-center gap-2.5"
+                style={staggerStyle(0)}
+              >
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-300">
                   <span className="live-dot" aria-hidden="true" />
                   <span>Open to Research &amp; Engineering Collaboration</span>
@@ -139,24 +145,36 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <h1 className="hero-display mt-5 font-semibold text-white">
+              <h1
+                className="hero-display hero-stagger mt-5 font-semibold text-white"
+                style={staggerStyle(60)}
+              >
                 {personal.name}
               </h1>
 
-              <p className="mt-3 text-base font-medium text-blue-300 sm:text-lg">
+              <p
+                className="hero-stagger mt-3 text-base font-medium text-blue-300 sm:text-lg"
+                style={staggerStyle(110)}
+              >
                 Systems Engineer &middot; AI Researcher &middot; Founding Architect at REVEKEN
               </p>
 
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p
+                className="hero-stagger mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base"
+                style={staggerStyle(160)}
+              >
                 {personal.shortPitch}
               </p>
 
               {/* Clear CTA Hierarchy */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div
+                className="hero-stagger mt-7 flex flex-wrap items-center gap-3"
+                style={staggerStyle(210)}
+              >
                 <Link
                   href="/projects"
                   prefetch={false}
-                  className="group inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-colors hover:bg-blue-500"
+                  className="group inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5 hover:bg-blue-500"
                 >
                   <span>Explore Live Projects</span>
                   <ArrowRight className="arrow-nudge h-4 w-4" aria-hidden="true" />
@@ -166,7 +184,7 @@ export default function HomePage() {
                   href={personal.cvUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-xs transition-colors hover:border-white hover:bg-white hover:text-slate-950"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-slate-950"
                 >
                   <FileText className="h-4 w-4" aria-hidden="true" />
                   <span>Resume PDF</span>
@@ -183,7 +201,10 @@ export default function HomePage() {
               </div>
 
               {/* Verified Profile Directory Links */}
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-400">
+              <div
+                className="hero-stagger mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-400"
+                style={staggerStyle(260)}
+              >
                 <a
                   href={personal.social.reveken}
                   target="_blank"
@@ -228,9 +249,12 @@ export default function HomePage() {
             </div>
 
             {/* Interactive 3D-Tilt Portrait Plate Harmonized with Cobalt Glow */}
-            <div className="lg:col-span-4 lg:justify-self-end">
+            <div
+              className="hero-stagger mx-auto w-full max-w-[264px] md:col-span-4 md:mx-0 md:ml-auto"
+              style={staggerStyle(140)}
+            >
               <TiltFrame tone="dark" className="rounded-2xl">
-                <div className="w-full max-w-[268px] rounded-2xl border border-blue-400/25 bg-[#111520]/95 p-3 shadow-2xl shadow-blue-950/50">
+                <div className="rounded-2xl border border-blue-400/25 bg-[#111520]/95 p-3 shadow-2xl shadow-blue-950/50">
                   <div className="aspect-[10/11] overflow-hidden rounded-xl border border-white/10 bg-slate-900">
                     <Image
                       src="/rifat.jpg"
@@ -241,9 +265,21 @@ export default function HomePage() {
                       className="h-full w-full object-cover object-top"
                     />
                   </div>
-                  <div className="mt-3 flex items-center justify-between px-0.5 text-xs">
-                    <span className="font-semibold text-white">B.Sc. CSE &middot; CUET</span>
-                    <span className="rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-200">
+                  <div className="mt-3 flex items-center justify-between gap-1.5 px-0.5 text-[11px] lg:text-xs">
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-white">
+                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-white p-0.5">
+                        <Image
+                          src="/logos/cuet-logo.svg"
+                          alt=""
+                          width={18}
+                          height={18}
+                          aria-hidden="true"
+                          className="h-full w-full object-contain"
+                        />
+                      </span>
+                      <span>CUET CSE</span>
+                    </span>
+                    <span className="whitespace-nowrap rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-200 lg:text-[11px]">
                       3.60 / 4.00
                     </span>
                   </div>
@@ -253,14 +289,14 @@ export default function HomePage() {
           </div>
 
           {/* 4-Column Proof Strip */}
-          <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="mt-11 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {personal.telemetry.map((item, idx) => {
               const style = TELEMETRY_STYLES[idx] ?? TELEMETRY_STYLES[3];
               const Icon = style.Icon;
               return (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-white/12 bg-white/[0.04] p-4 backdrop-blur-xs transition-colors hover:border-blue-400/35 hover:bg-white/[0.06] sm:p-5"
+                  className="card-interactive rounded-xl border border-white/12 bg-white/[0.04] p-4 backdrop-blur-xs hover:border-blue-400/40 hover:bg-white/[0.07] sm:p-5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-mono text-xl font-semibold tracking-tight text-white sm:text-2xl">
@@ -280,6 +316,55 @@ export default function HomePage() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* Band 1.5: Instant-Scan Official Institutions, Publishers & Ventures Strip */}
+      <section
+        aria-label="Academic institutions, publishers, and ventures"
+        className="border-b border-slate-200 bg-white text-slate-900"
+      >
+        <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-7">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+              Alma Mater, Publishers &amp; Ventures — Verified Track Record
+            </p>
+            <span className="font-mono text-[11px] text-slate-500">
+              SHKSC &rarr; Dhaka College &rarr; CUET &rarr; Springer / IEEE &rarr; REVEKEN
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
+            {institutionStrip.map((inst, idx) => (
+              <Link
+                key={inst.id}
+                href={inst.href || "/experience"}
+                prefetch={false}
+                className={`group card-interactive flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-[#F8FAFC] px-2.5 py-3 text-center hover:border-blue-300 hover:bg-white hover:shadow-xs ${
+                  idx === institutionStrip.length - 1 ? "col-span-2 sm:col-span-1" : ""
+                }`}
+              >
+                <div className="crest-tile flex h-11 w-full max-w-[104px] items-center justify-center rounded-lg border border-slate-200/80 bg-white px-2 py-1.5 shadow-2xs">
+                  <Image
+                    src={inst.logo}
+                    alt={inst.logoAlt}
+                    width={84}
+                    height={36}
+                    className={
+                      inst.logoClass
+                        ? `${inst.logoClass} max-w-full object-contain`
+                        : "h-8 w-8 object-contain"
+                    }
+                  />
+                </div>
+                <div className="mt-2 min-w-0 w-full">
+                  <p className="truncate text-xs font-semibold text-slate-900 group-hover:text-blue-700">
+                    {inst.name}
+                  </p>
+                  <p className="truncate text-[11px] text-slate-500">{inst.role}</p>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -314,13 +399,13 @@ export default function HomePage() {
               const Icon = style.Icon;
               return (
                 <Reveal key={pillar.id} variant="up" delay={idx * 70} className="h-full">
-                  <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-blue-300 hover:shadow-md">
+                  <div className="card-interactive relative flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs hover:border-blue-300 hover:shadow-md lg:p-6">
                     <div
                       className={`absolute inset-x-0 top-0 h-1 ${style.topBar}`}
                       aria-hidden="true"
                     />
                     <div>
-                      <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
                           className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border ${style.iconBox}`}
                           aria-hidden="true"
@@ -390,12 +475,15 @@ export default function HomePage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {flagshipProjects.map((proj, idx) => {
               const live = isLiveStatus(proj.status);
+              const frameBg = proj.imageBg === "light" ? "bg-white" : "bg-slate-950";
               return (
                 <Reveal key={proj.id} variant="scale" delay={idx * 75} className="h-full">
                   <TiltFrame tone="light" className="h-full rounded-xl">
-                    <article className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:border-blue-300 hover:shadow-md">
+                    <article className="card-interactive group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs hover:border-blue-300 hover:shadow-md">
                       <div>
-                        <div className="aspect-video w-full overflow-hidden border-b border-slate-200 bg-slate-950">
+                        <div
+                          className={`aspect-video w-full overflow-hidden border-b border-slate-200 ${frameBg}`}
+                        >
                           <Image
                             src={proj.image}
                             alt={`${proj.title} preview`}
@@ -427,7 +515,7 @@ export default function HomePage() {
 
                           <div className="mt-4 flex items-center gap-3">
                             {proj.logo ? (
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-1">
+                              <div className="crest-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-1">
                                 <Image
                                   src={proj.logo}
                                   alt={`${proj.title} icon`}
@@ -501,7 +589,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Band 4: Selected Peer-Reviewed Research (Obsidian Dark Band with Publisher Color Coding) */}
+      {/* Band 4: Selected Peer-Reviewed Research (Obsidian Dark Band with Official Publisher Emblems) */}
       <section className="hero-grid-bg border-b border-white/10 text-white">
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
           <Reveal variant="up">
@@ -530,59 +618,83 @@ export default function HomePage() {
           </Reveal>
 
           <div className="space-y-4">
-            {featuredPapers.map((paper, idx) => (
-              <Reveal key={paper.id} variant="left" delay={idx * 70}>
-                <article className="flex flex-col justify-between gap-5 rounded-xl border border-white/12 bg-white/[0.04] p-6 backdrop-blur-xs transition-colors hover:border-blue-400/40 hover:bg-white/[0.06] lg:flex-row lg:items-center">
-                  <div className="max-w-3xl">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span
-                        className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold ${getPaperCodeBadgeClass(paper.code, "dark")}`}
-                      >
-                        {paper.code}
-                      </span>
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getPublisherBadgeClass(paper.publisher, "dark")}`}
-                      >
-                        {paper.publisher}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/25 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
-                        <Award className="h-3 w-3 text-amber-300" aria-hidden="true" />
-                        <span>{paper.roleBadge}</span>
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-base font-semibold leading-snug text-white sm:text-lg">
-                      {paper.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs text-slate-300">{paper.venue}</p>
-
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {paper.metrics.slice(0, 3).map((metric) => (
+            {featuredPapers.map((paper, idx) => {
+              const pubLogo =
+                paper.publisher === "Springer Nature"
+                  ? "/logos/springer-nature-logo.svg"
+                  : paper.publisher === "IEEE"
+                    ? "/logos/ieee-logo.svg"
+                    : null;
+              return (
+                <Reveal key={paper.id} variant="left" delay={idx * 70}>
+                  <article className="card-interactive flex flex-col justify-between gap-5 rounded-xl border border-white/12 bg-white/[0.04] p-6 backdrop-blur-xs hover:border-blue-400/45 hover:bg-white/[0.07] lg:flex-row lg:items-center">
+                    <div className="max-w-3xl">
+                      <div className="flex flex-wrap items-center gap-2.5 text-xs">
                         <span
-                          key={metric}
-                          className="rounded-md border border-white/12 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[11px] text-slate-200"
+                          className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold ${getPaperCodeBadgeClass(paper.code, "dark")}`}
                         >
-                          {metric}
+                          {paper.code}
                         </span>
-                      ))}
-                    </div>
-                  </div>
+                        {pubLogo ? (
+                          <span className="inline-flex h-7 items-center rounded-md bg-white px-2.5 py-1 shadow-2xs">
+                            <Image
+                              src={pubLogo}
+                              alt={paper.publisher}
+                              width={88}
+                              height={20}
+                              className={
+                                paper.publisher === "Springer Nature"
+                                  ? "h-3.5 w-auto object-contain"
+                                  : "h-4.5 w-auto object-contain"
+                              }
+                            />
+                          </span>
+                        ) : (
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getPublisherBadgeClass(paper.publisher, "dark")}`}
+                          >
+                            {paper.publisher}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/25 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
+                          <Award className="h-3 w-3 text-amber-300" aria-hidden="true" />
+                          <span>{paper.roleBadge}</span>
+                        </span>
+                      </div>
 
-                  <div className="shrink-0">
-                    <a
-                      href={paper.paperUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/20 bg-white/8 px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-blue-400 hover:bg-blue-600"
-                    >
-                      <span>Official DOI</span>
-                      <span className="sr-only"> for {paper.title}</span>
-                      <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+                      <h3 className="mt-3 text-base font-semibold leading-snug text-white sm:text-lg">
+                        {paper.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs text-slate-300">{paper.venue}</p>
+
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {paper.metrics.slice(0, 3).map((metric) => (
+                          <span
+                            key={metric}
+                            className="rounded-md border border-white/12 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[11px] text-slate-200"
+                          >
+                            {metric}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="shrink-0">
+                      <a
+                        href={paper.paperUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/20 bg-white/8 px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-blue-400 hover:bg-blue-600"
+                      >
+                        <span>Official DOI</span>
+                        <span className="sr-only"> for {paper.title}</span>
+                        <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -620,7 +732,7 @@ export default function HomePage() {
                 delay={idx * 75}
                 className="h-full"
               >
-                <article className="flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-blue-300 hover:shadow-md sm:p-7">
+                <article className="card-interactive group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs hover:border-blue-300 hover:shadow-md sm:p-7">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
@@ -639,7 +751,7 @@ export default function HomePage() {
 
                     <div className="mt-4 flex items-center gap-3.5">
                       {exp.logo ? (
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-1.5">
+                        <div className="crest-tile flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xs">
                           <Image
                             src={exp.logo}
                             alt={exp.logoAlt || exp.company}
@@ -706,7 +818,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Band 6: Visual Connected Life Journey Timeline (2018 – 2026) */}
+      {/* Band 6: Visual Connected Life Journey Timeline (2018 – 2026) with Official Crests */}
       <section className="border-b border-slate-200 bg-white text-slate-900">
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
           <Reveal variant="up">
@@ -733,17 +845,19 @@ export default function HomePage() {
           <div className="relative">
             {/* Subtle horizontal progress rail on desktop */}
             <div
-              className="pointer-events-none absolute top-7 right-6 left-6 hidden h-0.5 bg-gradient-to-r from-slate-200 via-blue-300 to-amber-300 lg:block"
+              className="pointer-events-none absolute top-9 right-6 left-6 hidden h-0.5 bg-gradient-to-r from-emerald-300 via-blue-400 to-amber-400 lg:block"
               aria-hidden="true"
             />
             <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               {lifeMilestones.map((m, idx) => {
                 const style = MILESTONE_STYLES[idx] ?? MILESTONE_STYLES[4];
-                const Icon = style.Icon;
                 return (
-                  <li key={m.year} className="relative">
+                  <li
+                    key={m.year}
+                    className={`relative ${idx === lifeMilestones.length - 1 ? "sm:col-span-2 lg:col-span-1" : ""}`}
+                  >
                     <Reveal variant="up" delay={idx * 65} className="h-full">
-                      <div className="flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 transition-all hover:border-blue-300 hover:bg-white hover:shadow-sm">
+                      <div className="card-interactive group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 hover:border-blue-300 hover:bg-white hover:shadow-md">
                         <div>
                           <div className="flex items-center justify-between gap-2">
                             <span
@@ -755,7 +869,15 @@ export default function HomePage() {
                               />
                               <span>{m.year}</span>
                             </span>
-                            <Icon className="h-4 w-4 text-slate-500" strokeWidth={1.75} aria-hidden="true" />
+                            <div className="crest-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xs">
+                              <Image
+                                src={m.logo}
+                                alt={m.logoAlt}
+                                width={36}
+                                height={36}
+                                className="h-full w-full object-contain"
+                              />
+                            </div>
                           </div>
                           <h3 className="mt-3.5 text-base font-semibold tracking-tight text-slate-900">
                             {m.title}
@@ -824,7 +946,7 @@ export default function HomePage() {
                 <Link
                   href="/contact"
                   prefetch={false}
-                  className="group inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/30 transition-colors hover:bg-blue-500"
+                  className="group inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/30 transition-all hover:-translate-y-0.5 hover:bg-blue-500"
                 >
                   <span>Contact Me</span>
                   <ArrowRight className="arrow-nudge h-4 w-4" aria-hidden="true" />

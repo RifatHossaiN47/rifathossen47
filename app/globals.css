@@ -181,6 +181,81 @@ select {
   background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
 }
 
+/* Smooth GPU-composited tactile card elevation */
+.card-interactive {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .card-interactive:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Staggered Hero entrance choreography & subtle living aura (motion-gated) */
+.hero-stagger {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-ambient-orb {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.24) 0%, rgba(14, 165, 233, 0.08) 45%, transparent 72%);
+  filter: blur(42px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hero-enter-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero-stagger {
+    animation: hero-enter-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--hero-delay, 0ms);
+  }
+
+  @keyframes ambient-float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0.75;
+    }
+    50% {
+      transform: translate3d(-14px, 12px, 0) scale(1.06);
+      opacity: 1;
+    }
+  }
+
+  .hero-ambient-orb {
+    animation: ambient-float 11s ease-in-out infinite;
+  }
+}
+
+/* Crest logo tile micro-transition */
+.crest-tile {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .group:hover .crest-tile,
+  .crest-tile:hover {
+    transform: scale(1.04);
+  }
+}
+
 /* Subtle live pulse animation gated cleanly behind prefers-reduced-motion */
 .live-dot {
   position: relative;

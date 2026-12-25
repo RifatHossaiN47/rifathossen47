@@ -165,12 +165,15 @@ export function ProjectsExplorer() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {flagship.map((project, idx) => {
             const live = isLiveStatus(project.status);
+            const frameBg = project.imageBg === "light" ? "bg-white" : "bg-slate-950";
             return (
               <Reveal key={project.id} variant="scale" delay={idx * 75} className="h-full">
                 <TiltFrame tone="light" className="h-full rounded-xl">
-                  <article className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:border-blue-300 hover:shadow-md">
+                  <article className="card-interactive group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs hover:border-blue-300 hover:shadow-md">
                     <div>
-                      <div className="relative aspect-video w-full overflow-hidden border-b border-slate-200 bg-slate-950">
+                      <div
+                        className={`relative aspect-video w-full overflow-hidden border-b border-slate-200 ${frameBg}`}
+                      >
                         <Image
                           src={project.image}
                           alt={`${project.title} interface preview`}
@@ -327,7 +330,7 @@ export function ProjectsExplorer() {
             const live = isLiveStatus(project.status);
             return (
               <Reveal key={project.id} variant="up" delay={(idx % 2) * 75} className="h-full">
-                <article className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:border-blue-300 hover:shadow-md">
+                <article className="card-interactive group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs hover:border-blue-300 hover:shadow-md">
                   <div>
                     <div className="relative aspect-video w-full overflow-hidden border-b border-slate-200 bg-slate-950">
                       <Image

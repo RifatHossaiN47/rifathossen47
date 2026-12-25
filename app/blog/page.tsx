@@ -151,7 +151,7 @@ export default function BlogPage() {
               return (
                 <article
                   key={post.id}
-                  className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:border-blue-300 hover:shadow-md"
+                  className="card-interactive group flex h-full flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs hover:border-blue-300 hover:shadow-md"
                 >
                     <div>
                       {showCover ? (
