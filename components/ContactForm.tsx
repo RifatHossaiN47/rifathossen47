@@ -92,7 +92,7 @@ export function ContactForm() {
 
     if (!serviceId || !templateId || !publicKey) {
       toast.error(
-        `Messaging relay unavailable in this environment. Please email ${siteConfig.personal.email} directly.`
+        `The form isn't active right now. Please email ${siteConfig.personal.email} directly.`
       );
       return;
     }
@@ -114,10 +114,10 @@ export function ContactForm() {
       setSent(true);
       setFields({ name: "", email: "", subject: "", message: "" });
       setErrors({});
-      toast.success("Message dispatched.");
+      toast.success("Message sent!");
     } catch {
       toast.error(
-        `Could not transmit via relay. Please email ${siteConfig.personal.email} directly.`
+        `Couldn't send right now. Please email ${siteConfig.personal.email} directly.`
       );
     } finally {
       setIsSending(false);
@@ -131,7 +131,7 @@ export function ContactForm() {
     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
       <div className="border-b border-slate-200 pb-4">
         <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-          Direct Dispatch
+          Write a Note
         </p>
         <h2
           id="contact-form-heading"
@@ -140,7 +140,7 @@ export function ContactForm() {
           Send a Message
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Messages arrive straight in my inbox. Typical response time is within 24 hours.
+          Your message goes straight to my inbox. I usually reply within a day.
         </p>
       </div>
 

@@ -57,11 +57,11 @@ export function CertificationsPanel() {
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-emerald-800 uppercase">
             <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-            <span>Verifiable Credential Repository</span>
+            <span>Certificates &amp; Proof</span>
           </p>
           <p className="mt-1 text-sm text-slate-700">
-            Every certificate PDF, IEEE/Springer presentation proof, and leadership appointment
-            letter is publicly hosted on GitHub for instant third-party verification.
+            Every certificate PDF, IEEE/Springer conference presentation, and award letter is
+            publicly available on GitHub so anyone can verify them easily.
           </p>
         </div>
         <a

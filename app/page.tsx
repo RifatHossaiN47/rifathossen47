@@ -51,11 +51,11 @@ const TELEMETRY_STYLES = [
     iconBox: "border-amber-400/25 bg-amber-500/15 text-amber-300",
   },
   {
-    Icon: GraduationCap,
+    Icon: Layers,
     iconBox: "border-blue-400/25 bg-blue-500/15 text-blue-300",
   },
   {
-    Icon: Layers,
+    Icon: Globe,
     iconBox: "border-emerald-400/25 bg-emerald-500/15 text-emerald-300",
   },
   {
@@ -137,7 +137,7 @@ export default function HomePage() {
               >
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-300">
                   <span className="live-dot" aria-hidden="true" />
-                  <span>Open to Research &amp; Engineering Collaboration</span>
+                  <span>Open to Collaboration &amp; Opportunities</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3 py-1 text-xs font-medium text-slate-300">
                   <MapPin className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
@@ -156,7 +156,7 @@ export default function HomePage() {
                 className="hero-stagger mt-3 text-base font-medium text-blue-300 sm:text-lg"
                 style={staggerStyle(110)}
               >
-                Systems Engineer &middot; AI Researcher &middot; Founding Architect at REVEKEN
+                Software Engineer &middot; AI Researcher &middot; Founder of REVEKEN
               </p>
 
               <p
@@ -266,21 +266,11 @@ export default function HomePage() {
                     />
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-1.5 px-0.5 text-[11px] lg:text-xs">
-                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-white">
-                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-white p-0.5">
-                        <Image
-                          src="/logos/cuet-logo.svg"
-                          alt=""
-                          width={18}
-                          height={18}
-                          aria-hidden="true"
-                          className="h-full w-full object-contain"
-                        />
-                      </span>
-                      <span>CUET CSE</span>
+                    <span className="whitespace-nowrap font-medium text-slate-200">
+                      IEEE ECCE 2025
                     </span>
-                    <span className="whitespace-nowrap rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-200 lg:text-[11px]">
-                      3.60 / 4.00
+                    <span className="whitespace-nowrap rounded-full border border-blue-400/30 bg-blue-500/15 px-2 py-0.5 text-[10px] font-medium text-blue-200 lg:text-[11px]">
+                      Dhaka, BD
                     </span>
                   </div>
                 </div>
@@ -328,10 +318,10 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-              Alma Mater, Publishers &amp; Ventures — Verified Track Record
+              Places, Publishers &amp; Work
             </p>
-            <span className="font-mono text-[11px] text-slate-500">
-              SHKSC &rarr; Dhaka College &rarr; CUET &rarr; Springer / IEEE &rarr; REVEKEN
+            <span className="text-xs text-slate-500">
+              Education, peer-reviewed research &amp; ventures
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
@@ -376,10 +366,10 @@ export default function HomePage() {
             <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-                  At a Glance
+                  What I Do
                 </p>
                 <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                  Core Engineering &amp; Research Focus
+                  How I Build &amp; Research
                 </h2>
               </div>
               <Link
@@ -452,13 +442,13 @@ export default function HomePage() {
             <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-                  Shipped Software
+                  Featured Work
                 </p>
                 <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                  Flagship Live Systems
+                  Live Projects
                 </h2>
                 <p className="mt-1.5 text-sm text-slate-600">
-                  Production platforms actively deployed and used across education, transit, and clinical AI.
+                  Real apps and tools I&apos;ve built for students, exam learners, and healthcare screening.
                 </p>
               </div>
               <Link
@@ -597,13 +587,13 @@ export default function HomePage() {
               <div>
                 <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-blue-400 uppercase">
                   <Sparkles className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-                  <span>Peer-Reviewed Science</span>
+                  <span>Research</span>
                 </p>
                 <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                  Selected Research &amp; Publications
+                  Selected Publications
                 </h2>
                 <p className="mt-1.5 text-sm text-slate-300">
-                  Springer Nature (Scopus Q2 Journal) and IEEE conference papers with open GitHub codebases.
+                  Peer-reviewed papers in Springer Nature and IEEE with public code on GitHub.
                 </p>
               </div>
               <Link
@@ -707,10 +697,10 @@ export default function HomePage() {
               <div>
                 <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-blue-700 uppercase">
                   <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Ventures &amp; Leadership</span>
+                  <span>Work &amp; Ventures</span>
                 </p>
                 <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                  Engineering Experience
+                  Experience
                 </h2>
               </div>
               <Link
@@ -718,7 +708,7 @@ export default function HomePage() {
                 prefetch={false}
                 className="group inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 transition-colors hover:text-blue-800"
               >
-                <span>Complete Experience &amp; Certificates</span>
+                <span>Full Experience &amp; Education</span>
                 <ArrowRight className="arrow-nudge h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -825,10 +815,10 @@ export default function HomePage() {
             <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-                  Journey &amp; Milestones (2018 – 2026)
+                  My Story (2018 – 2026)
                 </p>
                 <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                  From Foundation to Systems &amp; Research
+                  The Journey So Far
                 </h2>
               </div>
               <Link
@@ -902,10 +892,10 @@ export default function HomePage() {
             <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-                  Journal &amp; Technical Writing
+                  Writing
                 </p>
                 <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-                  Latest Engineering Notes &amp; Stories
+                  Notes, Travel &amp; Tech Stories
                 </h2>
               </div>
               <Link
@@ -927,13 +917,13 @@ export default function HomePage() {
               <div className="max-w-xl">
                 <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-blue-400 uppercase">
                   <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Get in Touch</span>
+                  <span>Say Hello</span>
                 </p>
                 <h2 className="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">
-                  Research collaborations, systems architecture &amp; conversations
+                  Have an idea, research topic, or just want to connect?
                 </h2>
                 <p className="mt-1.5 text-sm text-slate-300">
-                  Direct line for academic research, technical engineering inquiries, or advisory discussions.
+                  Whether it&apos;s software, AI research, or a good conversation—my inbox is always open.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">

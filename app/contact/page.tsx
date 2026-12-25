@@ -67,9 +67,9 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Direct Communication"
-        title="Contact & Inquiries"
-        subtitle="Available for peer-reviewed research collaboration, engineering architecture advisory, and technical writing discussions."
+        eyebrow="Say Hello"
+        title="Contact Me"
+        subtitle="Feel free to reach out about software projects, AI research, speaking, or just to connect."
       />
 
       <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
@@ -79,7 +79,7 @@ export default function ContactPage() {
             <aside className="space-y-6">
               <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-xs">
                 <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-                  Primary Channels
+                  Direct Contact
                 </p>
 
                 <div className="mt-5 space-y-5 divide-y divide-slate-200">
@@ -146,7 +146,7 @@ export default function ContactPage() {
 
               <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
                 <p className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                  Verified Directories
+                  Find Me Online
                 </p>
                 <ul className="mt-4 divide-y divide-slate-100">
                   {directories.map((item) => {

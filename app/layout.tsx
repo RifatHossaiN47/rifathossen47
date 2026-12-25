@@ -35,11 +35,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Md. Rifat Hossen — Systems Engineer, AI Researcher & Founding Architect",
+    default: "Md. Rifat Hossen — Software Engineer, AI Researcher & Founder",
     template: "%s · Md. Rifat Hossen",
   },
   description:
-    "Portfolio of Md. Rifat Hossen — B.Sc. in CSE (CUET, CGPA 3.60/4.00), Founding Architect at REVEKEN, and co-author of 6 peer-reviewed Springer Nature Q2 & IEEE publications in Bengali NLP, Vision & XAI.",
+    "Personal portfolio of Md. Rifat Hossen — Software engineer, founder of REVEKEN, and co-author of 6 Springer Nature & IEEE papers in Bengali NLP, computer vision, and explainable AI.",
   keywords: [
     "Md. Rifat Hossen",
     "Rifat Hossen CUET",
@@ -60,32 +60,32 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   icons: {
-    icon: [{ url: "/favicon.svg?v=3", type: "image/svg+xml" }],
-    shortcut: [{ url: "/favicon.svg?v=3", type: "image/svg+xml" }],
+    icon: [{ url: "/favicon.svg?v=4", type: "image/svg+xml" }],
+    shortcut: [{ url: "/favicon.svg?v=4", type: "image/svg+xml" }],
   },
   openGraph: {
     type: "website",
     locale: "en_US",
     url: BASE_URL,
     siteName: "Md. Rifat Hossen",
-    title: "Md. Rifat Hossen — Systems Engineer, AI Researcher & Founding Architect",
+    title: "Md. Rifat Hossen — Software Engineer, AI Researcher & Founder",
     description:
-      "Production web & IoT systems, peer-reviewed Springer Nature & IEEE research, and REVEKEN engineering architecture.",
+      "Live web & mobile apps, peer-reviewed Springer Nature & IEEE research, travel films, and personal notes.",
     images: [
       {
-        url: "/og-image.png?v=4",
+        url: "/og-image.png?v=5",
         width: 1200,
         height: 630,
-        alt: "Md. Rifat Hossen — Systems Engineer & AI Researcher",
+        alt: "Md. Rifat Hossen — Software Engineer & AI Researcher",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Md. Rifat Hossen — Systems Engineer, AI Researcher & Founding Architect",
+    title: "Md. Rifat Hossen — Software Engineer, AI Researcher & Founder",
     description:
-      "B.Sc. in CSE (CUET), Founding Architect at REVEKEN, and Springer Nature / IEEE AI Researcher.",
-    images: ["/og-image.png?v=4"],
+      "Software engineer, founder of REVEKEN, and Springer Nature / IEEE AI researcher based in Dhaka.",
+    images: ["/og-image.png?v=5"],
   },
 };
 
@@ -100,7 +100,7 @@ export default function RootLayout({
     name: siteConfig.personal.name,
     url: BASE_URL,
     image: `${BASE_URL}/rifat.jpg`,
-    jobTitle: "Systems Engineer, AI Researcher & Founding Architect",
+    jobTitle: "Software Engineer, AI Researcher & Founder",
     worksFor: {
       "@type": "Organization",
       name: "REVEKEN",

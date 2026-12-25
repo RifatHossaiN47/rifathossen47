@@ -61,10 +61,10 @@ export default function LabLoginPage() {
               <Lock className="h-4 w-4" aria-hidden="true" />
             </div>
             <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">
-              Rifat&apos;s Lab CMS
+              Rifat&apos;s Lab
             </h1>
             <p className="mt-1 text-xs font-medium text-slate-400">
-              Firebase Author Administration
+              Author Login
             </p>
           </div>
 
@@ -151,7 +151,7 @@ export default function LabLoginPage() {
       </main>
 
       <div className="mx-auto w-full max-w-5xl px-5 pb-6 text-center text-xs text-slate-400">
-        Firebase Auth &middot; Protected CMS Workspace
+        Author Workspace &middot; Firebase Auth
       </div>
     </div>
   );

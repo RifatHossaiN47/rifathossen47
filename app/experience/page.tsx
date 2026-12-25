@@ -30,9 +30,9 @@ import {
 } from "@/lib/portfolio-data";
 
 export const metadata: Metadata = {
-  title: "Experience & Credentials",
+  title: "Experience & Background",
   description:
-    "Engineering ventures, academic credentials (CUET B.Sc. CSE 3.60/4.00), technical stack, 500+ competitive programming profile, and GitHub-verified PDF credentials of Md. Rifat Hossen.",
+    "Work experience, ventures, education, technical skills, 500+ coding problems solved, and verified certificates of Md. Rifat Hossen.",
   alternates: { canonical: "/experience" },
 };
 
@@ -55,9 +55,9 @@ export default function ExperiencePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Background & Credentials"
-        title="Experience & Dossier"
-        subtitle="Founding engineering ventures, university education, algorithmic problem-solving metrics, and GitHub-verified PDF credentials."
+        eyebrow="Background"
+        title="Experience & Education"
+        subtitle="Where I've worked and studied, the tools I build with, coding milestones, and verified certificates."
         actions={
           <a
             href={personal.cvUrl}
@@ -72,7 +72,7 @@ export default function ExperiencePage() {
       />
 
       {/* Quick Anchor Bar */}
-      <nav aria-label="Dossier sections" className="border-b border-slate-200 bg-[#F8FAFC]">
+      <nav aria-label="Page sections" className="border-b border-slate-200 bg-[#F8FAFC]">
         <div className="mx-auto flex max-w-6xl flex-wrap gap-2 px-5 py-3 sm:px-8">
           <a
             href="#experience"
@@ -111,10 +111,10 @@ export default function ExperiencePage() {
           <Reveal variant="up">
             <div className="mb-6 border-b border-slate-200 pb-4">
               <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-                Ventures &amp; Engineering Roles
+                Work &amp; Ventures
               </p>
               <h2 id="exp-heading" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
-                Work &amp; Founding History
+                Experience
               </h2>
             </div>
           </Reveal>
@@ -277,13 +277,13 @@ export default function ExperiencePage() {
           <Reveal variant="up">
             <div className="border-b border-slate-200 pb-4">
               <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-                Engineering Stack &amp; Algorithms
+                Tools &amp; Coding
               </p>
               <h2 id="skills-heading" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
-                Technical Capabilities &amp; 500+ Problems Solved
+                Skills &amp; 500+ Problems Solved
               </h2>
               <p className="mt-1.5 text-sm text-slate-600">
-                Verified across Codeforces (180+), LeetCode (150+), CodeChef 3-Star (120+), and additional online judges (50+).
+                Practiced across Codeforces (180+), LeetCode (150+), CodeChef 3-Star (120+), and other online judges (50+).
               </p>
             </div>
           </Reveal>
@@ -378,7 +378,7 @@ export default function ExperiencePage() {
           <Reveal variant="up">
             <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5">
               <p className="text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                Core Algorithmic Domains
+                Topics I Practice Most
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {problemSolvingTopics.map((topic) => (
@@ -398,10 +398,10 @@ export default function ExperiencePage() {
         <section id="credentials" aria-labelledby="cred-heading" className="scroll-mt-24 space-y-10">
           <div className="border-b border-slate-200 pb-4">
             <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-              Leadership &amp; Verified Credentials
+              Leadership &amp; Certificates
             </p>
             <h2 id="cred-heading" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
-              Leadership &amp; Certifications
+              Campus Leadership &amp; Certificates
             </h2>
           </div>
 

@@ -45,7 +45,7 @@ function ProjectLinksRow({ project }: { project: ProjectItem }) {
           rel="noopener noreferrer"
           className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
         >
-          <span>Launch System</span>
+          <span>Visit Live</span>
           <span className="sr-only"> ({title})</span>
           <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
         </a>
@@ -147,13 +147,13 @@ export function ProjectsExplorer() {
         <div className="mb-8 flex flex-col justify-between gap-2 border-b border-slate-200 pb-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-              Tier 1 &middot; Live Production Systems
+              Featured &middot; Live Now
             </p>
             <h2
               id="flagship-heading"
               className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
             >
-              Flagship Platforms
+              Main Projects
             </h2>
           </div>
           <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
@@ -279,13 +279,13 @@ export function ProjectsExplorer() {
           <div className="mb-8 flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-semibold tracking-wider text-blue-700 uppercase">
-                Tier 2 &middot; Selected Archive
+                More Work
               </p>
               <h2
                 id="archive-heading"
                 className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl"
               >
-                Engineering &amp; ML Systems
+                Other Web &amp; AI Projects
               </h2>
             </div>
 

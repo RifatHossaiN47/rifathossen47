@@ -22,7 +22,7 @@ export default function StudioPage() {
       <PageHeader
         eyebrow="Beyond Code"
         title="Creative Studio"
-        subtitle="Visual storytelling across wilderness travel films, open-source vector identity work, event branding posters, and tactical chess."
+        subtitle="A personal corner for the things I enjoy outside software—travel films from across Bangladesh, graphic design & logos, and chess."
         actions={
           <div className="flex flex-wrap gap-2.5">
             <a
@@ -54,7 +54,7 @@ export default function StudioPage() {
             <div>
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-blue-700 uppercase">
                 <Film className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Cinematography &amp; Field Expeditions</span>
+                <span>Travel Films &amp; Storytelling</span>
               </p>
               <h2 id="films-heading" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
                 {youtube.channelName} ({youtube.channelHandle})
@@ -89,7 +89,7 @@ export default function StudioPage() {
               <div>
                 <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-violet-700 uppercase">
                   <Palette className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Vector Artworks &amp; Source Archive</span>
+                  <span>Logos, Posters &amp; Design Files</span>
                 </p>
                 <h2 id="design-heading" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
                   Visual &amp; Graphic Design
@@ -185,10 +185,10 @@ export default function StudioPage() {
           <section aria-labelledby="pursuits-heading">
             <div className="mb-6 border-b border-slate-200 pb-4">
               <p className="text-xs font-semibold tracking-wider text-teal-700 uppercase">
-                Strategy &amp; Exploration
+                Life Beyond Code
               </p>
               <h2 id="pursuits-heading" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
-                Ongoing Pursuits
+                Outside of Tech
               </h2>
             </div>
 

@@ -15,9 +15,9 @@ export default function ProjectsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Systems & Engineering"
-        title="Projects & Live Platforms"
-        subtitle="Ten curated production systems and research prototypes spanning local-first EdTech operating systems, edge PDF security, real-time IoT telemetry, and clinical multimodal AI."
+        eyebrow="Selected Work"
+        title="Projects & Live Apps"
+        subtitle="Ten apps and AI projects I've built—spanning study platforms, campus GPS tracking, healthcare X-ray demos, and full-stack web apps."
         actions={
           <Link
             href="/research"

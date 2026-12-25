@@ -49,9 +49,9 @@ export default function ResearchPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Peer-Reviewed Research"
+        eyebrow="Research"
         title="Publications & Citations"
-        subtitle="Six peer-reviewed papers in Springer Nature and IEEE plus one DOI-indexed academic research poster across Bengali NLP, explainable computer vision (Grad-CAM / SHAP), and multimodal deep learning."
+        subtitle="Six peer-reviewed papers in Springer Nature and IEEE plus one research poster—focused on Bengali language AI, computer vision, and making deep learning models easier to trust."
         actions={
           <div className="flex flex-wrap gap-2.5">
             <a

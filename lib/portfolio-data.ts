@@ -255,29 +255,29 @@ export interface CorePillarItem {
 export const corePillars: CorePillarItem[] = [
   {
     id: "systems",
-    title: "Full-Stack & Edge Systems",
+    title: "Web & Product Engineering",
     accent: "blue",
     metric: "4 Live Products",
     description:
-      "Designing fast, local-first web applications, zero-bloat edge proxies, and full-stack platforms built for real daily users.",
+      "Building clean, fast web apps, study platforms, and secure document tools that people actually use every day.",
     skills: ["Next.js 16", "TypeScript", "React 19", "Firebase", "Cloudflare Workers"],
   },
   {
     id: "research",
     title: "Applied AI & Research",
     accent: "violet",
-    metric: "6 Springer & IEEE Papers",
+    metric: "6 Published Papers",
     description:
-      "Publishing explainable deep learning and low-resource Bengali NLP frameworks across Scopus Q2 journals and IEEE venues.",
+      "Working on Bengali NLP, computer vision, and explainable AI—with six peer-reviewed papers in Springer Nature and IEEE.",
     skills: ["PyTorch", "BanglaBERT", "Grad-CAM XAI", "SHAP", "Gemini API"],
   },
   {
     id: "iot-dsa",
-    title: "Mobile, IoT & Algorithms",
+    title: "Mobile Apps, IoT & DSA",
     accent: "teal",
     metric: "834+ Users · 500+ DSA",
     description:
-      "Bridging ESP32/MQTT GPS hardware with native Android apps and strong algorithmic foundations across competitive judges.",
+      "Connecting ESP32 GPS hardware to Android apps and backing everything with solid data structures and algorithms.",
     skills: ["React Native", "Expo", "ESP32 / MQTT", "C++ & DSA", "PostgreSQL"],
   },
 ];
@@ -296,7 +296,7 @@ export const institutionStrip: InstitutionBadgeItem[] = [
   {
     id: "cuet",
     name: "CUET",
-    role: "B.Sc. CSE · 3.60",
+    role: "B.Sc. in CSE",
     logo: "/logos/cuet-logo.svg",
     logoAlt: "CUET Official Crest",
     href: "/experience#education",
@@ -304,7 +304,7 @@ export const institutionStrip: InstitutionBadgeItem[] = [
   {
     id: "dhaka-college",
     name: "Dhaka College",
-    role: "HSC · GPA 5.00",
+    role: "HSC · Science",
     logo: "/logos/dhaka-college-logo.svg",
     logoAlt: "Dhaka College Official Seal",
     href: "/experience#education",
@@ -312,7 +312,7 @@ export const institutionStrip: InstitutionBadgeItem[] = [
   {
     id: "shksc",
     name: "SHKSC",
-    role: "SSC · GPA 5.00",
+    role: "SSC · Science",
     logo: "/logos/shksc-logo.webp",
     logoAlt: "Shamsul Hoque Khan School & College Official Crest",
     href: "/experience#education",
@@ -320,7 +320,7 @@ export const institutionStrip: InstitutionBadgeItem[] = [
   {
     id: "springer",
     name: "Springer Nature",
-    role: "Scopus Q2 Author",
+    role: "Q2 Journal Author",
     logo: "/logos/springer-nature-logo.svg",
     logoAlt: "Springer Nature Logo",
     logoClass: "w-16 h-6",
@@ -329,7 +329,7 @@ export const institutionStrip: InstitutionBadgeItem[] = [
   {
     id: "ieee",
     name: "IEEE",
-    role: "4× Conference Author",
+    role: "Conference Author",
     logo: "/logos/ieee-logo.svg",
     logoAlt: "IEEE Official Logo",
     logoClass: "w-12 h-7",
@@ -338,7 +338,7 @@ export const institutionStrip: InstitutionBadgeItem[] = [
   {
     id: "reveken",
     name: "REVEKEN",
-    role: "Founding Architect",
+    role: "Founder",
     logo: "/logos/reveken-crest-black.svg",
     logoAlt: "The REVEKEN Crest",
     href: "/experience#experience",
@@ -346,7 +346,7 @@ export const institutionStrip: InstitutionBadgeItem[] = [
   {
     id: "krems",
     name: "KREMS · ITBI",
-    role: "Co-Founder & Lead",
+    role: "Co-Founder",
     logo: "/logos/krems-logo.webp",
     logoAlt: "KREMS Technologies Logo",
     href: "/experience#experience",
@@ -369,45 +369,45 @@ export const lifeMilestones: LifeMilestoneItem[] = [
     emoji: "🎓",
     logo: "/logos/shksc-logo.webp",
     logoAlt: "SHKSC Official Crest",
-    title: "Golden A+ Foundation",
+    title: "School Years",
     place: "Shamsul Hoque Khan School & College",
-    summary: "SSC Science GPA 5.00/5.00; early grounding in mathematics and disciplined study.",
+    summary: "Built a strong base in math and science along with the discipline to study consistently.",
   },
   {
     year: "2020",
     emoji: "🏛️",
     logo: "/logos/dhaka-college-logo.svg",
     logoAlt: "Dhaka College Official Seal",
-    title: "Dhaka College Honour",
-    place: "Dhaka College · HSC Science",
-    summary: "HSC Golden GPA 5.00/5.00 and national engineering admission into CUET CSE.",
+    title: "Dhaka College",
+    place: "HSC · Science",
+    summary: "Two formative years in Dhaka before earning a place in computer science & engineering.",
   },
   {
     year: "2022–26",
     emoji: "💻",
     logo: "/logos/cuet-logo.svg",
     logoAlt: "CUET Official Crest",
-    title: "CUET CSE & Leadership",
-    place: "CUET · First Class (3.60/4.00)",
-    summary: "500+ algorithmic solves, General Secretary of DCAC, and MyCUETBus for 834+ students.",
+    title: "University & Building",
+    place: "B.Sc. in CSE, CUET",
+    summary: "Solved 500+ coding problems, served as DCAC General Secretary, and built MyCUETBus for 834+ students.",
   },
   {
     year: "2025",
     emoji: "📄",
     logo: "/logos/ieee-logo.svg",
     logoAlt: "IEEE Official Logo",
-    title: "IEEE & Springer Author",
-    place: "5 International Papers + KREMS",
-    summary: "First-author IEEE vision papers, Bengali NLP frameworks, and CUET ITBI Pitch Grant.",
+    title: "Research & KREMS",
+    place: "IEEE, Springer & CUET ITBI",
+    summary: "Published five international AI papers and won the CUET ITBI Startup Pitch Grant with our team.",
   },
   {
     year: "2026",
     emoji: "🚀",
     logo: "/logos/reveken-crest-black.svg",
     logoAlt: "The REVEKEN Crest",
-    title: "Scopus Q2 & REVEKEN",
-    place: "SN Computer Science & Live Systems",
-    summary: "Published Springer Q2 journal paper and architected Shonkolpo, Biddankur & CXR-Sentinel.",
+    title: "Q2 Journal & REVEKEN",
+    place: "Springer Q2 & Live Products",
+    summary: "Published in SN Computer Science (Q2) and launched Shonkolpo, Biddankur, and CXR-Sentinel.",
   },
 ];
 
@@ -437,26 +437,26 @@ export const siteConfig: SiteConfig = {
   personal: {
     name: "Md. Rifat Hossen",
     romanizedName: "Md. Rifat Hossen",
-    headline: "Systems Engineer, AI Researcher & Founding Architect at REVEKEN",
+    headline: "Software Engineer · AI Researcher · Founder of REVEKEN",
     titles: [
-      "Systems Engineer",
+      "Software Engineer",
       "AI Researcher (Springer Nature & IEEE)",
-      "Founding Architect @ REVEKEN",
+      "Founder of REVEKEN",
     ],
     shortPitch:
-      "CUET CSE graduate (CGPA 3.60), Founding Architect at REVEKEN, and published AI researcher building real-world web, mobile IoT, and explainable clinical AI systems.",
-    bio: "Computer Science & Engineering graduate from CUET (CGPA 3.60/4.00) building resilient local-first web systems, mobile IoT telemetry platforms, and explainable deep learning pipelines.",
+      "I'm a software engineer, AI researcher, and founder of REVEKEN based in Dhaka. I enjoy building fast, practical software—from campus transit and study apps to explainable medical AI—and exploring Bangladesh's hills with a camera whenever I step away from the screen.",
+    bio: "Software engineer and AI researcher based in Dhaka building practical web apps, mobile GPS transit tools, and explainable deep learning projects.",
     summary:
-      "Author of 6 peer-reviewed research publications across Springer Nature (Scopus Q2 Journal) and IEEE, uniting production software discipline with empirical research in Bengali NLP, multimodal fusion, and industrial computer vision.",
+      "Co-author of 6 peer-reviewed papers in Springer Nature and IEEE across Bengali NLP, computer vision, and explainable AI.",
     email: "rifat8851@gmail.com",
     academicEmail: "u2004129@student.cuet.ac.bd",
     location: "Dhaka, Bangladesh",
     cvUrl: "/Rifat_Hossen_CV.pdf",
     telemetry: [
-      { value: "06", label: "Peer-Reviewed Papers", detail: "Springer Nature Q2 & IEEE" },
-      { value: "3.60 / 4.00", label: "B.Sc. in CSE · CUET", detail: "First Class with Distinction" },
-      { value: "04", label: "Live Production Systems", detail: "Web, Mobile IoT & Clinical AI" },
-      { value: "500+", label: "Algorithmic Problems", detail: "CF · LeetCode · CodeChef" },
+      { value: "06", label: "Published Papers", detail: "Springer Nature Q2 & IEEE" },
+      { value: "834+", label: "Active App Users", detail: "MyCUETBus Campus App" },
+      { value: "04", label: "Live Products", detail: "Web, Mobile IoT & Clinical AI" },
+      { value: "500+", label: "Problems Solved", detail: "CF · LeetCode · CodeChef" },
     ],
     social: {
       github: "https://github.com/RifatHossaiN47",
@@ -478,8 +478,8 @@ export const experiences: ExperienceItem[] = [
   {
     id: "reveken",
     index: "01",
-    role: "Founding Architect",
-    badge: "Personal Engineering House",
+    role: "Founder & Lead Engineer",
+    badge: "Independent Venture",
     company: "REVEKEN",
     location: "Dhaka, Bangladesh",
     type: "Venture",
@@ -487,11 +487,11 @@ export const experiences: ExperienceItem[] = [
     logo: "/logos/reveken-crest-black.svg",
     logoAlt: "The REVEKEN Crest — Boundless Wings",
     description:
-      "Independent engineering house and research lab architecting zero-bloat local-first learning systems, applied clinical AI workflows, and strict monochrome digital products.",
+      "My independent software studio and research initiative focused on clean, fast study platforms, practical healthcare AI demos, and everyday web tools.",
     highlights: [
-      "Engineered and shipped four live systems—Shonkolpo, Biddankur, MyCUETBus, and CXR-Sentinel—under strict static-edge cost discipline.",
-      "Designed REVEKEN's sealed mathematical vector brand system and multi-division product governance.",
-      "Maintained full stack observability, Cloudflare Worker document security, and accessibility verification across production builds.",
+      "Built and launched four live products—Shonkolpo, Biddankur, MyCUETBus, and CXR-Sentinel—hosted cleanly on zero-cost static & edge infrastructure.",
+      "Designed REVEKEN's custom vector brand system and product guidelines from scratch.",
+      "Set up Cloudflare Worker document protection, Firebase security rules, and accessible UI standards across builds.",
     ],
     techStack: ["Next.js 16", "TypeScript", "React 19", "Cloudflare Workers", "Firebase", "Applied AI"],
     website: "https://reveken.web.app",
@@ -779,7 +779,7 @@ export const projects: ProjectItem[] = [
     image: "/projects/shonkolpo.webp?v=2.2",
     logo: "/logos/shonkolpo-icon.svg",
     description:
-      "Local-first examination preparation operating system engineered for Bangladesh's competitive technical and public-sector assessments—uniting native Bijoy 52 Bangla typing, Obsidian vault spaced repetition, and timed negative-marking simulations.",
+      "A study and exam prep web app built for competitive exams in Bangladesh—bringing together native Bijoy 52 Bangla typing practice, Obsidian note revision, and timed MCQ mock tests.",
     highlights: [
       "Native Bijoy 52 typing engine supporting both Unicode and classic SutonnyMJ pre-kar input with word-aligned accuracy scoring.",
       "Dual-Vault Obsidian Markdown sync with KaTeX rendering and D1–D120 active-recall scheduling.",
@@ -807,7 +807,7 @@ export const projects: ProjectItem[] = [
     image: "/projects/biddankur.webp?v=2.2",
     logo: "/logos/biddankur-icon.svg",
     description:
-      "Bilingual academic learning and protected note-publishing platform for Class 8, SSC, and HSC Science & ICT students—combining chapter libraries, edge-proxied canvas PDF delivery, per-student watermarking, and Admin CMS.",
+      "A clean bilingual learning platform for Class 8, SSC, and HSC Science & ICT students—with chapter libraries, watermarked PDF viewing through Cloudflare Workers, and an admin panel.",
     highlights: [
       "Protected PDF.js canvas reader backed by a Cloudflare Worker proxy with document-navigation blocking and dynamic watermarking.",
       "Structured curriculum library spanning Class 8, SSC, and HSC with Light, Sepia, and Dark reader presets.",
@@ -836,7 +836,7 @@ export const projects: ProjectItem[] = [
     imageBg: "light",
     iconKey: "bus",
     description:
-      "End-to-end campus transit tracking system uniting ESP32/NEO-6M GPS hardware telemetry, a Node.js MQTT ingestion pipeline, and a native Android client with persistent foreground location streaming.",
+      "A live campus bus tracking app for CUET students that connects ESP32 GPS devices to a real-time Android map so students don't miss buses or wait in the dark.",
     highlights: [
       "Adopted by 834+ verified CUET students via institutional email onboarding.",
       "Custom native Android ABI build optimization reduced release APK size by 60%.",
@@ -867,7 +867,7 @@ export const projects: ProjectItem[] = [
     image: "/projects/cxr-sentinel.webp?v=2.2",
     logo: "/logos/cxr-logo.webp",
     description:
-      "Multimodal chest X-ray screening platform simulating a 5-stage radiological workflow—analyzing 14 thoracic findings with RAD-DINO ViT-B/14, Gemini synthesis, and composite uncertainty gating.",
+      "An experimental chest X-ray screening tool that checks 14 lung conditions with RAD-DINO and Gemini, and automatically flags uncertain scans for a human doctor to review.",
     highlights: [
       "Dual uncertainty gating (< 0.35 composite score automated-ready vs. mandatory radiologist over-read).",
       "Pre-flight visual guardrail rejecting non-radiograph images before inference.",
@@ -1331,9 +1331,9 @@ export const creativeData: CreativeData = {
     channelName: "Rifat HossaiN.",
     channelHandle: "@RifatHossaiNBro",
     channelUrl: "https://www.youtube.com/@RifatHossaiNBro",
-    focus: "Travel Filmmaking & Visual Storytelling",
+    focus: "Travel Films & Visual Storytelling",
     description:
-      "Documenting raw landscapes, mountain expeditions, and river routes across Bangladesh through intentional framing, ambient sound design, and restrained color grading.",
+      "Filming quiet mountain trails, river trips, and hidden corners of Bangladesh—focusing on honest framing, natural sound, and calm pacing.",
     categories: [
       "Expedition Films",
       "Landscape Cinematography",
@@ -1505,11 +1505,11 @@ export const creativeData: CreativeData = {
   },
   hobbies: [
     {
-      title: "Chess & Tactical Strategy",
-      subtitle: "Pattern Recognition",
+      title: "Chess & Strategy",
+      subtitle: "Favorite Game",
       iconKey: "chess",
       description:
-        "Sustaining analytical calculation and structured decision-making under time pressure through rapid and blitz play.",
+        "I enjoy rapid and blitz chess in my free time—it keeps my mind sharp, rewards patience, and teaches calm decision-making under time pressure.",
       highlights: [
         { label: "Platform", value: "Chess.com" },
         { label: "Handle", value: "@rifathossain47" },
@@ -1519,15 +1519,15 @@ export const creativeData: CreativeData = {
       linkText: "Chess.com Profile",
     },
     {
-      title: "Wilderness Travel & Fieldwork",
-      subtitle: "Expeditions",
+      title: "Travel & Mountain Trails",
+      subtitle: "Outdoors",
       iconKey: "compass",
       description:
-        "Exploring remote mountain ridges, river valleys, and regional heritage routes across Bangladesh.",
+        "Whenever I get a break, I love packing a bag for the hills and rivers of Bangladesh—Bandarban, Sylhet, and Sitakunda are my favorite places to recharge and film.",
       highlights: [
-        { label: "Coverage", value: "30+ Destinations" },
-        { label: "Regions", value: "Bandarban · Sylhet · Sitakunda" },
-        { label: "Medium", value: "Documentary Film" },
+        { label: "Places Visited", value: "30+ Spots" },
+        { label: "Favorites", value: "Bandarban · Sylhet · Sitakunda" },
+        { label: "Medium", value: "Travel Films" },
       ],
       link: "https://www.youtube.com/@RifatHossaiNBro",
       linkText: "YouTube Channel",

@@ -126,7 +126,7 @@ export default function BlogPage() {
         {/* Articles Grid */}
         {isLoading && filteredPosts.length === 0 ? (
           <p className="py-12 text-sm font-medium text-slate-500">
-            Synchronizing articles...
+            Loading stories...
           </p>
         ) : filteredPosts.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-10 text-center">

@@ -20,7 +20,7 @@ export function Footer() {
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-300">
-              Systems Engineer, AI Researcher, and Founding Architect at{" "}
+              Software engineer, AI researcher, and founder of{" "}
               <a
                 href={personal.social.reveken}
                 target="_blank"
@@ -29,7 +29,7 @@ export function Footer() {
               >
                 REVEKEN
               </a>
-              . B.Sc. in CSE from CUET.
+              . Building useful apps, writing code, and sharing stories from Dhaka.
             </p>
             <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
               <MapPin className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
@@ -70,7 +70,7 @@ export function Footer() {
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition-colors hover:text-white"
                 >
                   <Lock className="h-3 w-3" aria-hidden="true" />
-                  <span>Author Lab CMS</span>
+                  <span>Author Lab</span>
                 </Link>
               </li>
             </ul>
@@ -79,7 +79,7 @@ export function Footer() {
           {/* Column 3: External Profiles */}
           <div className="md:col-span-4">
             <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
-              Verified Profiles
+              Elsewhere Online
             </p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
               {[
