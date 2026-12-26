@@ -45,6 +45,16 @@ function ProjectLinksRow({ project }: { project: ProjectItem }) {
           rel="noopener noreferrer"
           className="group inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
         >
+          {links.live.includes("huggingface.co") ? (
+            <Image
+              src="/logos/huggingface-logo.svg"
+              alt=""
+              width={16}
+              height={16}
+              aria-hidden="true"
+              className="h-4 w-4 rounded-full bg-white p-0.5 object-contain"
+            />
+          ) : null}
           <span>Visit Live</span>
           <span className="sr-only"> ({title})</span>
           <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />

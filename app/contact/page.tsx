@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import {
   ArrowUpRight,
-  BookOpen,
   Cpu,
   FileText,
   FlaskConical,
   Github,
-  Globe,
   GraduationCap,
   Handshake,
   Linkedin,
   Mail,
   MapPin,
   PenTool,
-  Youtube,
 } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { CopyButton } from "@/components/CopyButton";
@@ -54,13 +52,13 @@ export default function ContactPage() {
   const { personal } = siteConfig;
 
   const directories = [
-    { label: "REVEKEN", href: personal.social.reveken, Icon: Globe },
+    { label: "REVEKEN", href: personal.social.reveken, logo: "/logos/reveken-crest-black.svg" },
     { label: "GitHub", href: personal.social.github, Icon: Github },
     { label: "LinkedIn", href: personal.social.linkedin, Icon: Linkedin },
-    { label: "Google Scholar", href: personal.social.scholar, Icon: GraduationCap },
-    { label: "ORCID", href: personal.social.orcid, Icon: BookOpen },
-    { label: "ResearchGate", href: personal.social.researchgate, Icon: BookOpen },
-    { label: "YouTube Channel", href: personal.social.youtube, Icon: Youtube },
+    { label: "Google Scholar", href: personal.social.scholar, logo: "/logos/google-scholar-logo.svg" },
+    { label: "ORCID", href: personal.social.orcid, logo: "/logos/orcid-logo.svg" },
+    { label: "ResearchGate", href: personal.social.researchgate, logo: "/logos/researchgate-logo.svg" },
+    { label: "YouTube Channel", href: personal.social.youtube, logo: "/logos/youtube-logo.svg" },
     { label: "Resume (PDF)", href: personal.cvUrl, Icon: FileText },
   ] as const;
 
@@ -149,31 +147,43 @@ export default function ContactPage() {
                   Find Me Online
                 </p>
                 <ul className="mt-4 divide-y divide-slate-100">
-                  {directories.map((item) => {
-                    const Icon = item.Icon;
-                    return (
-                      <li key={item.label}>
-                        <a
-                          href={item.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group flex min-h-[44px] items-center justify-between py-2 text-sm font-medium text-slate-800 transition-colors hover:text-blue-700"
-                        >
-                          <span className="inline-flex items-center gap-2.5">
-                            <Icon
-                              className="h-4 w-4 text-slate-500 transition-colors group-hover:text-blue-600"
-                              aria-hidden="true"
-                            />
-                            <span>{item.label}</span>
-                          </span>
-                          <ArrowUpRight
-                            className="arrow-nudge h-4 w-4 text-slate-400 group-hover:text-blue-600"
-                            aria-hidden="true"
-                          />
-                        </a>
-                      </li>
-                    );
-                  })}
+                  {directories.map((item) => (
+                    <li key={item.label}>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex min-h-[44px] items-center justify-between py-2 text-sm font-medium text-slate-800 transition-colors hover:text-blue-700"
+                      >
+                        <span className="inline-flex items-center gap-3">
+                          {"logo" in item ? (
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-slate-200/80 bg-white p-0.5">
+                              <Image
+                                src={item.logo}
+                                alt=""
+                                width={18}
+                                height={18}
+                                aria-hidden="true"
+                                className="h-4 w-4 object-contain"
+                              />
+                            </span>
+                          ) : (
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-slate-200/80 bg-slate-50">
+                              <item.Icon
+                                className="h-3.5 w-3.5 text-slate-600 transition-colors group-hover:text-blue-600"
+                                aria-hidden="true"
+                              />
+                            </span>
+                          )}
+                          <span>{item.label}</span>
+                        </span>
+                        <ArrowUpRight
+                          className="arrow-nudge h-4 w-4 text-slate-400 group-hover:text-blue-600"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </aside>

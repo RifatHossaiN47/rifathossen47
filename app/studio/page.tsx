@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ArrowUpRight, Film, FolderOpen, Github, Palette, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { HobbyIconTile } from "@/components/PortfolioIcons";
@@ -12,6 +13,14 @@ export const metadata: Metadata = {
   description:
     "Travel filmmaking with real YouTube previews, interactive graphic design lightbox gallery, editable vector sources, and chess — Md. Rifat Hossen.",
   alternates: { canonical: "/studio" },
+};
+
+const DESIGN_TOOL_BADGES: Record<string, { code: string; bg: string; text: string; border: string }> = {
+  "Adobe Illustrator": { code: "Ai", bg: "bg-[#330000]", text: "text-[#FF9A00]", border: "border-[#FF9A00]/60" },
+  "Adobe Photoshop": { code: "Ps", bg: "bg-[#001E36]", text: "text-[#31A8FF]", border: "border-[#31A8FF]/60" },
+  "After Effects": { code: "Ae", bg: "bg-[#00005B]", text: "text-[#9999FF]", border: "border-[#9999FF]/60" },
+  "Premiere Pro": { code: "Pr", bg: "bg-[#00005B]", text: "text-[#9999FF]", border: "border-[#9999FF]/60" },
+  Figma: { code: "Fg", bg: "bg-[#1E1E1E]", text: "text-[#0ACF83]", border: "border-[#0ACF83]/60" },
 };
 
 export default function StudioPage() {
@@ -56,8 +65,18 @@ export default function StudioPage() {
                 <Film className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Travel Films &amp; Storytelling</span>
               </p>
-              <h2 id="films-heading" className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
-                {youtube.channelName} ({youtube.channelHandle})
+              <h2 id="films-heading" className="mt-1 flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-slate-900">
+                <Image
+                  src="/logos/youtube-logo.svg"
+                  alt=""
+                  width={28}
+                  height={20}
+                  aria-hidden="true"
+                  className="h-5 w-7 shrink-0 object-contain"
+                />
+                <span>
+                  {youtube.channelName} ({youtube.channelHandle})
+                </span>
               </h2>
             </div>
             <p className="text-xs font-medium text-slate-600">{youtube.focus}</p>
@@ -122,15 +141,26 @@ export default function StudioPage() {
               <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
                 {design.description}
               </p>
-              <div className="flex flex-wrap gap-1.5">
-                {design.tools.map((tool) => (
-                  <span
-                    key={tool}
-                    className="rounded-md border border-slate-200 bg-[#F8FAFC] px-2.5 py-1 font-mono text-[11px] font-medium text-slate-800"
-                  >
-                    {tool}
-                  </span>
-                ))}
+              <div className="flex flex-wrap gap-2">
+                {design.tools.map((tool) => {
+                  const badge = DESIGN_TOOL_BADGES[tool];
+                  return (
+                    <span
+                      key={tool}
+                      className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-[#F8FAFC] py-1 pr-2.5 pl-1.5 text-xs font-medium text-slate-800 shadow-2xs"
+                    >
+                      {badge ? (
+                        <span
+                          aria-hidden="true"
+                          className={`inline-flex h-6 w-6 items-center justify-center rounded border font-mono text-[10px] font-bold ${badge.bg} ${badge.text} ${badge.border}`}
+                        >
+                          {badge.code}
+                        </span>
+                      ) : null}
+                      <span>{tool}</span>
+                    </span>
+                  );
+                })}
               </div>
             </div>
 
@@ -200,7 +230,19 @@ export default function StudioPage() {
                 >
                   <div>
                     <div className="flex items-center gap-4">
-                      <HobbyIconTile iconKey={hobby.iconKey} />
+                      {hobby.iconKey === "chess" ? (
+                        <div className="crest-tile flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-lime-200 bg-lime-50 p-2 shadow-2xs">
+                          <Image
+                            src="/logos/chessdotcom-logo.svg"
+                            alt="Chess.com Emblem"
+                            width={28}
+                            height={28}
+                            className="h-7 w-7 object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <HobbyIconTile iconKey={hobby.iconKey} />
+                      )}
                       <div>
                         <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
                           {hobby.subtitle}
@@ -231,6 +273,16 @@ export default function StudioPage() {
                       rel="noopener noreferrer"
                       className="group inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 transition-colors hover:text-blue-800"
                     >
+                      {hobby.iconKey === "compass" ? (
+                        <Image
+                          src="/logos/youtube-logo.svg"
+                          alt=""
+                          width={16}
+                          height={12}
+                          aria-hidden="true"
+                          className="h-3 w-4 object-contain"
+                        />
+                      ) : null}
                       <span>{hobby.linkText}</span>
                       <ArrowUpRight className="arrow-nudge h-3.5 w-3.5" aria-hidden="true" />
                     </a>

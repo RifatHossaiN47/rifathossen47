@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ArrowUpRight, Award, BookOpen, FileCheck2, Sparkles } from "lucide-react";
 import { AnimatedMetric } from "@/components/AnimatedMetric";
 import { PageHeader } from "@/components/PageHeader";
@@ -58,17 +59,33 @@ export default function ResearchPage() {
               href={social.scholar}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-500"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 shadow-sm transition-colors hover:bg-blue-50"
             >
+              <Image
+                src="/logos/google-scholar-logo.svg"
+                alt=""
+                width={16}
+                height={16}
+                aria-hidden="true"
+                className="h-4 w-4 object-contain"
+              />
               <span>Google Scholar</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
             </a>
             <a
               href={social.researchgate}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/20 bg-white/8 px-4 py-2 text-xs font-medium text-white transition-colors hover:border-blue-400 hover:bg-white/15"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:border-teal-400/60 hover:bg-white/15"
             >
+              <Image
+                src="/logos/researchgate-logo.svg"
+                alt=""
+                width={16}
+                height={16}
+                aria-hidden="true"
+                className="h-4 w-4 object-contain"
+              />
               <span>ResearchGate</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
@@ -76,8 +93,16 @@ export default function ResearchPage() {
               href={social.orcid}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/20 bg-white/8 px-4 py-2 text-xs font-medium text-white transition-colors hover:border-blue-400 hover:bg-white/15"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:border-lime-400/60 hover:bg-white/15"
             >
+              <Image
+                src="/logos/orcid-logo.svg"
+                alt=""
+                width={16}
+                height={16}
+                aria-hidden="true"
+                className="h-4 w-4 object-contain"
+              />
               <span>ORCID</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>

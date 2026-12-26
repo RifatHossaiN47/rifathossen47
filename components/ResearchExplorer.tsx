@@ -97,7 +97,7 @@ export function ResearchExplorer() {
               ? "/logos/springer-nature-logo.svg"
               : paper.publisher === "IEEE"
                 ? "/logos/ieee-logo.svg"
-                : null;
+                : "/logos/researchgate-logo.svg";
           return (
             <Reveal key={paper.id} variant="left" delay={Math.min(idx * 55, 220)}>
               <article
@@ -111,21 +111,22 @@ export function ResearchExplorer() {
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   {/* Left Metadata Rail */}
                   <div className="space-y-3 lg:col-span-3 lg:border-r lg:border-slate-100 lg:pr-5">
-                    {pubLogo ? (
-                      <div className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-1.5">
-                        <Image
-                          src={pubLogo}
-                          alt={paper.publisher}
-                          width={108}
-                          height={24}
-                          className={
-                            paper.publisher === "Springer Nature"
-                              ? "h-3.5 w-auto object-contain"
-                              : "h-5 w-auto object-contain"
-                          }
-                        />
-                      </div>
-                    ) : null}
+                    <div className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-1.5">
+                      <Image
+                        src={pubLogo}
+                        alt={paper.publisher}
+                        width={108}
+                        height={24}
+                        className={
+                          paper.publisher === "Springer Nature"
+                            ? "h-3.5 w-auto object-contain"
+                            : "h-5 w-auto object-contain"
+                        }
+                      />
+                      {paper.publisher === "ResearchGate" ? (
+                        <span className="text-xs font-semibold text-teal-800">ResearchGate</span>
+                      ) : null}
+                    </div>
 
                     <div className="flex flex-wrap items-center gap-2">
                       <span

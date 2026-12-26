@@ -138,6 +138,8 @@ export interface CompetitiveProgrammingPlatform {
   username: string;
   profileUrl: string;
   badge: string;
+  logo: string;
+  logoAlt: string;
   stats: { label: string; value: string }[];
 }
 
@@ -161,6 +163,8 @@ export interface CertificationItem {
   score?: string;
   verifyId?: string;
   verifyUrl: string;
+  logo?: string;
+  logoAlt?: string;
   featured?: boolean;
   category: "Development" | "Programming" | "Data & AI" | "Conferences";
 }
@@ -894,6 +898,7 @@ export const projects: ProjectItem[] = [
     status: "PRODUCTION ARCHIVE",
     category: "Full-Stack",
     image: "/projects/cuet-foodexpress.webp",
+    logo: "/logos/w3eden-logo.webp",
     iconKey: "food",
     description:
       "End-to-end food ordering system built during industrial attachment at W3 Eden featuring Firebase auth, JWT-protected Express APIs, MongoDB revenue pipelines, and Stripe Checkout.",
@@ -1077,6 +1082,8 @@ export const competitiveProgrammingPlatforms: CompetitiveProgrammingPlatform[] =
     username: "@RifatHossain47",
     profileUrl: "https://codeforces.com/profile/RifatHossain47",
     badge: "Max Rating 1350",
+    logo: "/logos/codeforces-logo.svg",
+    logoAlt: "Codeforces Logo",
     stats: [
       { label: "Solved", value: "180+" },
       { label: "Contests", value: "25+" },
@@ -1087,6 +1094,8 @@ export const competitiveProgrammingPlatforms: CompetitiveProgrammingPlatform[] =
     username: "@RifatHossain47",
     profileUrl: "https://leetcode.com/u/RifatHossain47/",
     badge: "Algorithms & DSA",
+    logo: "/logos/leetcode-logo.svg",
+    logoAlt: "LeetCode Logo",
     stats: [
       { label: "Solved", value: "150+" },
       { label: "Mix", value: "65E / 70M / 15H" },
@@ -1097,6 +1106,8 @@ export const competitiveProgrammingPlatforms: CompetitiveProgrammingPlatform[] =
     username: "@rifathossain47",
     profileUrl: "https://www.codechef.com/users/rifathossain47",
     badge: "3-Star · Peak 1520",
+    logo: "/logos/codechef-logo.svg",
+    logoAlt: "CodeChef Logo",
     stats: [
       { label: "Solved", value: "120+" },
       { label: "Division", value: "3-Star" },
@@ -1168,6 +1179,8 @@ export const certificationsList: CertificationItem[] = [
     year: "2024",
     verifyId: "7DRBM-CJBH6U0",
     verifyUrl: `${CERTS_BLOB_BASE}/02_Data_Science_and_ML/Machine-Learning-Course.pdf`,
+    logo: "/logos/deeplearning-ai-logo.webp",
+    logoAlt: "DeepLearning.AI Logo",
     featured: true,
     category: "Data & AI",
   },
@@ -1176,6 +1189,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "EDGE Project — Bangladesh Computer Council, ICT Division (80 hrs)",
     year: "2025",
     verifyUrl: `${CERTS_BLOB_BASE}/01_Web_and_App_Development/App-Development-Course.pdf`,
+    logo: "/logos/bd-govt-seal.svg",
+    logoAlt: "Bangladesh Government Seal (ICT Division)",
     featured: true,
     category: "Development",
   },
@@ -1184,6 +1199,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "Dept. of CSE, CUET & Kolpolok Ltd.",
     year: "2025",
     verifyUrl: `${CERTS_BLOB_BASE}/04_Research_and_Conferences/Workshop-Participation.pdf`,
+    logo: "/logos/cuet-logo.svg",
+    logoAlt: "CUET Crest",
     featured: true,
     category: "Development",
   },
@@ -1192,6 +1209,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "IEEE (Paper ID: 193)",
     year: "2025",
     verifyUrl: `${CERTS_BLOB_BASE}/04_Research_and_Conferences/ICCIT-2025-Paper-Presentation.pdf`,
+    logo: "/logos/ieee-logo.svg",
+    logoAlt: "IEEE Logo",
     featured: true,
     category: "Conferences",
   },
@@ -1200,6 +1219,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "IEEE",
     year: "2025",
     verifyUrl: `${CERTS_BLOB_BASE}/04_Research_and_Conferences/ECCE-2025-Conference.pdf`,
+    logo: "/logos/ieee-logo.svg",
+    logoAlt: "IEEE Logo",
     featured: true,
     category: "Conferences",
   },
@@ -1208,6 +1229,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "IEEE",
     year: "2025",
     verifyUrl: `${CERTS_BLOB_BASE}/04_Research_and_Conferences/Spicscon-2025-Conference.pdf`,
+    logo: "/logos/ieee-logo.svg",
+    logoAlt: "IEEE Logo",
     featured: true,
     category: "Conferences",
   },
@@ -1216,6 +1239,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "Springer Nature",
     year: "2025",
     verifyUrl: `${CERTS_BLOB_BASE}/04_Research_and_Conferences/ICDSAIA-2025-Conference.pdf`,
+    logo: "/logos/springer-nature-logo.svg",
+    logoAlt: "Springer Nature Logo",
     featured: true,
     category: "Conferences",
   },
@@ -1232,6 +1257,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "CUET IT Business Incubator",
     year: "2026",
     verifyUrl: `${CERTS_BLOB_BASE}/05_Leadership_and_Competitions/ITBI-Startup-Pitch-Fest-2026.pdf`,
+    logo: "/logos/cuet-logo.svg",
+    logoAlt: "CUET Crest",
     featured: true,
     category: "Conferences",
   },
@@ -1240,6 +1267,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "KnowledgeGate & W3 Eden",
     year: "2024",
     verifyUrl: `${CERTS_BLOB_BASE}/01_Web_and_App_Development/NodeJS-Express-MongoDB.pdf`,
+    logo: "/logos/w3eden-logo.webp",
+    logoAlt: "W3 Eden Logo",
     featured: true,
     category: "Development",
   },
@@ -1264,6 +1293,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "DataCamp",
     year: "2024",
     verifyUrl: `${CERTS_BLOB_BASE}/02_Data_Science_and_ML/Python-Data-Analysis.pdf`,
+    logo: "/logos/datacamp-logo.svg",
+    logoAlt: "DataCamp Logo",
     category: "Data & AI",
   },
   {
@@ -1271,6 +1302,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "DataCamp",
     year: "2023",
     verifyUrl: `${CERTS_BLOB_BASE}/02_Data_Science_and_ML/Python-Data-Fundamentals.pdf`,
+    logo: "/logos/datacamp-logo.svg",
+    logoAlt: "DataCamp Logo",
     category: "Data & AI",
   },
   {
@@ -1278,6 +1311,8 @@ export const certificationsList: CertificationItem[] = [
     issuer: "DataCamp",
     year: "2023",
     verifyUrl: `${CERTS_BLOB_BASE}/01_Web_and_App_Development/GitHub-Course.pdf`,
+    logo: "/logos/datacamp-logo.svg",
+    logoAlt: "DataCamp Logo",
     category: "Programming",
   },
 ];
@@ -1315,6 +1350,8 @@ export const leadershipList: LeadershipItem[] = [
     organization: "CUET Career Fest 2024 (CUET Career Club)",
     period: "2024",
     badge: "Certificate of Achievement",
+    logo: "/logos/cuet-logo.svg",
+    logoAlt: "CUET Crest",
     description:
       "Coordinated corporate employer logistics, technical workshop schedules, and speaker operations.",
     highlights: [

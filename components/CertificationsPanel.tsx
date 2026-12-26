@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import {
   ArrowUpRight,
@@ -111,48 +112,71 @@ export function CertificationsPanel() {
       </div>
 
       <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        {items.map((cert) => (
-          <div
-            key={`${cert.name}-${cert.year}`}
-            className="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:px-6"
-          >
-            <div>
-              <p className="text-sm font-semibold text-slate-900">{cert.name}</p>
-              <p className="mt-0.5 text-xs text-slate-600">{cert.issuer}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              {cert.score ? (
-                <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-900">
-                  Score: {cert.score}
+        {items.map((cert) => {
+          const FallbackIcon = CERT_ICONS[cert.category];
+          return (
+            <div
+              key={`${cert.name}-${cert.year}`}
+              className="group flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:px-6"
+            >
+              <div className="flex items-center gap-3.5">
+                {cert.logo ? (
+                  <div className="crest-tile flex h-9 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 shadow-2xs">
+                    <Image
+                      src={cert.logo}
+                      alt={cert.logoAlt || cert.issuer}
+                      width={32}
+                      height={24}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className={`flex h-9 w-11 shrink-0 items-center justify-center rounded-lg border ${CERT_BADGE_TONE[cert.category]}`}
+                    aria-hidden="true"
+                  >
+                    <FallbackIcon className="h-4 w-4" strokeWidth={1.75} />
+                  </div>
+                )}
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">{cert.name}</p>
+                  <p className="mt-0.5 text-xs text-slate-600">{cert.issuer}</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {cert.score ? (
+                  <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-900">
+                    Score: {cert.score}
+                  </span>
+                ) : null}
+                {cert.verifyId ? (
+                  <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-600">
+                    ID: {cert.verifyId}
+                  </span>
+                ) : null}
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${CERT_BADGE_TONE[cert.category]}`}
+                >
+                  {cert.category}
                 </span>
-              ) : null}
-              {cert.verifyId ? (
-                <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-600">
-                  ID: {cert.verifyId}
+                <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-800">
+                  {cert.year}
                 </span>
-              ) : null}
-              <span
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${CERT_BADGE_TONE[cert.category]}`}
-              >
-                {cert.category}
-              </span>
-              <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-800">
-                {cert.year}
-              </span>
-              <a
-                href={cert.verifyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-100"
-              >
-                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Verify PDF</span>
-                <span className="sr-only"> for {cert.name}</span>
-                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-              </a>
+                <a
+                  href={cert.verifyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/pdf inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition-colors hover:border-emerald-400 hover:bg-emerald-100"
+                >
+                  <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Verify PDF</span>
+                  <span className="sr-only"> for {cert.name}</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

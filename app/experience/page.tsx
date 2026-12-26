@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import {
   ArrowUpRight,
-  Award,
   Briefcase,
   Code2,
   Cpu,
@@ -13,7 +12,6 @@ import {
   GraduationCap,
   ShieldCheck,
   Terminal,
-  Trophy,
   Users,
 } from "lucide-react";
 import { CertificationsPanel } from "@/components/CertificationsPanel";
@@ -41,12 +39,6 @@ const SKILL_CARDS = [
   { Icon: Globe, iconBox: "border-teal-200 bg-teal-50 text-teal-700", bar: "bg-teal-600" },
   { Icon: Database, iconBox: "border-amber-200 bg-amber-50 text-amber-800", bar: "bg-amber-500" },
   { Icon: Cpu, iconBox: "border-violet-200 bg-violet-50 text-violet-700", bar: "bg-violet-600" },
-] as const;
-
-const CP_STYLES = [
-  { Icon: Trophy, iconBox: "border-blue-200 bg-blue-50 text-blue-700" },
-  { Icon: Code2, iconBox: "border-amber-200 bg-amber-50 text-amber-800" },
-  { Icon: Award, iconBox: "border-teal-200 bg-teal-50 text-teal-700" },
 ] as const;
 
 export default function ExperiencePage() {
@@ -325,54 +317,53 @@ export default function ExperiencePage() {
           </Reveal>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {competitiveProgrammingPlatforms.map((plat, idx) => {
-              const style = CP_STYLES[idx] ?? CP_STYLES[0];
-              const Icon = style.Icon;
-              return (
-                <Reveal key={plat.name} variant="scale" delay={idx * 70} className="h-full">
-                  <a
-                    href={plat.profileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-blue-300 hover:shadow-md"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-2.5">
-                          <span
-                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border ${style.iconBox}`}
-                            aria-hidden="true"
-                          >
-                            <Icon className="h-4 w-4" strokeWidth={1.75} />
-                          </span>
-                          <div>
-                            <h3 className="text-lg font-semibold text-slate-900">{plat.name}</h3>
-                            <p className="font-mono text-xs text-slate-500">{plat.username}</p>
-                          </div>
+            {competitiveProgrammingPlatforms.map((plat, idx) => (
+              <Reveal key={plat.name} variant="scale" delay={idx * 70} className="h-full">
+                <a
+                  href={plat.profileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="card-interactive group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs hover:border-blue-300 hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-3">
+                        <span className="crest-tile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-2 shadow-2xs">
+                          <Image
+                            src={plat.logo}
+                            alt={plat.logoAlt}
+                            width={24}
+                            height={24}
+                            className="h-6 w-6 object-contain"
+                          />
                         </span>
-                        <ArrowUpRight
-                          className="arrow-nudge h-4 w-4 text-slate-400 group-hover:text-blue-600"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <p className="mt-3 inline-block rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
-                        {plat.badge}
-                      </p>
-                    </div>
-                    <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 font-mono">
-                      {plat.stats.map((st) => (
-                        <div key={st.label}>
-                          <p className="font-sans text-[11px] font-medium text-slate-500">
-                            {st.label}
-                          </p>
-                          <p className="mt-0.5 text-sm font-semibold text-slate-900">{st.value}</p>
+                        <div>
+                          <h3 className="text-lg font-semibold text-slate-900">{plat.name}</h3>
+                          <p className="font-mono text-xs text-slate-500">{plat.username}</p>
                         </div>
-                      ))}
+                      </span>
+                      <ArrowUpRight
+                        className="arrow-nudge h-4 w-4 text-slate-400 group-hover:text-blue-600"
+                        aria-hidden="true"
+                      />
                     </div>
-                  </a>
-                </Reveal>
-              );
-            })}
+                    <p className="mt-3.5 inline-block rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
+                      {plat.badge}
+                    </p>
+                  </div>
+                  <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 font-mono">
+                    {plat.stats.map((st) => (
+                      <div key={st.label}>
+                        <p className="font-sans text-[11px] font-medium text-slate-500">
+                          {st.label}
+                        </p>
+                        <p className="mt-0.5 text-sm font-semibold text-slate-900">{st.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                </a>
+              </Reveal>
+            ))}
           </div>
 
           <Reveal variant="up">

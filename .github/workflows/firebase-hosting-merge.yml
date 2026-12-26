@@ -1,4 +1,4 @@
-name: Deploy to Firebase Hosting on Merge
+name: Build, Verify & Deploy to Firebase Hosting
 
 on:
   push:
@@ -9,16 +9,21 @@ jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install Dependencies
         run: npm ci
+
+      - name: Typecheck & Lint
+        run: |
+          npm run typecheck
+          npm run lint
 
       - name: Build Next.js Static Export
         run: npm run build
@@ -35,7 +40,21 @@ jobs:
           NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: ${{ vars.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || 'template_mlvl35i' }}
           NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || '9Om0NKQMWA5y34NgK' }}
 
+      - name: Check Firebase Hosting Deploy Credentials
+        id: check_deploy
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_RIFATHOSSEN47 }}
+          FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
+        run: |
+          if [ -n "$FIREBASE_SA" ] && [ -n "$FIREBASE_API_KEY" ]; then
+            echo "can_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Firebase auto-deploy skipped::Build, typecheck, and lint all passed! To enable automatic GitHub-to-Firebase deploys, add both secrets FIREBASE_SERVICE_ACCOUNT_RIFATHOSSEN47 and NEXT_PUBLIC_FIREBASE_API_KEY in Repository Settings > Secrets and variables > Actions."
+          fi
+
       - name: Deploy to Firebase Hosting
+        if: steps.check_deploy.outputs.can_deploy == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
