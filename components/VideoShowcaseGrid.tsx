@@ -30,7 +30,10 @@ export function VideoShowcaseGrid({ videos }: { videos: YouTubeVideoItem[] }) {
                     {/* External dynamic YouTube thumbnail CDN with clean 16:9 HD fallback */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={`https://i.ytimg.com/vi/${video.youtubeId}/maxresdefault.jpg`}
+                      src={
+                        video.thumbnailUrl ||
+                        `https://i.ytimg.com/vi/${video.youtubeId}/maxresdefault.jpg`
+                      }
                       alt={video.title}
                       loading="lazy"
                       onError={(e) => {

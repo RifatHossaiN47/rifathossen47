@@ -189,6 +189,7 @@ export interface YouTubeVideoItem {
   location: string;
   year: string;
   youtubeId: string;
+  thumbnailUrl?: string;
   duration: string;
   description: string;
   url: string;
@@ -1397,6 +1398,7 @@ export const creativeData: CreativeData = {
         location: "Sylhet, Bangladesh",
         year: "2022",
         youtubeId: "nq8SYuk3PWE",
+        thumbnailUrl: "https://i.ytimg.com/vi/nq8SYuk3PWE/sddefault.jpg",
         duration: "Cinematic Film",
         description:
           "Visual study across the turquoise channels of Lalakhal and limestone stonebeds of Bholaganj.",
